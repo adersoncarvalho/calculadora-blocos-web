@@ -253,7 +253,7 @@ export default function HomePage() {
               Controladores &amp; Projeto de Plantas
             </div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-              P, PD Real, PI, Avanço, Atraso e Lead-Lag com Regra dos 7 Passos, LGR comparativo, saturação ±10 V e circuito com Amp-Op.
+              P, PD Real, PI, Avanço, Atraso e Lead-Lag com Regra dos 7 Passos, LGR comparativo, Diagrama de Bode (Aula 21), saturação ±10 V e circuito com Amp-Op.
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: 'auto', paddingTop: '6px' }}>
               <button
@@ -263,6 +263,12 @@ export default function HomePage() {
               >
                 Abrir Controladores
               </button>
+              <a
+                href="/?view=controllers&tab=bode"
+                style={{ padding: '7px 13px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 600, background: 'var(--code-bg)', color: 'var(--primary)', border: '1px solid var(--card-border)', textDecoration: 'none' }}
+              >
+                Diagrama de Bode
+              </a>
               <a
                 href="/?view=controllers&tab=designer"
                 style={{ padding: '7px 13px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 600, background: 'var(--code-bg)', color: 'var(--primary)', border: '1px solid var(--card-border)', textDecoration: 'none' }}

@@ -20,6 +20,7 @@ import { ListaP2View } from './ListaP2View';
 import { FundamentosView } from './FundamentosView';
 import { LugarRaizesView } from './LugarRaizesView';
 import { PlantDesignerView } from './PlantDesignerView';
+import { BodeSection } from '@/features/bode/BodeSection';
 import { printElementAsPdf } from '@/utils/printMemorial';
 import { useStudyChecklist } from '@/utils/studyChecklist';
 
@@ -97,7 +98,7 @@ function renderStackedMath(latex: string): React.ReactNode {
 }
 
 export const ControllersSection: React.FC<ControllersSectionProps> = ({ onBack, onNavigate }) => {
-  const [activeTab, setActiveTab] = useState<'controladores' | 'listas' | 'fundamentos' | 'lgr' | 'designer'>('controladores');
+  const [activeTab, setActiveTab] = useState<'controladores' | 'listas' | 'fundamentos' | 'lgr' | 'bode' | 'designer'>('controladores');
   const [selectedCategory, setSelectedCategory] = useState<ControllerCategoryId>('P');
   const [showDecisionGuide, setShowDecisionGuide] = useState<boolean>(false);
   const [showTheory, setShowTheory] = useState<boolean>(false);
@@ -152,6 +153,8 @@ export const ControllersSection: React.FC<ControllersSectionProps> = ({ onBack, 
       setActiveTab('fundamentos');
     } else if (tabParam === 'lgr') {
       setActiveTab('lgr');
+    } else if (tabParam === 'bode') {
+      setActiveTab('bode');
     } else if (tabParam === 'designer') {
       setActiveTab('designer');
     }
@@ -725,6 +728,21 @@ export const ControllersSection: React.FC<ControllersSectionProps> = ({ onBack, 
         </button>
         <button
           type="button"
+          className={`academic-tab ${activeTab === 'bode' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveTab('bode');
+            if (typeof window !== 'undefined') {
+              const params = new URLSearchParams(window.location.search);
+              params.set('view', 'controllers');
+              params.set('tab', 'bode');
+              window.history.replaceState(null, '', `/?${params.toString()}`);
+            }
+          }}
+        >
+          Diagrama de Bode (Aula 21)
+        </button>
+        <button
+          type="button"
           className={`academic-tab ${activeTab === 'designer' ? 'active' : ''}`}
           onClick={() => {
             setActiveTab('designer');
@@ -746,6 +764,8 @@ export const ControllersSection: React.FC<ControllersSectionProps> = ({ onBack, 
         <FundamentosView />
       ) : activeTab === 'lgr' ? (
         <LugarRaizesView />
+      ) : activeTab === 'bode' ? (
+        <BodeSection />
       ) : activeTab === 'designer' ? (
         <PlantDesignerView />
       ) : (
