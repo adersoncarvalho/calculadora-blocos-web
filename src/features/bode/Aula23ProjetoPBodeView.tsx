@@ -430,6 +430,47 @@ show_margins(L);`;
                 </div>
               </div>
 
+              {/* Memorial Algébrico Passo a Passo Dinâmico (Passos 0 a 6) */}
+              <section style={cardStyle}>
+                <div style={{ fontSize: '0.73rem', fontWeight: 800, color: 'var(--primary)', textTransform: 'uppercase' }}>
+                  Memorial Algébrico Passo a Passo (Calculado em Tempo Real)
+                </div>
+                <h3 style={{ margin: '3px 0 10px 0', fontSize: '1.0rem', color: 'var(--text)' }}>
+                  Projeto do Controlador P para <MathView math={`G(s) = ${plantLatex}`} inline />
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ padding: '9px 12px', borderRadius: '5px', borderLeft: '3px solid var(--primary)', background: 'var(--code-bg)', overflowX: 'auto' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.81rem' }}>Passos 0 e 1 — Triagem (Tipo {design.systemType}), ζ e MF desejada</div>
+                    <MathView
+                      math={`\\zeta = \\dfrac{-\\ln(${(mpPercent / 100).toFixed(2)})}{\\sqrt{\\pi^2 + \\ln^2(${(mpPercent / 100).toFixed(2)})}} = ${design.zeta.toFixed(3)}, \\quad MF_{\\text{des}} = \\arctan\\!\\left(\\dfrac{2\\zeta}{\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2}}\\right) = ${design.mfDesDeg.toFixed(1)}^\\circ`}
+                      block
+                    />
+                  </div>
+                  {design.wc !== null && design.gainK !== null && (
+                    <div style={{ padding: '9px 12px', borderRadius: '5px', borderLeft: '3px solid var(--primary)', background: 'var(--code-bg)', overflowX: 'auto' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.81rem' }}>Passos 2, 3 e 5 — Frequência de Cruzamento ωc e Ganho K</div>
+                      <MathView
+                        math={`\\angle G(j\\omega_c) = -180^\\circ + ${design.mfDesDeg.toFixed(1)}^\\circ = ${(-180 + design.mfDesDeg).toFixed(1)}^\\circ \\;\\Rightarrow\\; \\omega_c = ${design.wc.toFixed(3)}\\text{ rad/s}`}
+                        block
+                      />
+                      <MathView
+                        math={`K = \\dfrac{1}{|G(j${design.wc.toFixed(3)})|} = ${design.gainK.toFixed(2)}\\;\\;(+${design.gainDb?.toFixed(1)}\\text{ dB}), \\quad R_2 = K\\,R_1 = ${((design.r2Ohm ?? 0) / 1000).toFixed(1)}\\text{ k}\\Omega`}
+                        block
+                      />
+                    </div>
+                  )}
+                  {design.wcDes !== null && design.phiDefDeg !== null && (
+                    <div style={{ padding: '9px 12px', borderRadius: '5px', borderLeft: '3px solid #d97706', background: 'var(--code-bg)', overflowX: 'auto' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.81rem' }}>Passo 4 (Caminho b) — Rapidez ts ≤ {tsStr} s e Deficiência de Fase</div>
+                      <MathView
+                        math={`\\omega_n = \\dfrac{4}{\\zeta\\,t_s} = ${design.wnDes?.toFixed(3)}, \\quad \\omega_{c,\\text{des}} = ${design.wcDes.toFixed(3)}\\text{ rad/s}, \\quad \\varphi_{\\text{def}} = ${design.mfDesDeg.toFixed(1)}^\\circ - \\bigl[180^\\circ + (${design.phaseAtWcDes?.toFixed(1)}^\\circ)\\bigr] = ${design.phiDefDeg.toFixed(1)}^\\circ`}
+                        block
+                      />
+                    </div>
+                  )}
+                </div>
+              </section>
+
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '14px' }}>
                 <BodeChartSvg
                   title={

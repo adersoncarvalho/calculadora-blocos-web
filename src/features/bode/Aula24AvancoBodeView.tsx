@@ -450,6 +450,83 @@ show_margins(L);`;
                 </section>
               )}
 
+              {/* Memorial Algébrico Passo a Passo Dinâmico (Passos 0 a 6) */}
+              <section style={cardStyle}>
+                <div style={{ fontSize: '0.73rem', fontWeight: 800, color: 'var(--primary)', textTransform: 'uppercase' }}>
+                  Memorial Algébrico Passo a Passo (Calculado em Tempo Real)
+                </div>
+                <h3 style={{ margin: '3px 0 10px 0', fontSize: '1.0rem', color: 'var(--text)' }}>
+                  Desenvolvimento completo para <MathView math={`G(s) = ${plantLatex}`} inline />
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ padding: '9px 12px', borderRadius: '5px', borderLeft: '3px solid var(--primary)', background: 'var(--code-bg)', overflowX: 'auto' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.81rem' }}>Passo 1 — Especificações na Frequência (ζ, MFdes, ωn e ωc,des)</div>
+                    <MathView
+                      math={`\\zeta = \\dfrac{-\\ln(${(mpPercent / 100).toFixed(2)})}{\\sqrt{\\pi^2 + \\ln^2(${(mpPercent / 100).toFixed(2)})}} = ${design.zeta.toFixed(3)}, \\quad MF_{\\text{des}} = \\arctan\\!\\left(\\dfrac{2\\zeta}{\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2}}\\right) = ${design.mfDesDeg.toFixed(1)}^\\circ`}
+                      block
+                    />
+                    <MathView
+                      math={`\\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{${design.zeta.toFixed(3)} \\cdot ${tsMax}} = ${design.wn.toFixed(3)}\\text{ rad/s}, \\quad \\omega_{c,\\text{des}} = \\omega_n\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2} = ${design.wcDes.toFixed(3)}\\text{ rad/s}`}
+                      block
+                    />
+                  </div>
+
+                  <div style={{ padding: '9px 12px', borderRadius: '5px', borderLeft: '3px solid var(--primary)', background: 'var(--code-bg)', overflowX: 'auto' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.81rem' }}>Passo 2 — Leituras no Bode de G(jω) com K = 1 em ωc,des e Deficiência de Fase</div>
+                    <MathView
+                      math={`|G(j${design.wcDes.toFixed(2)})| = ${design.magGAtWc.toFixed(5)}\\;(${design.magGDbAtWc.toFixed(2)}\\text{ dB}), \\quad \\angle G(j${design.wcDes.toFixed(2)}) = ${design.phaseGAtWc.toFixed(1)}^\\circ`}
+                      block
+                    />
+                    <MathView
+                      math={`\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j\\omega_{c,\\text{des}})\\bigr] = ${design.mfDesDeg.toFixed(1)}^\\circ - \\bigl[180^\\circ + (${design.phaseGAtWc.toFixed(1)}^\\circ)\\bigr] = ${design.phiDefDeg.toFixed(1)}^\\circ`}
+                      block
+                    />
+                  </div>
+
+                  {design.phiDefDeg > 0 && (
+                    <div style={{ padding: '9px 12px', borderRadius: '5px', borderLeft: '3px solid var(--primary)', background: 'var(--code-bg)', overflowX: 'auto' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.81rem' }}>Passo 3 — Os Três Ganhos (Kmáx, Kc centrado e Kerro)</div>
+                      <MathView
+                        math={`K_{\\max} = \\dfrac{\\cos(${design.phiDefDeg.toFixed(1)}^\\circ)}{${design.magGAtWc.toFixed(5)}} = ${design.kMax.toFixed(1)} \\quad (0{,}9\\,K_{\\max} = ${design.kMax90.toFixed(1)})`}
+                        block
+                      />
+                      <MathView
+                        math={`\\alpha_c = \\dfrac{1 - \\operatorname{sen}(${design.phiDefDeg.toFixed(1)}^\\circ)}{1 + \\operatorname{sen}(${design.phiDefDeg.toFixed(1)}^\\circ)} = ${design.alphaC.toFixed(3)}, \\quad K_c = \\dfrac{\\sqrt{${design.alphaC.toFixed(3)}}}{${design.magGAtWc.toFixed(5)}} = ${design.kCentrado.toFixed(1)}${design.kErro !== null ? `, \\quad K_{\\text{erro}} = ${design.kErro.toFixed(1)} \\Rightarrow K = ${design.chosenK.toFixed(1)}` : ` \\Rightarrow K = K_c = ${design.chosenK.toFixed(1)}`}`}
+                        block
+                      />
+                    </div>
+                  )}
+
+                  {design.Mm !== null && design.mmCosPhi !== null && design.alpha !== null && design.T !== null && design.zc !== null && design.pc !== null && design.kOverAlpha !== null && (
+                    <>
+                      <div style={{ padding: '9px 12px', borderRadius: '5px', borderLeft: '3px solid var(--primary)', background: 'var(--code-bg)', overflowX: 'auto' }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.81rem' }}>Passo 4 e 5 — Módulo Imposto Mm e Fórmulas Diretas de α, T, zc e pc</div>
+                        <MathView
+                          math={`M_m = \\dfrac{1}{K\\,|G(j\\omega_{c,\\text{des}})|} = \\dfrac{1}{${design.chosenK.toFixed(1)} \\cdot ${design.magGAtWc.toFixed(5)}} = ${design.Mm.toFixed(3)}, \\quad M_m\\cos\\varphi_m = ${design.mmCosPhi.toFixed(3)} > 1\\;\\checkmark`}
+                          block
+                        />
+                        <MathView
+                          math={`\\alpha = \\dfrac{M_m\\cos\\varphi_m - 1}{M_m^2 - M_m\\cos\\varphi_m} = \\dfrac{${design.mmCosPhi.toFixed(3)} - 1}{${design.Mm.toFixed(3)}^2 - ${design.mmCosPhi.toFixed(3)}} = ${design.alpha.toFixed(3)}, \\quad T = \\dfrac{M_m - \\cos\\varphi_m}{\\omega_{c,\\text{des}}\\operatorname{sen}\\varphi_m} = ${design.T.toFixed(3)}\\text{ s}`}
+                          block
+                        />
+                        <MathView
+                          math={`z_c = \\dfrac{1}{T} = ${design.zc.toFixed(2)}, \\quad p_c = \\dfrac{1}{\\alpha T} = ${design.pc.toFixed(2)}, \\quad \\dfrac{K}{\\alpha} = \\dfrac{${design.chosenK.toFixed(1)}}{${design.alpha.toFixed(3)}} = ${design.kOverAlpha.toFixed(1)}`}
+                          block
+                        />
+                      </div>
+
+                      <div style={{ padding: '9px 12px', borderRadius: '5px', borderLeft: '3px solid #10b981', background: 'var(--code-bg)', overflowX: 'auto' }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.81rem' }}>Passo 6 — Circuito com 2 Amp-Ops e Regra dos 10–12 V</div>
+                        <MathView
+                          math={`C_1 = \\dfrac{T}{R} = \\dfrac{${design.T.toFixed(3)}}{100\\text{ k}\\Omega} = ${design.c1MicroF?.toFixed(2)}\\,\\mu\\text{F}, \\quad C_2 = \\dfrac{\\alpha T}{R} = ${design.c2MicroF?.toFixed(2)}\\,\\mu\\text{F}, \\quad R_4 = K\\,R_3 = ${((design.r4Ohm ?? 0) / 1000).toFixed(0)}\\text{ k}\\Omega, \\quad \\Delta e \\le \\dfrac{12}{${design.kOverAlpha.toFixed(1)}} = ${design.maxStepVolts12V?.toFixed(3)}\\text{ V}`}
+                          block
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+              </section>
+
               {bodeKG && bodeComp && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '14px' }}>
                   <BodeChartSvg
