@@ -13,7 +13,7 @@ interface AlgebraicStepsAccordionProps {
 export const AlgebraicStepsAccordion: React.FC<AlgebraicStepsAccordionProps> = ({
   sectionTitle,
   exercises,
-  defaultOpenAll = false
+  defaultOpenAll = true
 }) => {
   const [openIds, setOpenIds] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {};
@@ -157,6 +157,15 @@ export const AlgebraicStepsAccordion: React.FC<AlgebraicStepsAccordionProps> = (
                     {st.latex && (
                       <div style={{ marginTop: '6px', overflowX: 'auto' }}>
                         <MathView math={st.latex} block />
+                      </div>
+                    )}
+                    {st.equations && st.equations.length > 0 && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '6px' }}>
+                        {st.equations.map((eq, eqIdx) => (
+                          <div key={eqIdx} style={{ overflowX: 'auto' }}>
+                            <MathView math={eq} block />
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
