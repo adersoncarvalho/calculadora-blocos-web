@@ -1,0 +1,567 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import { MathView } from '@/components/MathView';
+import { InteractiveTimeChart } from '@/components/InteractiveTimeChart';
+import { parseRatExpr } from '@/core/algebra/parser';
+import { ratToLatex } from '@/core/algebra/rational';
+import { buildClosedLoopTf, simulateInputResponseRK4 } from '@/features/controllers/controllersData';
+import { BodeChartSvg } from './BodeChartSvg';
+import { analyzeBodeSystem } from './bodeEngine';
+import { designPByBode } from './frequencyDesignEngine';
+
+type SubTab23 = 'teoria' | 'projetista' | 'exercicios';
+
+const PRESETS_A23 = [
+  {
+    label: 'Exemplo 1 (Só Mp ≤ 10%)',
+    expr: '1/(s*(s+4)*(s+10))',
+    latex: '\\dfrac{1}{s(s+4)(s+10)}',
+    mp: 10,
+    ts: ''
+  },
+  {
+    label: 'Exemplo 2a (Mp ≤ 10%, ts ≤ 4 s)',
+    expr: '1/(s*(s+4)*(s+10))',
+    latex: '\\dfrac{1}{s(s+4)(s+10)}',
+    mp: 10,
+    ts: '4'
+  },
+  {
+    label: 'Exemplo 2b (Mp ≤ 10%, ts ≤ 2 s)',
+    expr: '1/(s*(s+4)*(s+10))',
+    latex: '\\dfrac{1}{s(s+4)(s+10)}',
+    mp: 10,
+    ts: '2'
+  },
+  {
+    label: 'Exercício 1 (Mp ≤ 15%)',
+    expr: '1/(s*(s+2)*(s+5))',
+    latex: '\\dfrac{1}{s(s+2)(s+5)}',
+    mp: 15,
+    ts: ''
+  },
+  {
+    label: 'Exercício 2 (Mp ≤ 10%, ts ≤ 6 s)',
+    expr: '1/(s*(s+2)*(s+8))',
+    latex: '\\dfrac{1}{s(s+2)(s+8)}',
+    mp: 10,
+    ts: '6'
+  },
+  {
+    label: 'Exercício 3 — Tipo 0 (Mp ≤ 10%)',
+    expr: '10/((s+1)*(s+4)*(s+10))',
+    latex: '\\dfrac{10}{(s+1)(s+4)(s+10)}',
+    mp: 10,
+    ts: ''
+  }
+];
+
+const TIPO0_TABLE = [
+  { a: '1', ep: '23,9%', mp: '31,7%' },
+  { a: '0,5', ep: '18,9%', mp: '27,6%' },
+  { a: '0,2', ep: '11,5%', mp: '22,2%' },
+  { a: '0,05', ep: '4,0%', mp: '17,1%' },
+  { a: '0,01', ep: '0,9%', mp: '15,2%' }
+];
+
+export const Aula23ProjetoPBodeView: React.FC = () => {
+  const [subTab, setSubTab] = useState<SubTab23>('teoria');
+  const [plantExpr, setPlantExpr] = useState<string>('1/(s*(s+4)*(s+10))');
+  const [mpPercent, setMpPercent] = useState<number>(10);
+  const [tsStr, setTsStr] = useState<string>('');
+  const [showExAnswers, setShowExAnswers] = useState<boolean>(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const copyCode = (id: string, code: string) => {
+    navigator.clipboard.writeText(code);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  // Comparação Tipo 1 vs Tipo 0 (Slide 9)
+  const tipo0Sim = useMemo(() => {
+    try {
+      const g1 = parseRatExpr('1/(s*(s+2)*(s+5))');
+      const g0 = parseRatExpr('1/((s+1)*(s+2)*(s+5))');
+      const t1 = buildClosedLoopTf(g1, parseRatExpr('10.97'));
+      const t0 = buildClosedLoopTf(g0, parseRatExpr('31.8'));
+      const s1 = simulateInputResponseRK4(t1, () => 1, 10, 220);
+      const s0 = simulateInputResponseRK4(t0, () => 1, 10, 220);
+      if (!s1 || !s0) return null;
+      return { t: s1.t, y1: s1.y, y0: s0.y };
+    } catch {
+      return null;
+    }
+  }, []);
+
+  // Projetista P pelo Bode
+  const tsNum = tsStr.trim() ? parseFloat(tsStr.replace(',', '.')) : null;
+  const design = useMemo(
+    () =>
+      designPByBode({
+        plantExpr,
+        mpPercent,
+        tsMax: tsNum && Number.isFinite(tsNum) && tsNum > 0 ? tsNum : null
+      }),
+    [plantExpr, mpPercent, tsNum]
+  );
+
+  const plantLatex = useMemo(() => {
+    const preset = PRESETS_A23.find(p => p.expr === plantExpr.trim());
+    if (preset) return preset.latex;
+    try {
+      return ratToLatex(parseRatExpr(plantExpr)).replace(/\\frac\{/g, '\\dfrac{');
+    } catch {
+      return plantExpr;
+    }
+  }, [plantExpr]);
+
+  const bodeK1 = useMemo(() => analyzeBodeSystem(plantExpr, 0.1, 100, 240), [plantExpr]);
+  const bodeComp = useMemo(() => {
+    if (!design.valid || design.gainK === null) return null;
+    return analyzeBodeSystem(`(${design.gainK.toFixed(5)})*(${plantExpr})`, 0.1, 100, 240);
+  }, [design, plantExpr]);
+
+  const stepSim = useMemo(() => {
+    if (!design.valid || design.gainK === null) return null;
+    try {
+      const G = parseRatExpr(plantExpr);
+      const T = buildClosedLoopTf(G, parseRatExpr(design.gainK.toFixed(5)));
+      const tMax = tsNum && tsNum > 0 ? Math.max(6, tsNum * 2.5) : 8;
+      const sim = simulateInputResponseRK4(T, () => 1, tMax, 240);
+      if (!sim) return null;
+      const yFinal = sim.y[sim.y.length - 1];
+      const yPeak = Math.max(...sim.y);
+      const mpSim = yFinal > 1e-4 ? Math.max(0, ((yPeak - yFinal) / yFinal) * 100) : 0;
+      return { t: sim.t, y: sim.y, r: sim.t.map(() => 1), yFinal, mpSim };
+    } catch {
+      return null;
+    }
+  }, [design, plantExpr, tsNum]);
+
+  const scilabScript = useMemo(() => {
+    return `// Projeto do Controlador P pelo Diagrama de Bode (Aula 23 - p_bode.sce)
+s = poly(0, 's');
+G = syslin('c', ${plantExpr});
+Mp = ${(mpPercent / 100).toFixed(3)};
+zeta = -log(Mp) / sqrt(%pi^2 + log(Mp)^2);
+MFdes = atan(2*zeta / sqrt(sqrt(1 + 4*zeta^4) - 2*zeta^2)) * 180 / %pi;
+
+wc = ${design.wc?.toFixed(4) ?? '1.0'}; // rad/s onde fase = -180 + MFdes
+K = 1 / abs(horner(G.num, %i*wc) / horner(G.den, %i*wc));
+L = K * G;
+[MG, f180] = g_margin(L);  // f180 em Hz -> w180 = 2*%pi*f180
+[MFr, fc] = p_margin(L);   // fc em Hz   -> wc   = 2*%pi*fc
+T = syslin('c', L.num, L.den + L.num);
+t = linspace(0, 8, 500);
+y = csim('step', t, T);
+show_margins(L);`;
+  }, [plantExpr, mpPercent, design.wc]);
+
+  const cardStyle: React.CSSProperties = {
+    background: 'var(--card-bg)',
+    border: '1px solid var(--card-border)',
+    borderRadius: '8px',
+    padding: '16px 18px'
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+      <section style={cardStyle}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+          <div>
+            <span style={{ fontSize: '0.73rem', fontWeight: 800, color: 'var(--primary)', textTransform: 'uppercase' }}>
+              Aula 23 • Critérios de Desempenho na Frequência e Projeto do Controlador P
+            </span>
+            <h2 style={{ margin: '2px 0 0 0', fontSize: '1.18rem', color: 'var(--text)' }}>
+              Projeto do Controlador P pelo Diagrama de Bode &amp; Deficiência de Fase
+            </h2>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {(
+              [
+                ['teoria', 'Relações & Método (Slides 1–17)'],
+                ['projetista', 'Projetista Interativo de P (Bode)'],
+                ['exercicios', 'Exercícios 1, 2 e 3 (Gabaritos)']
+              ] as [SubTab23, string][]
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSubTab(id)}
+                style={{
+                  padding: '7px 13px',
+                  borderRadius: '5px',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  background: subTab === id ? 'var(--primary)' : 'var(--code-bg)',
+                  color: subTab === id ? '#fff' : 'var(--text)',
+                  border: `1px solid ${subTab === id ? 'var(--primary)' : 'var(--card-border)'}`
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SUB-ABA 1: TEORIA E MÉTODO */}
+      {subTab === 'teoria' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* Deduções exatas */}
+          <section style={cardStyle}>
+            <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
+              Slides 6 a 8 • Sistema Canônico de Referência (2ª ordem, Tipo 1)
+            </div>
+            <div style={{ padding: '10px 14px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', margin: '10px 0' }}>
+              <MathView math="L(s) = \dfrac{\omega_n^2}{s(s + 2\zeta\omega_n)} \;\;\Rightarrow\;\; T(s) = \dfrac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}" block />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+              <div style={{ padding: '10px 12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)' }}>
+                <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--primary)', marginBottom: '4px' }}>1. Sobressinal → ζ → MF</div>
+                <MathView math="\zeta = \dfrac{-\ln M_p}{\sqrt{\pi^2 + \ln^2 M_p}}" block />
+                <MathView math="MF = \arctan\!\left(\dfrac{2\zeta}{\sqrt{\sqrt{1+4\zeta^4} - 2\zeta^2}}\right)" block />
+              </div>
+              <div style={{ padding: '10px 12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)' }}>
+                <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--primary)', marginBottom: '4px' }}>2. Acomodação (2%) → ωn → ωc,des</div>
+                <MathView math="\omega_n = \dfrac{4}{\zeta\,t_s}" block />
+                <MathView math="\omega_{c,\text{des}} = \omega_n\sqrt{\sqrt{1+4\zeta^4} - 2\zeta^2}" block />
+              </div>
+            </div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '10px' }}>
+              <strong>Mapa da aula (Slide 11):</strong> <strong>MF</strong> controla o sobressinal · <strong>ωc</strong> controla a rapidez · <strong>baixa frequência</strong> controla o erro estacionário · <strong>MG ≥ 6 dB</strong> e <strong>MF ∈ [30°, 60°]</strong> garantem robustez.
+            </div>
+          </section>
+
+          {/* Alerta Tipo 0 vs Tipo 1 (Slides 9-10) */}
+          <section style={cardStyle}>
+            <div style={{ fontSize: '0.73rem', fontWeight: 700, color: '#d97706', textTransform: 'uppercase' }}>
+              Slides 9, 10 e 15 • Alerta Crítico: Plantas Tipo 0 × Tipo 1
+            </div>
+            <h3 style={{ margin: '4px 0 8px 0', fontSize: '1.02rem' }}>
+              A fórmula da MF foi deduzida para malha Tipo 1 (ou quase Tipo 1)
+            </h3>
+            <p style={{ margin: '0 0 12px 0', fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              Projetando o mesmo <MathView math="MF_{\text{des}} = 53{,}2^\circ" inline /> (<MathView math="M_p \le 15\%" inline />) em{' '}
+              <MathView math="G_{\text{tipo 1}}(s) = \dfrac{1}{s(s+2)(s+5)}" inline /> (<MathView math="M_p = 14{,}7\%" inline />) vs{' '}
+              <MathView math="G_{\text{tipo 0}}(s) = \dfrac{1}{(s+1)(s+2)(s+5)}" inline /> (<MathView math="M_p = 31{,}7\%" inline />, valor final <MathView math="0{,}761" inline />): em plantas Tipo 0 com erro ao degrau <MathView math="e_P > 2\%" inline />, a fórmula superestima o amortecimento. Use <strong>PI com o zero cancelando o polo lento</strong> (<MathView math="z_i = \dfrac{|s_{\text{lenta}}|}{1{,}1}" inline />) antes de aplicar a MF.
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '14px', alignItems: 'center' }}>
+              {tipo0Sim && (
+                <InteractiveTimeChart
+                  title="Mesmo MF = 53,2°: Tipo 1 (Mp = 14,7%) vs Tipo 0 (Mp = 31,7%)"
+                  xValues={tipo0Sim.t}
+                  inputType="step"
+                  height={220}
+                  series={[
+                    { id: 't1', label: 'Tipo 1 (K = 10,97): final 1,00', values: tipo0Sim.y1, color: '#0284c7', strokeWidth: 2.2 },
+                    { id: 't0', label: 'Tipo 0 (K = 31,8): final 0,761', values: tipo0Sim.y0, color: '#d97706', strokeWidth: 2.2 }
+                  ]}
+                />
+              )}
+              <div>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px' }}>
+                  Efeito de aproximar o polo da origem em <MathView math="G(s) = \dfrac{1}{(s+a)(s+2)(s+5)}" inline />:
+                </div>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.81rem' }}>
+                  <thead>
+                    <tr style={{ background: 'var(--code-bg)', textAlign: 'left' }}>
+                      <th style={{ padding: '6px 8px', borderBottom: '1px solid var(--card-border)' }}>Polo a</th>
+                      <th style={{ padding: '6px 8px', borderBottom: '1px solid var(--card-border)' }}>Erro e_P</th>
+                      <th style={{ padding: '6px 8px', borderBottom: '1px solid var(--card-border)' }}>Mp real (pedido 15%)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {TIPO0_TABLE.map(r => (
+                      <tr key={r.a}>
+                        <td style={{ padding: '6px 8px', borderBottom: '1px solid var(--card-border)', fontWeight: 600 }}>{r.a}</td>
+                        <td style={{ padding: '6px 8px', borderBottom: '1px solid var(--card-border)' }}>{r.ep}</td>
+                        <td style={{ padding: '6px 8px', borderBottom: '1px solid var(--card-border)' }}>{r.mp}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          {/* Procedimento em 6 passos + Deficiência de fase */}
+          <section style={cardStyle}>
+            <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
+              Slides 14 e 16 • Procedimento em 6 Passos e Decisão de Controlador
+            </div>
+            <ol start={0} style={{ margin: '8px 0 0 0', paddingLeft: '20px', fontSize: '0.83rem', lineHeight: 1.7 }}>
+              <li><strong>Triagem (Tipo):</strong> planta Tipo 1 segue direto; Tipo 0 verifica se <MathView math="e_P \le 2\%" inline />, caso contrário projeta PI com <MathView math="z_i = \dfrac{|s_{\text{lenta}}|}{1{,}1}" inline /> primeiro.</li>
+              <li><strong>Especificação de fase:</strong> <MathView math="M_p \to \zeta \to MF_{\text{des}}" inline /> pela fórmula exata.</li>
+              <li><strong>Bode com K = 1:</strong> traçar módulo e fase de <MathView math="G(j\omega)" inline />.</li>
+              <li><strong>Frequência de cruzamento:</strong> achar <MathView math="\omega_c" inline /> onde <MathView math="\angle G(j\omega_c) = -180^\circ + MF_{\text{des}}" inline />.</li>
+              <li><strong>Decidir se o P basta:</strong> só <MathView math="M_p" inline /> → <MathView math="\varphi_{\text{def}} = 0" inline /> (P basta); com <MathView math="t_s" inline /> → calcular <MathView math="\omega_{c,\text{des}}" inline /> e <MathView math="\varphi_{\text{def}} = MF_{\text{des}} - [180^\circ + \angle G(j\omega_{c,\text{des}})]" inline />. Se <MathView math="\varphi_{\text{def}} \le 0" inline /> o P basta; se <MathView math="\varphi_{\text{def}} > 0" inline />, usar <strong>Avanço de Fase</strong>.</li>
+              <li><strong>Ganho K:</strong> <MathView math="K = \dfrac{1}{|G(j\omega_c)|}" inline /> (subir a curva de módulo até cruzar 0 dB em <MathView math="\omega_c" inline />).</li>
+              <li><strong>Verificação:</strong> conferir <MathView math="MG \ge 6\text{ dB}" inline />, erro estacionário, degrau simulado e esforço com Amp-Op (<MathView math="u(0^+) = K\Delta e \le 12\text{ V}" inline />).</li>
+            </ol>
+          </section>
+        </div>
+      )}
+
+      {/* SUB-ABA 2: PROJETISTA INTERATIVO DE P PELO BODE */}
+      {subTab === 'projetista' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <section style={cardStyle}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+              {PRESETS_A23.map(p => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => {
+                    setPlantExpr(p.expr);
+                    setMpPercent(p.mp);
+                    setTsStr(p.ts);
+                  }}
+                  style={{
+                    padding: '5px 10px',
+                    borderRadius: '4px',
+                    fontSize: '0.76rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    background: plantExpr === p.expr && mpPercent === p.mp && tsStr === p.ts ? 'var(--primary)' : 'var(--code-bg)',
+                    color: plantExpr === p.expr && mpPercent === p.mp && tsStr === p.ts ? '#fff' : 'var(--text)',
+                    border: '1px solid var(--card-border)'
+                  }}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px', alignItems: 'end' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem', gridColumn: 'span 2' }}>
+                <strong>Planta G(s)</strong>
+                <input
+                  type="text"
+                  value={plantExpr}
+                  onChange={e => setPlantExpr(e.target.value)}
+                  style={{ padding: '7px 10px', borderRadius: '4px', border: '1px solid var(--card-border)', background: 'var(--code-bg)', color: 'var(--text)', fontFamily: 'monospace' }}
+                />
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem' }}>
+                <strong>Sobressinal máximo Mp (%)</strong>
+                <input
+                  type="number"
+                  step="1"
+                  min={1}
+                  max={60}
+                  value={mpPercent}
+                  onChange={e => setMpPercent(Math.max(1, parseFloat(e.target.value) || 10))}
+                  style={{ padding: '7px 10px', borderRadius: '4px', border: '1px solid var(--card-border)', background: 'var(--code-bg)', color: 'var(--text)' }}
+                />
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem' }}>
+                <strong>ts máximo (s) — opcional</strong>
+                <input
+                  type="text"
+                  value={tsStr}
+                  placeholder="Vazio = só Mp"
+                  onChange={e => setTsStr(e.target.value)}
+                  style={{ padding: '7px 10px', borderRadius: '4px', border: '1px solid var(--card-border)', background: 'var(--code-bg)', color: 'var(--text)' }}
+                />
+              </label>
+            </div>
+          </section>
+
+          {design.valid && (
+            <>
+              <div
+                style={{
+                  ...cardStyle,
+                  borderLeft: `4px solid ${
+                    design.decision === 'P_BASTA' ? '#10b981' : design.decision === 'AVANCO' ? '#d97706' : '#ef4444'
+                  }`
+                }}
+              >
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--primary)' }}>
+                  Decisão do Passo 0 &amp; Passo 4
+                </div>
+                <div style={{ fontSize: '0.88rem', fontWeight: 600, marginTop: '4px', color: 'var(--text)' }}>
+                  {design.decisionText}
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '10px' }}>
+                <div style={cardStyle}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>ζ · MF DESEJADA</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--primary)' }}>
+                    ζ = {design.zeta.toFixed(3)} · {design.mfDesDeg.toFixed(1)}°
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Tipo {design.systemType}</div>
+                </div>
+                <div style={cardStyle}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>GANHO K PROJETADO</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text)' }}>
+                    {design.gainK !== null ? `K = ${design.gainK.toFixed(2)} (+${design.gainDb?.toFixed(1)} dB)` : '—'}
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    ωc = {design.wc?.toFixed(2) ?? '—'} rad/s
+                  </div>
+                </div>
+                <div style={cardStyle}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>MARGEM DE GANHO</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: (design.margins?.gainMarginDb ?? 0) >= 6 ? '#10b981' : '#ef4444' }}>
+                    {design.margins?.gainMarginDb !== null && Number.isFinite(design.margins?.gainMarginDb)
+                      ? `${design.margins!.gainMarginDb!.toFixed(1)} dB`
+                      : '∞'}
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    ω₁₈₀ = {design.margins?.w180?.toFixed(2) ?? '—'} rad/s
+                  </div>
+                </div>
+                <div style={cardStyle}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>AMP-OP (R₁ = 10 kΩ)</div>
+                  <div style={{ fontSize: '0.96rem', fontWeight: 800, color: 'var(--text)' }}>
+                    R₂ = {design.r2Ohm !== null ? `${(design.r2Ohm / 1000).toFixed(1)} kΩ` : '—'}
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    Δe ≤ {design.maxStepVolts12V?.toFixed(2) ?? '—'} V (12 V máx.)
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '14px' }}>
+                <BodeChartSvg
+                  title={
+                    <span>
+                      Bode Comparativo: <MathView math={`G(s) = ${plantLatex}`} inline /> (<MathView math="K = 1" inline /> vs{' '}
+                      <MathView math={`K = ${design.gainK?.toFixed(1) ?? '1'}`} inline />)
+                    </span>
+                  }
+                  series={[
+                    { id: 'k1', label: 'G(s) com K = 1', color: '#94a3b8', dashed: true, strokeWidth: 1.6, points: bodeK1.points },
+                    ...(bodeComp ? [{ id: 'kc', label: `L(s) = ${design.gainK?.toFixed(1)}·G(s)`, color: '#0d9488', points: bodeComp.points }] : [])
+                  ]}
+                  wMin={0.1}
+                  wMax={100}
+                  markers={[
+                    ...(design.wc ? [{ w: design.wc, label: `ωc = ${design.wc.toFixed(2)}`, color: '#0284c7' }] : []),
+                    ...(design.wcDes ? [{ w: design.wcDes, label: `ωc,des = ${design.wcDes.toFixed(2)}`, color: '#d97706' }] : [])
+                  ]}
+                />
+
+                {stepSim && (
+                  <InteractiveTimeChart
+                    title={`Degrau em Malha Fechada (Mp sim = ${stepSim.mpSim.toFixed(1)}%, final = ${stepSim.yFinal.toFixed(3)})`}
+                    xValues={stepSim.t}
+                    inputType="step"
+                    height={330}
+                    series={[
+                      { id: 'ref', label: 'Referência r(t) = 1', values: stepSim.r, color: '#94a3b8', dashed: true, strokeWidth: 1.4 },
+                      { id: 'y', label: `Saída y(t) com K = ${design.gainK?.toFixed(1)}`, values: stepSim.y, color: '#0d9488', strokeWidth: 2.3 }
+                    ]}
+                  />
+                )}
+              </div>
+
+              <section style={cardStyle}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <strong style={{ fontSize: '0.88rem' }}>Script Scilab (p_bode.sce)</strong>
+                  <button
+                    type="button"
+                    onClick={() => copyCode('scilab-a23', scilabScript)}
+                    style={{ padding: '4px 10px', fontSize: '0.75rem', fontWeight: 600, borderRadius: '4px', cursor: 'pointer', background: 'var(--code-bg)', color: 'var(--primary)', border: '1px solid var(--card-border)' }}
+                  >
+                    {copiedId === 'scilab-a23' ? 'Copiado' : 'Copiar'}
+                  </button>
+                </div>
+                <pre style={{ margin: 0, padding: '10px 12px', borderRadius: '6px', background: '#0f172a', color: '#e2e8f0', fontSize: '0.76rem', overflowX: 'auto', lineHeight: 1.45 }}>
+                  {scilabScript}
+                </pre>
+              </section>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* SUB-ABA 3: EXERCÍCIOS 1, 2 E 3 (SLIDES 27–31) */}
+      {subTab === 'exercicios' && (
+        <section style={cardStyle}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
+            <div>
+              <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
+                Slides 27 a 31 • Exercícios Propostos com Gabaritos
+              </div>
+              <h3 style={{ margin: '3px 0 0 0', fontSize: '1.05rem' }}>Treino de Projeto P, Deficiência de Fase e Planta Tipo 0</h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowExAnswers(prev => !prev)}
+              style={{
+                padding: '6px 12px',
+                borderRadius: '5px',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                background: showExAnswers ? '#0d9488' : 'var(--code-bg)',
+                color: showExAnswers ? '#fff' : 'var(--primary)',
+                border: '1px solid var(--card-border)'
+              }}
+            >
+              {showExAnswers ? 'Ocultar gabaritos' : 'Revelar gabaritos'}
+            </button>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '14px' }}>
+            {/* Exercício 1 */}
+            <div style={{ padding: '12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', fontSize: '0.82rem', lineHeight: 1.55 }}>
+              <strong>Exercício 1:</strong> <MathView math="G(s) = \dfrac{1}{s(s+2)(s+5)}" inline />
+              <ul style={{ margin: '6px 0', paddingLeft: '18px' }}>
+                <li>a) Projete P para <MathView math="M_p \le 15\%" inline /> (K, MF, MG, <MathView math="t_s" inline /> e erro à rampa).</li>
+                <li>b) Qual controlador usar para <MathView math="t_s \le 4\text{ s}" inline />? E para <MathView math="t_s \le 8\text{ s}" inline />?</li>
+              </ul>
+              {showExAnswers && (
+                <div style={{ marginTop: '8px', padding: '8px', background: 'var(--card-bg)', borderRadius: '5px', border: '1px solid var(--card-border)' }}>
+                  <div><strong>a)</strong> Tipo 1; <MathView math="\zeta = 0{,}517,\; MF = 53{,}2^\circ,\; \omega_c = 0{,}969,\; K = 10{,}97\;(20{,}8\text{ dB})" inline />; <MathView math="MG = 16{,}1\text{ dB}" inline /> (<MathView math="\omega_{180} = 3{,}16" inline />); <MathView math="M_p = 14{,}7\%,\; t_s = 5{,}77\text{ s},\; K_{\text{vel}} = 1{,}10,\; e_{\text{rampa}} = 0{,}91" inline />.</div>
+                  <div style={{ marginTop: '4px' }}><strong>b)</strong> <MathView math="t_s \le 4\text{ s}" inline />: <MathView math="\omega_{c,\text{des}} = 1{,}50,\; \varphi_{\text{def}} = +16{,}7^\circ \Rightarrow" inline /> <strong>Avanço</strong>. <MathView math="t_s \le 8\text{ s}" inline />: <MathView math="\omega_{c,\text{des}} = 0{,}75,\; \varphi_{\text{def}} = -7{,}8^\circ \Rightarrow" inline /> <strong>P basta</strong>.</div>
+                </div>
+              )}
+            </div>
+
+            {/* Exercício 2 */}
+            <div style={{ padding: '12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', fontSize: '0.82rem', lineHeight: 1.55 }}>
+              <strong>Exercício 2:</strong> <MathView math="G(s) = \dfrac{1}{s(s+2)(s+8)}" inline />, <MathView math="M_p \le 10\%" inline />
+              <ul style={{ margin: '6px 0', paddingLeft: '18px' }}>
+                <li>a) Projete P.</li>
+                <li>b) Calcule <MathView math="\varphi_{\text{def}}" inline /> para <MathView math="t_s \le 6\text{ s}" inline /> e <MathView math="t_s \le 3\text{ s}" inline />.</li>
+                <li>c) Com <MathView math="t_s \le 6\text{ s}" inline /> e <MathView math="e_{\text{rampa}} \le 0{,}2" inline />, P serve?</li>
+              </ul>
+              {showExAnswers && (
+                <div style={{ marginTop: '8px', padding: '8px', background: 'var(--card-bg)', borderRadius: '5px', border: '1px solid var(--card-border)' }}>
+                  <div><strong>a)</strong> <MathView math="MF = 58{,}6^\circ,\; \omega_c = 0{,}925,\; K = 16{,}4\;(24{,}3\text{ dB}),\; MG = 19{,}8\text{ dB}\;(\omega_{180}=4)" inline />; <MathView math="M_p = 9{,}3\%,\; t_s = 4{,}36\text{ s},\; e_{\text{rampa}} = 0{,}975" inline />.</div>
+                  <div style={{ marginTop: '4px' }}><strong>b)</strong> <MathView math="t_s \le 6\text{ s}" inline />: <MathView math="\varphi_{\text{def}} = -3{,}4^\circ" inline /> (<strong>P</strong>). <MathView math="t_s \le 3\text{ s}" inline />: <MathView math="\varphi_{\text{def}} = +19{,}2^\circ" inline /> (<strong>Avanço</strong>).</div>
+                  <div style={{ marginTop: '4px' }}><strong>c)</strong> <MathView math="K_{\text{vel}} = 5 \Rightarrow K = 80" inline /> dá <MathView math="MF = 16{,}8^\circ,\; M_p = 62\%" inline /> (não serve). Como <MathView math="\varphi_{\text{def}} \le 0" inline />, usar <strong>Atraso ou PI</strong>.</div>
+                </div>
+              )}
+            </div>
+
+            {/* Exercício 3 */}
+            <div style={{ padding: '12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', fontSize: '0.82rem', lineHeight: 1.55 }}>
+              <strong>Exercício 3 (Tipo 0):</strong> <MathView math="G(s) = \dfrac{10}{(s+1)(s+4)(s+10)}" inline />, <MathView math="M_p \le 10\%,\; e_P \le 2\%" inline />
+              <ul style={{ margin: '6px 0', paddingLeft: '18px' }}>
+                <li>a) Teste P pela MF e calcule <MathView math="e_P" inline />.</li>
+                <li>b–c) Projete PI cancelando o polo lento (<MathView math="z_i = \dfrac{1}{1{,}1}" inline />) e simule.</li>
+                <li>d) Calcule <MathView math="R_1" inline /> e <MathView math="R_2" inline /> para <MathView math="C = 10\,\mu\text{F}" inline />.</li>
+              </ul>
+              {showExAnswers && (
+                <div style={{ marginTop: '8px', padding: '8px', background: 'var(--card-bg)', borderRadius: '5px', border: '1px solid var(--card-border)' }}>
+                  <div><strong>a)</strong> P dá <MathView math="\omega_c = 2{,}82,\; K = 15{,}2,\; K_{\text{pos}} = 3{,}80,\; e_P = 20{,}8\%" inline /> e <MathView math="M_p = 24{,}1\%" inline /> (não serve).</div>
+                  <div style={{ marginTop: '4px' }}><strong>b–c)</strong> PI com <MathView math="z_i = 0{,}909" inline />: <MathView math="\omega_c = 1{,}76,\; K_c = 7{,}97,\; MG = 17{,}2\text{ dB}" inline />; degrau: <MathView math="M_p = 8{,}9\%,\; t_s = 2{,}14\text{ s},\; e_P = 0" inline />.</div>
+                  <div style={{ marginTop: '4px' }}><strong>d)</strong> <MathView math="R_2 = \dfrac{1}{z_i C} = 110\text{ k}\Omega" inline /> e <MathView math="R_1 = \dfrac{R_2}{K_c} = 13{,}8\text{ k}\Omega" inline />.</div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};

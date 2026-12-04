@@ -20,7 +20,7 @@ import { ListaP2View } from './ListaP2View';
 import { FundamentosView } from './FundamentosView';
 import { LugarRaizesView } from './LugarRaizesView';
 import { PlantDesignerView } from './PlantDesignerView';
-import { BodeSection } from '@/features/bode/BodeSection';
+import { FrequencyResponseHub } from '@/features/bode/FrequencyResponseHub';
 import { printElementAsPdf } from '@/utils/printMemorial';
 import { useStudyChecklist } from '@/utils/studyChecklist';
 
@@ -739,7 +739,7 @@ export const ControllersSection: React.FC<ControllersSectionProps> = ({ onBack, 
             }
           }}
         >
-          Diagrama de Bode (Aula 21)
+          Frequência: Bode, Nyquist &amp; Projeto (Aulas 21–24)
         </button>
         <button
           type="button"
@@ -765,7 +765,7 @@ export const ControllersSection: React.FC<ControllersSectionProps> = ({ onBack, 
       ) : activeTab === 'lgr' ? (
         <LugarRaizesView />
       ) : activeTab === 'bode' ? (
-        <BodeSection />
+        <FrequencyResponseHub />
       ) : activeTab === 'designer' ? (
         <PlantDesignerView />
       ) : (
