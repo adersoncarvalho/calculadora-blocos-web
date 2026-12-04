@@ -510,6 +510,34 @@ show_margins(L);`;
                         </div>
                       )}
 
+                      {/* PRIMEIRO BODE (K = 1): logo após o Passo 3, exatamente como nos slides */}
+                      {bodeK1.valid && (
+                        <BodeChartSvg
+                          title={
+                            <span>
+                              1º Bode — Planta Pura (<MathView math="K = 1" inline />): leitura de{' '}
+                              <MathView math={`\\omega_c = ${design.wc?.toFixed(2) ?? '—'}\\text{ rad/s}`} inline /> e{' '}
+                              <MathView math="|G(j\omega_c)|" inline />
+                            </span>
+                          }
+                          series={[
+                            {
+                              id: 'k1-p-first',
+                              label: <MathView math={`G(s) = ${plantLatex}\\;(K = 1)`} inline />,
+                              color: '#0284c7',
+                              points: bodeK1.points
+                            }
+                          ]}
+                          wMin={0.1}
+                          wMax={100}
+                          markers={[
+                            ...(design.wc ? [{ w: design.wc, label: `ωc = ${design.wc.toFixed(2)}`, color: '#d97706' }] : []),
+                            ...(design.wcDes ? [{ w: design.wcDes, label: `ωc,des = ${design.wcDes.toFixed(2)}`, color: '#ef4444' }] : [])
+                          ]}
+                          highlightW={design.wc}
+                        />
+                      )}
+
                       {/* PASSO 4 */}
                       <div style={{ ...stepBox, borderLeftColor: design.phiDefDeg && design.phiDefDeg > 0 ? '#d97706' : 'var(--primary)' }}>
                         <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 4 — Decisão: o Controlador P Basta?</div>
@@ -586,8 +614,8 @@ show_margins(L);`;
                 <BodeChartSvg
                   title={
                     <span>
-                      Bode Comparativo: <MathView math={`G(s) = ${plantLatex}`} inline /> (<MathView math="K = 1" inline /> vs{' '}
-                      <MathView math={`K = ${design.gainK?.toFixed(1) ?? '1'}`} inline />)
+                      2º Bode — O Bode Compensado Final (<MathView math="K = 1" inline /> vs{' '}
+                      <MathView math={`L = ${design.gainK?.toFixed(1) ?? '1'}\\cdot G`} inline />)
                     </span>
                   }
                   series={[
