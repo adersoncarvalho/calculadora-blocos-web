@@ -527,6 +527,31 @@ show_margins(L);`;
                         />
                       </div>
 
+                      {/* PRIMEIRO BODE (K = 1): acima do Passo 2, pois dele saem |G| e ∠G em ωc,des */}
+                      {bodeK1.valid && (
+                        <BodeChartSvg
+                          title={
+                            <span>
+                              1º Bode — Planta Pura (<MathView math="K = 1" inline />): leia aqui{' '}
+                              <MathView math={`|G(j${design.wcDes.toFixed(2)})| = ${design.magGDbAtWc.toFixed(2)}\\text{ dB}`} inline /> e{' '}
+                              <MathView math={`\\angle G(j${design.wcDes.toFixed(2)}) = ${design.phaseGAtWc.toFixed(1)}^\\circ`} inline /> para o Passo 2
+                            </span>
+                          }
+                          series={[
+                            {
+                              id: 'k1-lead',
+                              label: <MathView math={`G(s) = ${plantLatex}\\;(K = 1)`} inline />,
+                              color: '#0284c7',
+                              points: bodeK1.points
+                            }
+                          ]}
+                          wMin={0.1}
+                          wMax={100}
+                          markers={[{ w: design.wcDes, label: `ωc,des = ${design.wcDes.toFixed(2)}`, color: '#d97706' }]}
+                          highlightW={design.wcDes}
+                        />
+                      )}
+
                       {/* PASSO 2 */}
                       <div style={stepBox}>
                         <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 2 — Leituras no Bode de G(jω) com K = 1 e Deficiência de Fase</div>
@@ -585,31 +610,6 @@ show_margins(L);`;
                             block
                           />
                         </div>
-                      )}
-
-                      {/* PRIMEIRO BODE (K = 1): logo após o Passo 3, exatamente como nos slides */}
-                      {bodeK1.valid && (
-                        <BodeChartSvg
-                          title={
-                            <span>
-                              1º Bode — Planta Pura (<MathView math="K = 1" inline />): leituras em{' '}
-                              <MathView math={`\\omega_{c,\\text{des}} = ${design.wcDes.toFixed(2)}\\text{ rad/s}`} inline /> (
-                              <MathView math={`|G| = ${design.magGDbAtWc.toFixed(2)}\\text{ dB},\\; \\angle G = ${design.phaseGAtWc.toFixed(1)}^\\circ`} inline />)
-                            </span>
-                          }
-                          series={[
-                            {
-                              id: 'k1-lead',
-                              label: <MathView math={`G(s) = ${plantLatex}\\;(K = 1)`} inline />,
-                              color: '#0284c7',
-                              points: bodeK1.points
-                            }
-                          ]}
-                          wMin={0.1}
-                          wMax={100}
-                          markers={[{ w: design.wcDes, label: `ωc,des = ${design.wcDes.toFixed(2)}`, color: '#d97706' }]}
-                          highlightW={design.wcDes}
-                        />
                       )}
 
                       {/* PASSO 4 */}

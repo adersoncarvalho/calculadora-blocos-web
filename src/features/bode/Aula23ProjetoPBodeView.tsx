@@ -490,34 +490,14 @@ show_margins(L);`;
                         />
                       </div>
 
-                      {/* PASSO 2 */}
-                      <div style={stepBox}>
-                        <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 2 — Fase Alvo no Bode com K = 1</div>
-                        <MathView
-                          math={`\\angle G(j\\omega_c) = -180^\\circ + MF_{\\text{des}} = -180^\\circ + ${design.mfDesDeg.toFixed(1)}^\\circ = ${(-180 + design.mfDesDeg).toFixed(1)}^\\circ`}
-                          block
-                        />
-                      </div>
-
-                      {/* PASSO 3 */}
-                      {design.wc !== null && (
-                        <div style={stepBox}>
-                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 3 — Frequência de Cruzamento (ωc)</div>
-                          <MathView
-                            math={`\\angle G(j\\omega_c) = ${(-180 + design.mfDesDeg).toFixed(1)}^\\circ \\;\\Rightarrow\\; \\omega_c = ${design.wc.toFixed(3)}\\text{ rad/s}`}
-                            block
-                          />
-                        </div>
-                      )}
-
-                      {/* PRIMEIRO BODE (K = 1): logo após o Passo 3, exatamente como nos slides */}
+                      {/* PRIMEIRO BODE (K = 1): acima do Passo 2, pois dele saem ωc e |G(jωc)| */}
                       {bodeK1.valid && (
                         <BodeChartSvg
                           title={
                             <span>
-                              1º Bode — Planta Pura (<MathView math="K = 1" inline />): leitura de{' '}
+                              1º Bode — Planta Pura (<MathView math="K = 1" inline />): leia aqui{' '}
                               <MathView math={`\\omega_c = ${design.wc?.toFixed(2) ?? '—'}\\text{ rad/s}`} inline /> e{' '}
-                              <MathView math="|G(j\omega_c)|" inline />
+                              <MathView math="|G(j\omega_c)|" inline /> para os Passos 2–5
                             </span>
                           }
                           series={[
@@ -536,6 +516,26 @@ show_margins(L);`;
                           ]}
                           highlightW={design.wc}
                         />
+                      )}
+
+                      {/* PASSO 2 */}
+                      <div style={stepBox}>
+                        <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 2 — Fase Alvo no Bode com K = 1</div>
+                        <MathView
+                          math={`\\angle G(j\\omega_c) = -180^\\circ + MF_{\\text{des}} = -180^\\circ + ${design.mfDesDeg.toFixed(1)}^\\circ = ${(-180 + design.mfDesDeg).toFixed(1)}^\\circ`}
+                          block
+                        />
+                      </div>
+
+                      {/* PASSO 3 */}
+                      {design.wc !== null && (
+                        <div style={stepBox}>
+                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 3 — Frequência de Cruzamento (ωc)</div>
+                          <MathView
+                            math={`\\angle G(j\\omega_c) = ${(-180 + design.mfDesDeg).toFixed(1)}^\\circ \\;\\Rightarrow\\; \\omega_c = ${design.wc.toFixed(3)}\\text{ rad/s}`}
+                            block
+                          />
+                        </div>
                       )}
 
                       {/* PASSO 4 */}
