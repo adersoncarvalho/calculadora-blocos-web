@@ -582,9 +582,9 @@ show_margins(L);`;
                       {/* PASSO 6 */}
                       {design.gainK !== null && (
                         <div style={{ ...stepBox, borderLeftColor: '#10b981' }}>
-                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 6 — Margem de Ganho, Erro e Circuito com Amp-Op</div>
+                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 6 — Verificação de Margem de Ganho (MG) e Erro Estacionário</div>
 
-                          <div style={subLabel}>6.1 Margem de Ganho (MG)</div>
+                          <div style={subLabel}>6.1 Margem de Ganho (MG ≥ 6 dB)</div>
                           <MathView
                             math={
                               design.margins?.gainMarginDb !== null && Number.isFinite(design.margins?.gainMarginDb)
@@ -594,16 +594,46 @@ show_margins(L);`;
                             block
                           />
 
-                          <div style={subLabel}>6.2 Resistores do Amp-Op (R₁ = 10 kΩ) e Degrau Máximo (12 V)</div>
-                          <MathView
-                            math={`R_2 = K\\,R_1 = ${design.gainK.toFixed(2)} \\cdot 10\\text{ k}\\Omega = ${((design.r2Ohm ?? 0) / 1000).toFixed(1)}\\text{ k}\\Omega`}
-                            block
-                          />
-                          <MathView
-                            math={`\\Delta e \\le \\dfrac{12}{K} = \\dfrac{12}{${design.gainK.toFixed(2)}} = ${design.maxStepVolts12V?.toFixed(2)}\\text{ V}`}
-                            block
-                          />
+                          {design.steadyStateError !== null && design.kErrorConst !== null && (
+                            <>
+                              <div style={subLabel}>6.2 Constante e Erro Estacionário</div>
+                              <MathView
+                                math={
+                                  design.systemType === 0
+                                    ? `K_{\\text{pos}} = ${design.kErrorConst.toFixed(2)} \\;\\Rightarrow\\; e_{\\text{degrau}} = \\dfrac{1}{1 + ${design.kErrorConst.toFixed(2)}} = ${design.steadyStateError.toFixed(3)}`
+                                    : `K_{\\text{vel}} = ${design.kErrorConst.toFixed(2)} \\;\\Rightarrow\\; e_{\\text{rampa}} = \\dfrac{1}{${design.kErrorConst.toFixed(2)}} = ${design.steadyStateError.toFixed(3)}`
+                                }
+                                block
+                              />
+                            </>
+                          )}
                         </div>
+                      )}
+
+                      {/* PASSO BÔNUS (OPCIONAL — NÃO COBRADO NA P3) */}
+                      {design.gainK !== null && (
+                        <details
+                          style={{
+                            padding: '10px 14px',
+                            borderRadius: '6px',
+                            border: '1px dashed var(--card-border)',
+                            background: 'var(--code-bg)',
+                            fontSize: '0.8rem'
+                          }}
+                        >
+                          <summary style={{ cursor: 'pointer', fontWeight: 700, color: 'var(--text-muted)' }}>
+                            Passo Bônus (Opcional — Não cobrado na P3): Componentes do Circuito com Amp-Op
+                          </summary>
+                          <div style={{ marginTop: '8px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                            Complementar apenas para implementação física em bancada (escolha de resistores <MathView math="R_1, R_2" inline /> e limite de saturação ±12 V do atuador).
+                          </div>
+                          <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px', overflowX: 'auto' }}>
+                            <MathView
+                              math={`R_2 = K\\,R_1 = ${design.gainK.toFixed(2)} \\cdot 10\\text{ k}\\Omega = ${((design.r2Ohm ?? 0) / 1000).toFixed(1)}\\text{ k}\\Omega, \\quad \\Delta e \\le \\dfrac{12}{${design.gainK.toFixed(2)}} = ${design.maxStepVolts12V?.toFixed(2)}\\text{ V}`}
+                              block
+                            />
+                          </div>
+                        </details>
                       )}
                     </div>
                   </section>

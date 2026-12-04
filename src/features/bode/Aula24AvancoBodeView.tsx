@@ -669,30 +669,56 @@ show_margins(L);`;
                       )}
 
                       {/* PASSO 6 */}
-                      {design.T !== null && design.alpha !== null && design.kOverAlpha !== null && (
+                      {design.compensatedMargins && (
                         <div style={{ ...stepBox, borderLeftColor: '#10b981' }}>
-                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 6 — Circuito com 2 Amp-Ops e Esforço Máximo</div>
+                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 6 — Verificação de Margens (MF e MG) e Degrau</div>
 
-                          <div style={subLabel}>6.1 Estágio 1 — Rede de Avanço (R₁ = R₂ = R = 100 kΩ)</div>
+                          <div style={subLabel}>6.1 Margem de Fase e Frequência de Cruzamento Compensadas</div>
                           <MathView
-                            math={`C_1 = \\dfrac{T}{R} = \\dfrac{${design.T.toFixed(3)}}{100\\times 10^3} = ${design.c1MicroF?.toFixed(2)}\\,\\mu\\text{F}`}
-                            block
-                          />
-                          <MathView
-                            math={`C_2 = \\dfrac{\\alpha\\,T}{R} = \\dfrac{${design.alpha.toFixed(3)} \\cdot ${design.T.toFixed(3)}}{100\\times 10^3} = ${design.c2MicroF?.toFixed(2)}\\,\\mu\\text{F}`}
+                            math={`\\omega_c = ${design.compensatedMargins.wc?.toFixed(2) ?? '—'}\\text{ rad/s}, \\qquad MF = ${design.compensatedMargins.phaseMarginDeg?.toFixed(1) ?? '—'}^\\circ`}
                             block
                           />
 
-                          <div style={subLabel}>6.2 Estágio 2 — Ganho (R₃ = 10 kΩ) e Degrau Máximo (12 V)</div>
+                          <div style={subLabel}>6.2 Margem de Ganho (MG ≥ 6 dB)</div>
                           <MathView
-                            math={`R_4 = K\\,R_3 = ${design.chosenK.toFixed(2)} \\cdot 10\\text{ k}\\Omega = ${((design.r4Ohm ?? 0) / 1000).toFixed(1)}\\text{ k}\\Omega`}
-                            block
-                          />
-                          <MathView
-                            math={`u(0^+) = \\dfrac{K}{\\alpha}\\,\\Delta e \\le 12\\text{ V} \\;\\Rightarrow\\; \\Delta e \\le \\dfrac{12}{${design.kOverAlpha.toFixed(1)}} = ${design.maxStepVolts12V?.toFixed(3)}\\text{ V}`}
+                            math={
+                              design.compensatedMargins.gainMarginDb !== null && Number.isFinite(design.compensatedMargins.gainMarginDb)
+                                ? `\\omega_{180} = ${design.compensatedMargins.w180?.toFixed(2)}\\text{ rad/s}, \\qquad MG = ${design.compensatedMargins.gainMarginDb.toFixed(1)}\\text{ dB}`
+                                : `MG = \\infty`
+                            }
                             block
                           />
                         </div>
+                      )}
+
+                      {/* PASSO BÔNUS (OPCIONAL — NÃO COBRADO NA P3) */}
+                      {design.T !== null && design.alpha !== null && design.kOverAlpha !== null && (
+                        <details
+                          style={{
+                            padding: '10px 14px',
+                            borderRadius: '6px',
+                            border: '1px dashed var(--card-border)',
+                            background: 'var(--code-bg)',
+                            fontSize: '0.8rem'
+                          }}
+                        >
+                          <summary style={{ cursor: 'pointer', fontWeight: 700, color: 'var(--text-muted)' }}>
+                            Passo Bônus (Opcional — Não cobrado na P3): Componentes do Circuito com 2 Amp-Ops
+                          </summary>
+                          <div style={{ marginTop: '8px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                            Este cálculo é apenas complementar para montagem física em bancada (traduzir <MathView math="T, \alpha, K" inline /> em capacitores/resistores reais e verificar o limite de saturação ±12 V do amp-op).
+                          </div>
+                          <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px', overflowX: 'auto' }}>
+                            <MathView
+                              math={`C_1 = \\dfrac{T}{R} = ${design.c1MicroF?.toFixed(2)}\\,\\mu\\text{F}, \\quad C_2 = \\dfrac{\\alpha\\,T}{R} = ${design.c2MicroF?.toFixed(2)}\\,\\mu\\text{F} \\quad (R = 100\\text{ k}\\Omega)`}
+                              block
+                            />
+                            <MathView
+                              math={`R_4 = K\\,R_3 = ${((design.r4Ohm ?? 0) / 1000).toFixed(1)}\\text{ k}\\Omega \\;(R_3 = 10\\text{ k}\\Omega), \\quad \\Delta e \\le \\dfrac{12}{${design.kOverAlpha.toFixed(1)}} = ${design.maxStepVolts12V?.toFixed(3)}\\text{ V}`}
+                              block
+                            />
+                          </div>
+                        </details>
                       )}
                     </div>
                   </section>
