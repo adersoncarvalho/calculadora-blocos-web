@@ -4,6 +4,8 @@ import React, { useMemo, useState } from 'react';
 import { MathView } from '@/components/MathView';
 import { BodeChartSvg } from './BodeChartSvg';
 import { PolarNyquistSvg, PolarMarkerPoint } from './PolarNyquistSvg';
+import { AlgebraicStepsAccordion } from './AlgebraicStepsAccordion';
+import { AULA22_ALGEBRAIC_EXERCISES } from './p3AlgebraicStepsData';
 import { analyzeBodeSystem, evaluateBodeAt } from './bodeEngine';
 import { computePolarPoints, computeStabilityMargins } from './frequencyDesignEngine';
 
@@ -492,7 +494,7 @@ export const Aula22PolarNyquistView: React.FC = () => {
                 </tbody>
               </table>
               <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', marginTop: '8px' }}>
-                Nota: para obter exatamente <strong>MF = 45°</strong> nesta planta, <MathView math="\omega_c = 1{,}46\text{ rad/s}" inline /> e <strong>K = 36,6</strong>.
+                Nota (conferida no Scilab): para obter exatamente <strong>MF = 45°</strong> nesta planta, <MathView math="\omega_c = -6 + \sqrt{56} = 1{,}483\text{ rad/s}" inline /> e <strong>K = 37,33</strong>.
               </div>
             </section>
 
@@ -532,6 +534,11 @@ wg = 2*%pi*fg; wf = 2*%pi*ff // rad/s`}
               </pre>
             </section>
           </div>
+
+          <AlgebraicStepsAccordion
+            sectionTitle="Resolução Algébrica — K crítico por Nyquist e K exato para MF = 45°"
+            exercises={AULA22_ALGEBRAIC_EXERCISES}
+          />
         </div>
       )}
     </div>

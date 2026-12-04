@@ -7,6 +7,8 @@ import { parseRatExpr } from '@/core/algebra/parser';
 import { ratToLatex } from '@/core/algebra/rational';
 import { buildClosedLoopTf, simulateInputResponseRK4 } from '@/features/controllers/controllersData';
 import { BodeChartSvg } from './BodeChartSvg';
+import { AlgebraicStepsAccordion } from './AlgebraicStepsAccordion';
+import { AULA24_ALGEBRAIC_EXERCISES } from './p3AlgebraicStepsData';
 import { analyzeBodeSystem } from './bodeEngine';
 import { designLeadByBodeDirect } from './frequencyDesignEngine';
 
@@ -505,6 +507,7 @@ show_margins(L);`;
 
       {/* SUB-ABA 3: EXERCÍCIOS 1, 2 E 3 (SLIDES 25–29) */}
       {subTab === 'exercicios' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <section style={cardStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
             <div>
@@ -579,6 +582,13 @@ show_margins(L);`;
             </div>
           </div>
         </section>
+
+        <AlgebraicStepsAccordion
+          sectionTitle="Passo a Passo Algébrico Completo — Exercícios 1, 2 e 3 (Aula 24)"
+          exercises={AULA24_ALGEBRAIC_EXERCISES}
+          defaultOpenAll
+        />
+        </div>
       )}
     </div>
   );

@@ -6,6 +6,8 @@ import { InteractiveTimeChart } from '@/components/InteractiveTimeChart';
 import { parseRatExpr } from '@/core/algebra/parser';
 import { ratToLatex } from '@/core/algebra/rational';
 import { BodeChartSvg, BodeSeries } from './BodeChartSvg';
+import { AlgebraicStepsAccordion } from './AlgebraicStepsAccordion';
+import { AULA21_ALGEBRAIC_EXERCISES } from './p3AlgebraicStepsData';
 import {
   analyzeBodeSystem,
   buildCalculatorTrapPhasePoints,
@@ -1442,6 +1444,11 @@ fase = atan(imag(Gw), real(Gw))*180/%pi`}
               </div>
             </div>
           </section>
+
+          <AlgebraicStepsAccordion
+            sectionTitle="Resolução Algébrica — Planta A e Planta B (Slide 19)"
+            exercises={AULA21_ALGEBRAIC_EXERCISES}
+          />
         </div>
       )}
     </div>
