@@ -362,14 +362,15 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 4 — Decisão: P Basta? (Item b: ts ≤ 6 s vs ts ≤ 3 s)',
-        theoryNote: 'No item (a) (só Mp), φdef = 0° e P basta. No item (b), calculamos φdef em ωc,des para decidir se P atende a rapidez ou se falta fase (Avanço).',
-        explanation: 'Fórmulas de ωn, ωc,des e φdef com substituições para ts ≤ 6 s e ts ≤ 3 s:',
+        stepTitle: 'Passo 4 — Decisão: o Controlador P Basta? (Caminho a no item a; Caminho b no item b)',
+        theoryNote: 'No item (a) não há exigência de ts, então usamos o próprio ωc = 0,925 rad/s do Passo 3 onde a planta já tem MF = 58,6° (φdef = 0° → P basta). No item (b), o ts trava ωc,des: comparamos o que precisamos (MFdes) com o que a planta tem (180° + ∠G) para decidir se φdef ≤ 0° (P basta) ou φdef > 0° (Avanço).',
+        explanation: 'Substituição explícita na fórmula φdef = MFdes − [180° + ∠G(jω)] para o item (a) (só Mp) e para os dois testes do item (b) (ts ≤ 6 s e ts ≤ 3 s):',
         equations: [
+          '\\text{Item (a) — Só } M_p:\\; \\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j0{,}925)\\bigr] = 58{,}6^\\circ - \\bigl[180^\\circ + (-121{,}4^\\circ)\\bigr] = 58{,}6^\\circ - 58{,}6^\\circ = 0^\\circ \\;(\\text{P basta})',
           't_s \\le 6\\text{ s}:\\; \\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{0{,}591 \\cdot 6} = 1{,}128\\text{ rad/s} \\;\\Rightarrow\\; \\omega_{c,\\text{des}} = \\omega_n\\cdot 0{,}722 = 0{,}814\\text{ rad/s}',
-          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j0{,}814)\\bigr] = 58{,}6^\\circ - (180^\\circ - 118{,}0^\\circ) = -3{,}4^\\circ \\le 0\\;(\\text{P basta})',
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j0{,}814)\\bigr] = 58{,}6^\\circ - (180^\\circ - 118{,}0^\\circ) = 58{,}6^\\circ - 62{,}0^\\circ = -3{,}4^\\circ \\le 0\\;(\\text{sobra fase} \\Rightarrow \\text{P basta})',
           't_s \\le 3\\text{ s}:\\; \\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{0{,}591 \\cdot 3} = 2{,}256\\text{ rad/s} \\;\\Rightarrow\\; \\omega_{c,\\text{des}} = \\omega_n\\cdot 0{,}722 = 1{,}628\\text{ rad/s}',
-          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j1{,}628)\\bigr] = 58{,}6^\\circ - (180^\\circ - 140{,}6^\\circ) = +19{,}2^\\circ > 0\\;(\\text{usar Avanço})'
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j1{,}628)\\bigr] = 58{,}6^\\circ - (180^\\circ - 140{,}6^\\circ) = 58{,}6^\\circ - 39{,}4^\\circ = +19{,}2^\\circ > 0\\;(\\text{falta fase} \\Rightarrow \\text{Avanço})'
         ]
       },
       {
@@ -442,10 +443,13 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 4 — Decisão de Rapidez (φdef)',
+        stepTitle: 'Passo 4 — Decisão de Rapidez (φdef — Caminho a)',
         status: 'skipped',
-        theoryNote: 'O enunciado não exige tempo de acomodação ts (pede apenas Mp ≤ 10% e eP ≤ 2%). Pelo Caminho (a) do roteiro, basta existir cruzamento de fase (φdef = 0°), portanto o PI já resolve sem precisar de Avanço de Fase.',
-        explanation: 'Sem requisito de ts → Caminho (a): φdef = 0°.'
+        theoryNote: 'O enunciado não exige tempo de acomodação ts (pede apenas Mp ≤ 10% e eP ≤ 2%). Pelo Caminho (a) do Slide 14/16, usamos o próprio ωc = 1,76 rad/s onde ∠G_PI = −121,4° (MF = 58,6°), resultando em φdef = 0° — o PI sozinho já basta.',
+        explanation: 'Substituição explícita em φdef para o Caminho (a) (sem requisito de ts):',
+        equations: [
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G_{PI}(j1{,}76)\\bigr] = 58{,}6^\\circ - \\bigl[180^\\circ + (-121{,}4^\\circ)\\bigr] = 58{,}6^\\circ - 58{,}6^\\circ = 0^\\circ \\;(\\text{PI basta})'
+        ]
       },
       {
         stepTitle: 'Passo 5 — Ganho do Controlador PI (Kc)',
@@ -615,11 +619,12 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       },
       {
         stepTitle: 'Passo 5 — Fórmulas Diretas de α, T e Controladores C(s)',
-        theoryNote: 'Aplicamos as fórmulas diretas de α e T nos itens viáveis (a, b, c) para comparar a posição do zero/polo e o ganho de alta frequência K/α.',
-        explanation: 'Controladores obtidos nos 4 cenários:',
+        theoryNote: 'Aplicamos as duas fórmulas diretas de α e T (mostradas passo a passo para o item b) e comparamos os controladores nos 3 cenários viáveis (a, b, c).',
+        explanation: 'Cálculo explícito de α, T, zc e pc no item (b) (K = 26,7, Mm = 1,283, φm = 19,25°) e resumo comparativo:',
         equations: [
-          '\\text{(a) Centrado } (K = 24{,}3):\\; C(s) = 48{,}3\\,\\dfrac{s+1{,}16}{s+2{,}29}',
-          '\\text{(b) } e \\le 0{,}6\\;(K = 26{,}7):\\; C(s) = 54{,}8\\,\\dfrac{s+1{,}57}{s+3{,}23}',
+          '\\alpha = \\dfrac{M_m\\cos\\varphi_m - 1}{M_m^2 - M_m\\cos\\varphi_m} = \\dfrac{1{,}211 - 1}{1{,}283^2 - 1{,}211} = \\dfrac{0{,}211}{0{,}435} = 0{,}487',
+          'T = \\dfrac{M_m - \\cos\\varphi_m}{\\omega_{c,\\text{des}}\\operatorname{sen}\\varphi_m} = \\dfrac{1{,}283 - 0{,}944}{1{,}628 \\cdot 0{,}330} = 0{,}636\\text{ s} \\;\\Rightarrow\\; z_c = \\dfrac{1}{T} = 1{,}57,\\; p_c = \\dfrac{1}{\\alpha T} = 3{,}23',
+          '\\text{(a) Centrado } (K = 24{,}3):\\; C(s) = 48{,}3\\,\\dfrac{s+1{,}16}{s+2{,}29} \\quad | \\quad \\text{(b) } e \\le 0{,}6\\;(K = 26{,}7):\\; C(s) = 54{,}8\\,\\dfrac{s+1{,}57}{s+3{,}23}',
           '\\text{(c) } e \\le 0{,}5\\;(K = 32{,}0):\\; C(s) = 382\\,\\dfrac{s+4{,}22}{s+50{,}4} \\;(\\text{K/}\\alpha\\text{ dispara } 7\\times \\Rightarrow \\text{evitar!})'
         ]
       },
@@ -691,7 +696,7 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         theoryNote: 'Em vez de Mm > 1 (que amplifica, típico de avanço), aqui obtemos Mm = 0,065 < 1 (atenuação) com φm < 0. Isso identifica matematicamente um Compensador de Atraso de Fase (α > 1).',
         explanation: 'Verificação do regime de atraso:',
         equations: [
-          'M_m = \\dfrac{1}{196 \\cdot 0{,}0785} = 0{,}065 < 1, \\qquad \\varphi_m < 0 \\;\\Rightarrow\\; \\alpha = 15{,}6 > 1\\;(\\text{Atraso de Fase})'
+          'M_m = \\dfrac{1}{K\\,|G(j\\omega_{c,\\text{des}})|} = \\dfrac{1}{196 \\cdot 0{,}0785} = 0{,}065 < 1, \\qquad \\varphi_m < 0 \\;\\Rightarrow\\; \\alpha = 15{,}6 > 1\\;(\\text{Atraso de Fase})'
         ]
       },
       {
