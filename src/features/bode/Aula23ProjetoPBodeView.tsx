@@ -576,7 +576,7 @@ show_margins(L);`;
                             />
                           </>
                         ) : (
-                          <MathView math="\\text{Apenas } M_p \\text{ especificado} \\;\\Rightarrow\\; \\varphi_{\\text{def}} = 0^\\circ \\;(\\text{o controlador P basta})" block />
+                          <MathView math="\text{Apenas } M_p \text{ especificado} \;\Rightarrow\; \varphi_{\text{def}} = 0^\circ \;(\text{o controlador P basta})" block />
                         )}
                       </div>
 
