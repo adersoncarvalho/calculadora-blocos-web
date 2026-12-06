@@ -18,6 +18,15 @@ export interface BodeVerticalMarker {
   color?: string;
 }
 
+export interface BodeScilabMargins {
+  wc?: number | null;
+  w180?: number | null;
+  mfDeg?: number | null;
+  mgDb?: number | null;
+  magAtW180Db?: number | null;
+  phaseAtWcDeg?: number | null;
+}
+
 interface BodeChartSvgProps {
   title?: React.ReactNode;
   ariaLabel?: string;
@@ -30,6 +39,32 @@ interface BodeChartSvgProps {
   phaseRange?: [number, number];
   highlightW?: number | null;
   height?: number;
+  freqUnit?: 'rad/s' | 'Hz';
+  scilabMargins?: BodeScilabMargins | null;
+  phaseTargetDeg?: number | null;
+  headerExtra?: React.ReactNode;
+}
+
+const TWO_PI = 2 * Math.PI;
+const SUPERSCRIPT_DIGITS: Record<string, string> = {
+  '-': '⁻',
+  '0': '⁰',
+  '1': '¹',
+  '2': '²',
+  '3': '³',
+  '4': '⁴',
+  '5': '⁵',
+  '6': '⁶',
+  '7': '⁷',
+  '8': '⁸',
+  '9': '⁹'
+};
+
+function toSuperscript(n: number): string {
+  return String(n)
+    .split('')
+    .map(ch => SUPERSCRIPT_DIGITS[ch] ?? ch)
+    .join('');
 }
 
 function niceMagBounds(series: BodeSeries[]): [number, number] {
@@ -50,7 +85,7 @@ function niceMagBounds(series: BodeSeries[]): [number, number] {
   }
   const lo = Math.floor((minV - 5) / 20) * 20;
   const hi = Math.ceil((maxV + 5) / 20) * 20;
-  return [Math.max(lo, -140), Math.min(hi, 120)];
+  return [Math.max(lo, -220), Math.min(hi, 120)];
 }
 
 function nicePhaseBounds(series: BodeSeries[]): [number, number] {
@@ -118,9 +153,16 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
   magRange,
   phaseRange,
   highlightW = null,
-  height
+  height,
+  freqUnit = 'rad/s',
+  scilabMargins = null,
+  phaseTargetDeg = null,
+  headerExtra
 }) => {
   const [hoverW, setHoverW] = useState<number | null>(null);
+  const [pinnedW, setPinnedW] = useState<number | null>(null);
+  const [hideValues, setHideValues] = useState<boolean>(false);
+  const isHz = freqUnit === 'Hz';
 
   const W = 720;
   const padL = 60;
@@ -139,13 +181,17 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
       : padT + panelH + padB;
 
   const plotW = W - padL - padR;
-  const logMin = Math.log10(Math.max(1e-4, wMin));
-  const logMax = Math.log10(Math.max(wMin * 10, wMax));
+  const fMinDisp = isHz ? wMin / TWO_PI : wMin;
+  const fMaxDisp = isHz ? wMax / TWO_PI : wMax;
+  const logMin = Math.log10(Math.max(1e-5, fMinDisp));
+  const logMax = Math.log10(Math.max(fMinDisp * 10, fMaxDisp));
 
-  const xOf = (w: number) => {
-    const lw = Math.log10(Math.max(1e-5, w));
-    return padL + ((lw - logMin) / (logMax - logMin)) * plotW;
+  const xOfDisplay = (fDisp: number) => {
+    const lf = Math.log10(Math.max(1e-6, fDisp));
+    return padL + ((lf - logMin) / (logMax - logMin)) * plotW;
   };
+
+  const xOf = (w: number) => xOfDisplay(isHz ? w / TWO_PI : w);
 
   const [magLo, magHi] = useMemo(
     () => magRange ?? niceMagBounds(series),
@@ -169,25 +215,26 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
     return phaseTop + ((phHi - clamped) / (phHi - phLo)) * panelH;
   };
 
-  // Décadas principais e sub-linhas logarítmicas
+  // Décadas principais e sub-linhas logarítmicas (na unidade exibida no eixo X)
   const decades = useMemo(() => {
     const dMin = Math.ceil(logMin - 1e-6);
     const dMax = Math.floor(logMax + 1e-6);
-    const majors: number[] = [];
+    const majors: { val: number; exp: number }[] = [];
     const minors: number[] = [];
     for (let d = dMin - 1; d <= dMax; d++) {
       const base = Math.pow(10, d);
-      if (d >= dMin && d <= dMax) majors.push(base);
+      if (d >= dMin && d <= dMax) majors.push({ val: base, exp: d });
       for (let m = 2; m <= 9; m++) {
         const val = base * m;
-        if (val > wMin && val < wMax) minors.push(val);
+        if (val > fMinDisp && val < fMaxDisp) minors.push(val);
       }
     }
     return { majors, minors };
-  }, [logMin, logMax, wMin, wMax]);
+  }, [logMin, logMax, fMinDisp, fMaxDisp]);
 
   const magTicks = useMemo(() => {
-    const step = magHi - magLo > 120 ? 40 : 20;
+    const span = magHi - magLo;
+    const step = span >= 200 ? 50 : span > 120 ? 40 : 20;
     const arr: number[] = [];
     for (let v = magLo; v <= magHi + 1e-6; v += step) arr.push(v);
     return arr;
@@ -195,11 +242,17 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
 
   const phaseTicks = useMemo(() => {
     const span = phHi - phLo;
+    if (isHz && scilabMargins) {
+      const arr: number[] = [];
+      const first = Math.ceil(phLo / 50) * 50;
+      for (let v = first; v <= phHi + 1e-6; v += 50) arr.push(v);
+      return arr;
+    }
     const step = span > 270 ? 90 : span > 135 ? 45 : 30;
     const arr: number[] = [];
     for (let v = phLo; v <= phHi + 1e-6; v += step) arr.push(v);
     return arr;
-  }, [phLo, phHi]);
+  }, [phLo, phHi, isHz, scilabMargins]);
 
   const buildPath = (
     pts: { w: number; magDb?: number; phaseDeg?: number }[],
@@ -225,7 +278,8 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
     return d.trim();
   };
 
-  const activeW = hoverW ?? highlightW;
+  const effectiveHighlightW = hideValues ? null : highlightW;
+  const activeW = hideValues ? pinnedW : (hoverW ?? pinnedW ?? effectiveHighlightW);
 
   const hoverReadouts = useMemo(() => {
     if (activeW === null) return [];
@@ -237,16 +291,32 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
     }));
   }, [activeW, series]);
 
-  const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
+  const pinnedReadouts = useMemo(() => {
+    if (pinnedW === null) return [];
+    return series.map(s => ({
+      id: s.id,
+      label: s.label,
+      color: s.color,
+      val: interpolateAtW(s.points, pinnedW)
+    }));
+  }, [pinnedW, series]);
+
+  const freqFromEvent = (e: React.MouseEvent<SVGSVGElement>): number | null => {
     const rect = e.currentTarget.getBoundingClientRect();
     const svgX = ((e.clientX - rect.left) / rect.width) * W;
-    if (svgX < padL || svgX > W - padR) {
-      setHoverW(null);
-      return;
-    }
+    if (svgX < padL || svgX > W - padR) return null;
     const frac = (svgX - padL) / plotW;
-    const w = Math.pow(10, logMin + frac * (logMax - logMin));
-    setHoverW(w);
+    const fDisp = Math.pow(10, logMin + frac * (logMax - logMin));
+    return isHz ? fDisp * TWO_PI : fDisp;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    setHoverW(freqFromEvent(e));
+  };
+
+  const handleClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    const w = freqFromEvent(e);
+    if (w !== null) setPinnedW(w);
   };
 
   return (
@@ -258,7 +328,7 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
         padding: '12px 14px'
       }}
     >
-      {/* Cabeçalho + Legenda */}
+      {/* Cabeçalho + Legenda + Botão Omitir Valores */}
       <div
         style={{
           display: 'flex',
@@ -271,63 +341,134 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
       >
         {title && (
           <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>
-            {title}
+            {hideValues ? 'Diagrama de Bode — Modo Treino (clique no gráfico para marcar ponto x, y)' : title}
           </div>
         )}
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', fontSize: '0.76rem' }}>
-          {series.map(s => (
-            <span key={s.id} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: 'var(--text-muted)' }}>
-              <span
-                style={{
-                  width: '18px',
-                  height: '0',
-                  borderTop: `2.5px ${s.dashed ? 'dashed' : 'solid'} ${s.color}`
-                }}
-              />
-              {s.label}
-            </span>
-          ))}
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', fontSize: '0.76rem' }}>
+          {!hideValues &&
+            series.map(s => (
+              <span key={s.id} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: 'var(--text-muted)' }}>
+                <span
+                  style={{
+                    width: '18px',
+                    height: '0',
+                    borderTop: `2.5px ${s.dashed ? 'dashed' : 'solid'} ${s.color}`
+                  }}
+                />
+                {s.label}
+              </span>
+            ))}
+          {headerExtra}
+          <button
+            type="button"
+            onClick={() => setHideValues(prev => !prev)}
+            title="Oculta marcadores e respostas do gráfico para você treinar a leitura clicando nos pontos"
+            style={{
+              padding: '2px 8px',
+              fontSize: '0.7rem',
+              fontWeight: 700,
+              borderRadius: '4px',
+              cursor: 'pointer',
+              background: hideValues ? 'rgba(245, 158, 11, 0.2)' : 'var(--code-bg)',
+              color: hideValues ? '#fbbf24' : 'var(--text-muted)',
+              border: `1px solid ${hideValues ? 'rgba(245, 158, 11, 0.5)' : 'var(--card-border)'}`
+            }}
+          >
+            {hideValues ? 'Mostrar valores' : 'Ocultar valores'}
+          </button>
         </div>
       </div>
 
-      {/* Barra de leitura dinâmica do cursor */}
+      {/* Barra de leitura dinâmica / ponto clicado (x, y) */}
       <div
         style={{
           minHeight: '28px',
           display: 'flex',
           alignItems: 'center',
+          justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '10px',
           padding: '4px 10px',
           marginBottom: '6px',
           borderRadius: '5px',
-          background: 'var(--code-bg)',
-          border: '1px solid var(--card-border)',
+          background: pinnedW !== null ? 'rgba(16, 185, 129, 0.10)' : 'var(--code-bg)',
+          border: `1px solid ${pinnedW !== null ? 'rgba(16, 185, 129, 0.45)' : 'var(--card-border)'}`,
           fontSize: '0.77rem',
           color: 'var(--text)'
         }}
       >
-        {activeW !== null ? (
-          <>
-            <strong>ω = {activeW >= 10 ? activeW.toFixed(1) : activeW.toFixed(2)} rad/s</strong>
-            {hoverReadouts.map(r => (
-              <span key={r.id} style={{ display: 'inline-flex', gap: '6px', alignItems: 'center' }}>
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: r.color }} />
-                {r.val?.magDb !== undefined && (
-                  <span>
-                    {r.val.magDb.toFixed(1)} dB (×{dbToLinear(r.val.magDb).toFixed(3)})
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          {activeW !== null ? (
+            <>
+              {pinnedW !== null && activeW === pinnedW && (
+                <span
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    padding: '1px 6px',
+                    borderRadius: '3px',
+                    background: 'rgba(16, 185, 129, 0.22)',
+                    color: '#34d399'
+                  }}
+                >
+                  Ponto (x, y)
+                </span>
+              )}
+              {isHz ? (
+                <strong>
+                  x: f = {(activeW / TWO_PI) >= 10 ? (activeW / TWO_PI).toFixed(1) : (activeW / TWO_PI).toFixed(3)} Hz{' '}
+                  <span style={{ fontWeight: 500, color: 'var(--text-muted)' }}>
+                    (ω = {activeW >= 10 ? activeW.toFixed(1) : activeW.toFixed(2)} rad/s)
                   </span>
-                )}
-                {r.val?.phaseDeg !== undefined && (
-                  <span>∠ {r.val.phaseDeg.toFixed(1)}°</span>
-                )}
-              </span>
-            ))}
-          </>
-        ) : (
-          <span style={{ color: 'var(--text-muted)' }}>
-            Passe o mouse sobre o diagrama para ler módulo (dB / linear) e fase (°) em qualquer frequência ω.
-          </span>
+                </strong>
+              ) : (
+                <strong>
+                  x: ω = {activeW >= 10 ? activeW.toFixed(1) : activeW.toFixed(2)} rad/s{' '}
+                  <span style={{ fontWeight: 500, color: 'var(--text-muted)' }}>
+                    (f = {(activeW / TWO_PI).toFixed(3)} Hz)
+                  </span>
+                </strong>
+              )}
+              {hoverReadouts.map(r => (
+                <span key={r.id} style={{ display: 'inline-flex', gap: '6px', alignItems: 'center' }}>
+                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: r.color }} />
+                  {r.val?.magDb !== undefined && (
+                    <span>
+                      y₁ = {r.val.magDb.toFixed(1)} dB (×{dbToLinear(r.val.magDb).toFixed(3)})
+                    </span>
+                  )}
+                  {r.val?.phaseDeg !== undefined && (
+                    <span>y₂ = {r.val.phaseDeg.toFixed(1)}°</span>
+                  )}
+                </span>
+              ))}
+            </>
+          ) : (
+            <span style={{ color: 'var(--text-muted)' }}>
+              {hideValues
+                ? 'Modo treino ativo: clique em qualquer ponto do gráfico para marcar e ler suas coordenadas (x, y).'
+                : 'Passe o mouse ou clique em qualquer ponto do diagrama para marcar (x, y) e ler módulo e fase.'}
+            </span>
+          )}
+        </div>
+        {pinnedW !== null && (
+          <button
+            type="button"
+            onClick={() => setPinnedW(null)}
+            style={{
+              padding: '1px 7px',
+              fontSize: '0.69rem',
+              fontWeight: 700,
+              borderRadius: '4px',
+              cursor: 'pointer',
+              background: 'transparent',
+              color: '#34d399',
+              border: '1px solid rgba(16, 185, 129, 0.45)'
+            }}
+          >
+            Limpar ponto
+          </button>
         )}
       </div>
 
@@ -336,6 +477,7 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
         style={{ width: '100%', height: 'auto', display: 'block', cursor: 'crosshair' }}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setHoverW(null)}
+        onClick={handleClick}
         role="img"
         aria-label={ariaLabel || (typeof title === 'string' ? title : 'Diagrama de Bode')}
       >
@@ -351,28 +493,30 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
               stroke="var(--card-border)"
               strokeWidth="1"
             />
-            {decades.minors.map((w, i) => (
+            {decades.minors.map((f, i) => (
               <line
                 key={`mm-${i}`}
-                x1={xOf(w)}
+                x1={xOfDisplay(f)}
                 y1={magTop}
-                x2={xOf(w)}
+                x2={xOfDisplay(f)}
                 y2={magTop + panelH}
                 stroke="var(--card-border)"
                 strokeOpacity="0.35"
                 strokeWidth="0.7"
+                strokeDasharray={isHz ? '2 2' : undefined}
               />
             ))}
-            {decades.majors.map((w, i) => (
+            {decades.majors.map((m, i) => (
               <line
                 key={`mM-${i}`}
-                x1={xOf(w)}
+                x1={xOfDisplay(m.val)}
                 y1={magTop}
-                x2={xOf(w)}
+                x2={xOfDisplay(m.val)}
                 y2={magTop + panelH}
                 stroke="var(--card-border)"
                 strokeOpacity="0.85"
                 strokeWidth="1"
+                strokeDasharray={isHz ? '3 2' : undefined}
               />
             ))}
             {magTicks.map(v => {
@@ -385,9 +529,10 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
                     y1={y}
                     x2={padL + plotW}
                     y2={y}
-                    stroke={isZero ? 'var(--text-muted)' : 'var(--card-border)'}
-                    strokeOpacity={isZero ? 0.75 : 0.6}
+                    stroke={isZero ? (scilabMargins ? '#3b82f6' : 'var(--text-muted)') : 'var(--card-border)'}
+                    strokeOpacity={isZero ? 0.85 : 0.6}
                     strokeWidth={isZero ? 1.2 : 0.8}
+                    strokeDasharray={isZero && scilabMargins ? '6 3 1.5 3' : isHz ? '2 2' : undefined}
                   />
                   <text
                     x={padL - 8}
@@ -401,6 +546,19 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
                 </g>
               );
             })}
+            {/* Linha 0 dB explícita no estilo Scilab show_margins */}
+            {scilabMargins && magLo <= 0 && magHi >= 0 && !magTicks.some(v => Math.abs(v) < 1e-6) && (
+              <line
+                x1={padL}
+                y1={yMag(0)}
+                x2={padL + plotW}
+                y2={yMag(0)}
+                stroke="#3b82f6"
+                strokeOpacity="0.85"
+                strokeWidth="1.2"
+                strokeDasharray="6 3 1.5 3"
+              />
+            )}
             <text
               x={14}
               y={magTop + panelH / 2}
@@ -410,7 +568,7 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
               fill="var(--text)"
               transform={`rotate(-90 14 ${magTop + panelH / 2})`}
             >
-              Módulo (dB)
+              {isHz ? 'Magnitude (dB)' : 'Módulo (dB)'}
             </text>
 
             {/* Curvas de módulo */}
@@ -428,6 +586,59 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
                 />
               );
             })}
+
+            {/* Overlay Scilab show_margins no painel de Magnitude */}
+            {!hideValues && scilabMargins && (
+              <g>
+                {scilabMargins.wc != null && scilabMargins.wc >= wMin && scilabMargins.wc <= wMax && (
+                  <line
+                    x1={xOf(scilabMargins.wc)}
+                    y1={magTop}
+                    x2={xOf(scilabMargins.wc)}
+                    y2={magTop + panelH}
+                    stroke="#3b82f6"
+                    strokeWidth="1.2"
+                    strokeDasharray="6 3 1.5 3"
+                  />
+                )}
+                {scilabMargins.w180 != null && scilabMargins.w180 >= wMin && scilabMargins.w180 <= wMax && (
+                  <>
+                    <line
+                      x1={xOf(scilabMargins.w180)}
+                      y1={magTop}
+                      x2={xOf(scilabMargins.w180)}
+                      y2={magTop + panelH}
+                      stroke="#ef4444"
+                      strokeWidth="1.2"
+                      strokeDasharray="6 3 1.5 3"
+                    />
+                    {scilabMargins.magAtW180Db != null && Number.isFinite(scilabMargins.magAtW180Db) && (
+                      <>
+                        <line
+                          x1={xOf(scilabMargins.w180)}
+                          y1={yMag(0)}
+                          x2={xOf(scilabMargins.w180)}
+                          y2={yMag(scilabMargins.magAtW180Db)}
+                          stroke="#ef4444"
+                          strokeWidth="3.2"
+                        />
+                        {scilabMargins.mgDb != null && Number.isFinite(scilabMargins.mgDb) && (
+                          <text
+                            x={Math.min(xOf(scilabMargins.w180) + 6, W - padR - 72)}
+                            y={(yMag(0) + yMag(scilabMargins.magAtW180Db)) / 2 + 3}
+                            fontSize="9.5"
+                            fontWeight="700"
+                            fill="#ef4444"
+                          >
+                            MG = {scilabMargins.mgDb.toFixed(1)} dB
+                          </text>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+              </g>
+            )}
           </g>
         )}
 
@@ -443,28 +654,30 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
               stroke="var(--card-border)"
               strokeWidth="1"
             />
-            {decades.minors.map((w, i) => (
+            {decades.minors.map((f, i) => (
               <line
                 key={`pm-${i}`}
-                x1={xOf(w)}
+                x1={xOfDisplay(f)}
                 y1={phaseTop}
-                x2={xOf(w)}
+                x2={xOfDisplay(f)}
                 y2={phaseTop + panelH}
                 stroke="var(--card-border)"
                 strokeOpacity="0.35"
                 strokeWidth="0.7"
+                strokeDasharray={isHz ? '2 2' : undefined}
               />
             ))}
-            {decades.majors.map((w, i) => (
+            {decades.majors.map((m, i) => (
               <line
                 key={`pM-${i}`}
-                x1={xOf(w)}
+                x1={xOfDisplay(m.val)}
                 y1={phaseTop}
-                x2={xOf(w)}
+                x2={xOfDisplay(m.val)}
                 y2={phaseTop + panelH}
                 stroke="var(--card-border)"
                 strokeOpacity="0.85"
                 strokeWidth="1"
+                strokeDasharray={isHz ? '3 2' : undefined}
               />
             ))}
             {phaseTicks.map(v => {
@@ -478,8 +691,8 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
                     x2={padL + plotW}
                     y2={y}
                     stroke={isCrit ? '#ef4444' : 'var(--card-border)'}
-                    strokeOpacity={isCrit ? 0.65 : 0.6}
-                    strokeDasharray={isCrit ? '4 3' : undefined}
+                    strokeOpacity={isCrit ? 0.8 : 0.6}
+                    strokeDasharray={isCrit ? (scilabMargins ? '6 3 1.5 3' : '4 3') : isHz ? '2 2' : undefined}
                     strokeWidth={isCrit ? 1.2 : 0.8}
                   />
                   <text
@@ -489,11 +702,49 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
                     fontSize="10"
                     fill="var(--text-muted)"
                   >
-                    {v}°
+                    {isHz ? v : `${v}°`}
                   </text>
                 </g>
               );
             })}
+            {/* Linha -180° explícita quando não coincide com tick (ex.: ticks de 50 em 50 do Scilab) */}
+            {phLo <= -180 && phHi >= -180 && !phaseTicks.some(v => Math.abs(v + 180) < 1e-6) && (
+              <line
+                x1={padL}
+                y1={yPhase(-180)}
+                x2={padL + plotW}
+                y2={yPhase(-180)}
+                stroke="#ef4444"
+                strokeOpacity="0.85"
+                strokeWidth="1.2"
+                strokeDasharray="6 3 1.5 3"
+              />
+            )}
+            {/* Linha horizontal de fase alvo (ex.: -121,4° no 1º Bode do Slide 18) */}
+            {!hideValues && phaseTargetDeg != null && phaseTargetDeg >= phLo && phaseTargetDeg <= phHi && (
+              <g>
+                <line
+                  x1={padL}
+                  y1={yPhase(phaseTargetDeg)}
+                  x2={padL + plotW}
+                  y2={yPhase(phaseTargetDeg)}
+                  stroke="#d97706"
+                  strokeOpacity="0.85"
+                  strokeWidth="1.2"
+                  strokeDasharray="4 3"
+                />
+                <text
+                  x={padL + plotW - 6}
+                  y={yPhase(phaseTargetDeg) - 5}
+                  textAnchor="end"
+                  fontSize="9.5"
+                  fontWeight="700"
+                  fill="#d97706"
+                >
+                  Fase alvo: {phaseTargetDeg.toFixed(1)}°
+                </text>
+              </g>
+            )}
             <text
               x={14}
               y={phaseTop + panelH / 2}
@@ -503,7 +754,7 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
               fill="var(--text)"
               transform={`rotate(-90 14 ${phaseTop + panelH / 2})`}
             >
-              Fase (°)
+              {isHz ? 'Fase (grau)' : 'Fase (°)'}
             </text>
 
             {/* Curvas de fase */}
@@ -521,88 +772,248 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
                 />
               );
             })}
+
+            {/* Overlay Scilab show_margins no painel de Fase */}
+            {!hideValues && scilabMargins && (
+              <g>
+                {scilabMargins.wc != null && scilabMargins.wc >= wMin && scilabMargins.wc <= wMax && (
+                  <>
+                    <line
+                      x1={xOf(scilabMargins.wc)}
+                      y1={phaseTop}
+                      x2={xOf(scilabMargins.wc)}
+                      y2={phaseTop + panelH}
+                      stroke="#3b82f6"
+                      strokeWidth="1.2"
+                      strokeDasharray="6 3 1.5 3"
+                    />
+                    {scilabMargins.phaseAtWcDeg != null && Number.isFinite(scilabMargins.phaseAtWcDeg) && (
+                      <>
+                        <line
+                          x1={xOf(scilabMargins.wc)}
+                          y1={yPhase(-180)}
+                          x2={xOf(scilabMargins.wc)}
+                          y2={yPhase(scilabMargins.phaseAtWcDeg)}
+                          stroke="#94a3b8"
+                          strokeWidth="3.2"
+                        />
+                        {scilabMargins.mfDeg != null && Number.isFinite(scilabMargins.mfDeg) && (
+                          <text
+                            x={Math.max(padL + 6, xOf(scilabMargins.wc) - 6)}
+                            y={(yPhase(-180) + yPhase(scilabMargins.phaseAtWcDeg)) / 2 + 3}
+                            textAnchor="end"
+                            fontSize="9.5"
+                            fontWeight="700"
+                            fill="#cbd5e1"
+                          >
+                            MF = {scilabMargins.mfDeg.toFixed(1)}°
+                          </text>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+                {scilabMargins.w180 != null && scilabMargins.w180 >= wMin && scilabMargins.w180 <= wMax && (
+                  <line
+                    x1={xOf(scilabMargins.w180)}
+                    y1={phaseTop}
+                    x2={xOf(scilabMargins.w180)}
+                    y2={phaseTop + panelH}
+                    stroke="#ef4444"
+                    strokeWidth="1.2"
+                    strokeDasharray="6 3 1.5 3"
+                  />
+                )}
+              </g>
+            )}
           </g>
         )}
 
         {/* MARCADORES VERTICAIS FIXOS */}
-        {markers.map((m, idx) => {
-          if (m.w < wMin || m.w > wMax) return null;
-          const x = xOf(m.w);
-          const col = m.color || 'var(--text-muted)';
-          return (
-            <g key={`mk-${idx}`}>
-              <line
-                x1={x}
-                y1={padT}
-                x2={x}
-                y2={totalH - padB}
-                stroke={col}
-                strokeWidth="1.2"
-                strokeDasharray="4 3"
-              />
-              <text
-                x={Math.min(x + 4, W - padR - 50)}
-                y={padT + 12}
-                fontSize="9.5"
-                fontWeight="700"
-                fill={col}
-              >
-                {m.label}
-              </text>
-            </g>
-          );
-        })}
+        {!hideValues &&
+          markers.map((m, idx) => {
+            if (m.w < wMin || m.w > wMax) return null;
+            const x = xOf(m.w);
+            const col = m.color || 'var(--text-muted)';
+            return (
+              <g key={`mk-${idx}`}>
+                <line
+                  x1={x}
+                  y1={padT}
+                  x2={x}
+                  y2={totalH - padB}
+                  stroke={col}
+                  strokeWidth="1.2"
+                  strokeDasharray="4 3"
+                />
+                <text
+                  x={Math.min(x + 4, W - padR - 50)}
+                  y={padT + 12}
+                  fontSize="9.5"
+                  fontWeight="700"
+                  fill={col}
+                >
+                  {m.label}
+                </text>
+              </g>
+            );
+          })}
 
-        {/* CURSOR INTERATIVO */}
-        {activeW !== null && activeW >= wMin && activeW <= wMax && (
+        {/* PONTO CLICADO / PINADO (x, y) COM PROJEÇÕES NOS EIXOS */}
+        {pinnedW !== null && pinnedW >= wMin && pinnedW <= wMax && (
           <g>
             <line
-              x1={xOf(activeW)}
+              x1={xOf(pinnedW)}
               y1={padT}
-              x2={xOf(activeW)}
+              x2={xOf(pinnedW)}
               y2={totalH - padB}
-              stroke="var(--primary)"
-              strokeWidth="1.3"
-              strokeDasharray="3 2"
+              stroke="#10b981"
+              strokeWidth="1.6"
+              strokeDasharray="4 2"
             />
-            {hoverReadouts.map(r => (
-              <g key={`dot-${r.id}`}>
-                {showMag && r.val?.magDb !== undefined && (
-                  <circle
-                    cx={xOf(activeW)}
-                    cy={yMag(r.val.magDb)}
-                    r="4"
-                    fill={r.color}
-                    stroke="var(--card-bg)"
-                    strokeWidth="1.5"
-                  />
-                )}
-                {showPhase && r.val?.phaseDeg !== undefined && (
-                  <circle
-                    cx={xOf(activeW)}
-                    cy={yPhase(r.val.phaseDeg)}
-                    r="4"
-                    fill={r.color}
-                    stroke="var(--card-bg)"
-                    strokeWidth="1.5"
-                  />
-                )}
-              </g>
-            ))}
+            {pinnedReadouts.map((r, idx) => {
+              const px = xOf(pinnedW);
+              const isPrimary = idx === pinnedReadouts.length - 1;
+              return (
+                <g key={`pin-${r.id}`}>
+                  {showMag && r.val?.magDb !== undefined && (
+                    <>
+                      {isPrimary && (
+                        <>
+                          <line
+                            x1={padL}
+                            y1={yMag(r.val.magDb)}
+                            x2={px}
+                            y2={yMag(r.val.magDb)}
+                            stroke="#10b981"
+                            strokeWidth="1.2"
+                            strokeDasharray="3 3"
+                          />
+                          <text
+                            x={Math.min(px + 6, W - padR - 62)}
+                            y={Math.max(magTop + 12, yMag(r.val.magDb) - 6)}
+                            fontSize="9.5"
+                            fontWeight="700"
+                            fill="#34d399"
+                          >
+                            {r.val.magDb.toFixed(1)} dB
+                          </text>
+                        </>
+                      )}
+                      <circle
+                        cx={px}
+                        cy={yMag(r.val.magDb)}
+                        r="5"
+                        fill="#10b981"
+                        stroke="#0f172a"
+                        strokeWidth="1.8"
+                      />
+                    </>
+                  )}
+                  {showPhase && r.val?.phaseDeg !== undefined && (
+                    <>
+                      {isPrimary && (
+                        <>
+                          <line
+                            x1={padL}
+                            y1={yPhase(r.val.phaseDeg)}
+                            x2={px}
+                            y2={yPhase(r.val.phaseDeg)}
+                            stroke="#10b981"
+                            strokeWidth="1.2"
+                            strokeDasharray="3 3"
+                          />
+                          <text
+                            x={Math.min(px + 6, W - padR - 50)}
+                            y={Math.max(phaseTop + 12, yPhase(r.val.phaseDeg) - 6)}
+                            fontSize="9.5"
+                            fontWeight="700"
+                            fill="#34d399"
+                          >
+                            {r.val.phaseDeg.toFixed(1)}°
+                          </text>
+                        </>
+                      )}
+                      <circle
+                        cx={px}
+                        cy={yPhase(r.val.phaseDeg)}
+                        r="5"
+                        fill="#10b981"
+                        stroke="#0f172a"
+                        strokeWidth="1.8"
+                      />
+                    </>
+                  )}
+                </g>
+              );
+            })}
+            <text
+              x={Math.min(Math.max(xOf(pinnedW), padL + 36), W - padR - 42)}
+              y={totalH - padB - 4}
+              textAnchor="middle"
+              fontSize="9.2"
+              fontWeight="800"
+              fill="#34d399"
+            >
+              {isHz
+                ? `x = ${(pinnedW / TWO_PI).toFixed(3)} Hz`
+                : `x = ${pinnedW >= 10 ? pinnedW.toFixed(1) : pinnedW.toFixed(2)} rad/s`}
+            </text>
           </g>
         )}
 
-        {/* EIXO X (ω em rad/s) */}
-        {decades.majors.map((w, i) => (
+        {/* CURSOR INTERATIVO (hover sutil no modo treino, completo no modo normal) */}
+        {hoverW !== null && hoverW >= wMin && hoverW <= wMax && (
+          <g>
+            <line
+              x1={xOf(hoverW)}
+              y1={padT}
+              x2={xOf(hoverW)}
+              y2={totalH - padB}
+              stroke="var(--primary)"
+              strokeOpacity={hideValues ? 0.55 : 0.9}
+              strokeWidth="1.2"
+              strokeDasharray="3 2"
+            />
+            {!hideValues &&
+              hoverReadouts.map(r => (
+                <g key={`dot-${r.id}`}>
+                  {showMag && r.val?.magDb !== undefined && (
+                    <circle
+                      cx={xOf(hoverW)}
+                      cy={yMag(r.val.magDb)}
+                      r="4"
+                      fill={r.color}
+                      stroke="var(--card-bg)"
+                      strokeWidth="1.5"
+                    />
+                  )}
+                  {showPhase && r.val?.phaseDeg !== undefined && (
+                    <circle
+                      cx={xOf(hoverW)}
+                      cy={yPhase(r.val.phaseDeg)}
+                      r="4"
+                      fill={r.color}
+                      stroke="var(--card-bg)"
+                      strokeWidth="1.5"
+                    />
+                  )}
+                </g>
+              ))}
+          </g>
+        )}
+
+        {/* EIXO X EM POTÊNCIAS DE 10 (10⁻³, 10⁻², 10⁻¹, 10⁰, 10¹, 10², 10³) */}
+        {decades.majors.map((m, i) => (
           <text
             key={`xl-${i}`}
-            x={xOf(w)}
+            x={xOfDisplay(m.val)}
             y={totalH - padB + 15}
             textAnchor="middle"
             fontSize="10"
             fill="var(--text-muted)"
           >
-            {formatFreqLabel(w)}
+            {`10${toSuperscript(m.exp)}`}
           </text>
         ))}
         <text
@@ -613,7 +1024,7 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
           fontWeight="600"
           fill="var(--text)"
         >
-          ω (rad/s)
+          {isHz ? 'Frequência (Hz)' : 'ω (rad/s)'}
         </text>
       </svg>
     </div>

@@ -98,6 +98,8 @@ export const Aula24AvancoBodeView: React.FC = () => {
   const [errStr, setErrStr] = useState<string>('0.4');
   const [showExAnswers, setShowExAnswers] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [bode1Unit, setBode1Unit] = useState<'rad/s' | 'Hz'>('rad/s');
+  const [bode2Unit, setBode2Unit] = useState<'Hz' | 'rad/s'>('Hz');
 
   const copyCode = (id: string, code: string) => {
     navigator.clipboard.writeText(code);
@@ -127,7 +129,14 @@ export const Aula24AvancoBodeView: React.FC = () => {
     }
   }, [plantExpr]);
 
+  const SCILAB_W_MIN = 1e-3 * 2 * Math.PI;
+  const SCILAB_W_MAX = 1e3 * 2 * Math.PI;
+
   const bodeK1 = useMemo(() => analyzeBodeSystem(plantExpr, 0.1, 100, 240), [plantExpr]);
+  const bodeK1Scilab = useMemo(
+    () => analyzeBodeSystem(plantExpr, SCILAB_W_MIN, SCILAB_W_MAX, 360),
+    [plantExpr]
+  );
 
   const bodeKG = useMemo(() => {
     if (!design.valid || design.chosenK <= 0) return null;
@@ -137,6 +146,11 @@ export const Aula24AvancoBodeView: React.FC = () => {
   const bodeComp = useMemo(() => {
     if (!design.valid || !design.controllerExpr) return null;
     return analyzeBodeSystem(`(${design.controllerExpr})*(${plantExpr})`, 0.1, 100, 240);
+  }, [design, plantExpr]);
+
+  const bodeCompScilab = useMemo(() => {
+    if (!design.valid || !design.controllerExpr) return null;
+    return analyzeBodeSystem(`(${design.controllerExpr})*(${plantExpr})`, SCILAB_W_MIN, SCILAB_W_MAX, 360);
   }, [design, plantExpr]);
 
   const stepComparison = useMemo(() => {
@@ -159,28 +173,41 @@ export const Aula24AvancoBodeView: React.FC = () => {
   }, [design, plantExpr, tsMax]);
 
   const scilabCode = useMemo(() => {
-    return `// Compensador de Avanço de Fase pelo Bode — Método Direto (Aula 24 - avanco_bode.sce)
+    const basePhase = design.valid ? -90 * design.systemType : -90;
+    const keVal = design.kErro !== null ? design.kErro.toFixed(2) : '0';
+    return `// O núcleo do script avanco_bode.sce (Aula 24 — Slide 23)
+clear; clc; close(winsid());
+
+function m = modG(G, w)
+    m = abs(horner(G.num, %i*w) / horner(G.den, %i*w));
+endfunction
+function ph = fase(G, w_target)
+    w = logspace(-3, log10(max(w_target*10, 100)), 40000);
+    Gw = horner(G.num, %i*w) ./ horner(G.den, %i*w);
+    ph_arr = unwrap(atan(imag(Gw), real(Gw))) * 180 / %pi;
+    ph_arr = ph_arr - 360 * round((ph_arr(1) - (${basePhase})) / 360);
+    ph = ph_arr(find(w >= w_target, 1));
+endfunction
+
 s = poly(0, 's');
 G = syslin('c', ${plantExpr});
-wc = ${design.wcDes.toFixed(4)}; // rad/s
-Gw = abs(horner(G.num, %i*wc) / horner(G.den, %i*wc));
-phG = ${design.phaseGAtWc.toFixed(2)}; // graus (fase contínua)
-MFdes = ${design.mfDesDeg.toFixed(2)};
+MFdes = ${design.mfDesDeg.toFixed(2)}; wc = ${design.wcDes.toFixed(4)}; Ke = ${keVal};
+
+Gw = modG(G, wc); phG = fase(G, wc); // passo 2
 phid = MFdes - (180 + phG);
 c = cosd(phid); sn = sind(phid);
-
-Kmax = c / Gw;
-alfac = (1 - sn) / (1 + sn);
-Kc = sqrt(alfac) / Gw;
-K = ${design.chosenK.toFixed(3)};
-if K > 0.9*Kmax then mprintf("Alerta: K > 0.9*Kmax -> prefira avanco-atraso\\n"); end
-
-Mm = 1 / (K * Gw);
-alfa = (Mm*c - 1) / (Mm^2 - Mm*c);
-T = (Mm - c) / (wc * sn);
-Gc = syslin('c', (T*s + 1) / (alfa*T*s + 1));
-L = Gc * K * G;
-show_margins(L);`;
+Kmax = c/Gw; // passo 3
+alfac = (1 - sn)/(1 + sn); Kc = sqrt(alfac)/Gw;
+K = max(Kc, Ke);
+if K > 0.9*Kmax then mprintf("avanço-atraso\\n"); end
+Mm = 1/(K*Gw); // passo 4
+alfa = (Mm*c - 1)/(Mm^2 - Mm*c); // passo 5
+T = (Mm - c)/(wc*sn);
+Gc = syslin('c', (T*s+1)/(alfa*T*s+1));
+L = Gc*K*G; // passo 6
+[MG, f180] = g_margin(L); [MFr, fc] = p_margin(L);
+show_margins(L); // eixo em Hz
+mprintf("K=%.2f | alfa=%.3f | T=%.3f | MF=%.1f deg | MG=%.1f dB\\n", K, alfa, T, MFr, MG);`;
   }, [plantExpr, design]);
 
   const cardStyle: React.CSSProperties = {
@@ -629,17 +656,51 @@ show_margins(L);`;
                               <MathView math={`\\angle G(j${design.wcDes.toFixed(2)}) = ${design.phaseGAtWc.toFixed(1)}^\\circ`} inline /> para o Passo 2
                             </span>
                           }
+                          freqUnit={bode1Unit}
+                          headerExtra={
+                            <div style={{ display: 'inline-flex', gap: '4px' }}>
+                              {(['rad/s', 'Hz'] as const).map(u => (
+                                <button
+                                  key={u}
+                                  type="button"
+                                  onClick={() => setBode1Unit(u)}
+                                  style={{
+                                    padding: '2px 8px',
+                                    fontSize: '0.7rem',
+                                    fontWeight: 700,
+                                    borderRadius: '4px',
+                                    cursor: 'pointer',
+                                    background: bode1Unit === u ? 'var(--primary)' : 'var(--code-bg)',
+                                    color: bode1Unit === u ? '#fff' : 'var(--text-muted)',
+                                    border: '1px solid var(--card-border)'
+                                  }}
+                                >
+                                  {u === 'Hz' ? 'Hz (Scilab)' : 'rad/s'}
+                                </button>
+                              ))}
+                            </div>
+                          }
                           series={[
                             {
                               id: 'k1-lead',
                               label: <MathView math={`G(s) = ${plantLatex}\\;(K = 1)`} inline />,
                               color: '#0284c7',
-                              points: bodeK1.points
+                              points: (bode1Unit === 'Hz' && bodeK1Scilab.valid ? bodeK1Scilab : bodeK1).points
                             }
                           ]}
-                          wMin={0.1}
-                          wMax={100}
-                          markers={[{ w: design.wcDes, label: `ωc,des = ${design.wcDes.toFixed(2)}`, color: '#d97706' }]}
+                          wMin={bode1Unit === 'Hz' ? SCILAB_W_MIN : 0.1}
+                          wMax={bode1Unit === 'Hz' ? SCILAB_W_MAX : 100}
+                          phaseTargetDeg={-180 + design.mfDesDeg}
+                          markers={[
+                            {
+                              w: design.wcDes,
+                              label:
+                                bode1Unit === 'Hz'
+                                  ? `fc,des = ${(design.wcDes / (2 * Math.PI)).toFixed(3)} Hz`
+                                  : `ωc,des = ${design.wcDes.toFixed(2)}`,
+                              color: '#d97706'
+                            }
+                          ]}
                           highlightW={design.wcDes}
                         />
                       )}
@@ -822,16 +883,92 @@ show_margins(L);`;
                   <BodeChartSvg
                     title={
                       <span>
-                        2º Bode — O Bode Compensado (Antes × Depois): <MathView math={`G(s) = ${plantLatex}`} inline />
+                        2º Bode —{' '}
+                        {bode2Unit === 'Hz' ? (
+                          <>
+                            <code>show_margins(L)</code> igual ao Scilab (<MathView math="L = G_c\cdot K\cdot G" inline />)
+                          </>
+                        ) : (
+                          <>
+                            Bode Compensado (Antes × Depois): <MathView math={`G(s) = ${plantLatex}`} inline />
+                          </>
+                        )}
                       </span>
                     }
-                    series={[
-                      { id: 'kg', label: `K·G(s) (só P, K = ${design.chosenK.toFixed(1)})`, color: '#94a3b8', dashed: true, strokeWidth: 1.6, points: bodeKG.points },
-                      { id: 'comp', label: 'C(s)·G(s) (Avanço)', color: '#0d9488', points: bodeComp.points }
-                    ]}
-                    wMin={0.1}
-                    wMax={100}
-                    markers={[{ w: design.wcDes, label: `ωc = ${design.wcDes.toFixed(2)}`, color: '#d97706' }]}
+                    freqUnit={bode2Unit}
+                    headerExtra={
+                      <div style={{ display: 'inline-flex', gap: '4px' }}>
+                        {(['Hz', 'rad/s'] as const).map(u => (
+                          <button
+                            key={u}
+                            type="button"
+                            onClick={() => setBode2Unit(u)}
+                            style={{
+                              padding: '2px 8px',
+                              fontSize: '0.7rem',
+                              fontWeight: 700,
+                              borderRadius: '4px',
+                              cursor: 'pointer',
+                              background: bode2Unit === u ? 'var(--primary)' : 'var(--code-bg)',
+                              color: bode2Unit === u ? '#fff' : 'var(--text-muted)',
+                              border: '1px solid var(--card-border)'
+                            }}
+                          >
+                            {u === 'Hz' ? 'Scilab (Hz)' : 'Slides (rad/s)'}
+                          </button>
+                        ))}
+                      </div>
+                    }
+                    series={
+                      bode2Unit === 'Hz'
+                        ? [
+                            ...(bodeCompScilab
+                              ? [
+                                  {
+                                    id: 'comp-scilab',
+                                    label: 'L(s) = Gc·K·G (Avanço)',
+                                    color: '#e2e8f0',
+                                    strokeWidth: 2,
+                                    points: bodeCompScilab.points
+                                  }
+                                ]
+                              : [])
+                          ]
+                        : [
+                            { id: 'kg', label: `K·G(s) (só P, K = ${design.chosenK.toFixed(1)})`, color: '#94a3b8', dashed: true, strokeWidth: 1.6, points: bodeKG.points },
+                            { id: 'comp', label: 'C(s)·G(s) (Avanço)', color: '#0d9488', points: bodeComp.points }
+                          ]
+                    }
+                    wMin={bode2Unit === 'Hz' ? SCILAB_W_MIN : 0.1}
+                    wMax={bode2Unit === 'Hz' ? SCILAB_W_MAX : 100}
+                    magRange={bode2Unit === 'Hz' ? [-200, 50] : undefined}
+                    scilabMargins={
+                      design.compensatedMargins
+                        ? {
+                            wc: design.compensatedMargins.wc ?? design.wcDes,
+                            w180: design.compensatedMargins.w180 ?? null,
+                            mfDeg: design.compensatedMargins.phaseMarginDeg ?? design.mfDesDeg,
+                            mgDb: design.compensatedMargins.gainMarginDb ?? null,
+                            magAtW180Db:
+                              design.compensatedMargins.gainMarginDb !== null &&
+                              design.compensatedMargins.gainMarginDb !== undefined &&
+                              Number.isFinite(design.compensatedMargins.gainMarginDb)
+                                ? -design.compensatedMargins.gainMarginDb
+                                : null,
+                            phaseAtWcDeg:
+                              design.compensatedMargins.phaseMarginDeg !== null &&
+                              design.compensatedMargins.phaseMarginDeg !== undefined &&
+                              Number.isFinite(design.compensatedMargins.phaseMarginDeg)
+                                ? -180 + design.compensatedMargins.phaseMarginDeg
+                                : -180 + design.mfDesDeg
+                          }
+                        : null
+                    }
+                    markers={
+                      bode2Unit === 'Hz'
+                        ? []
+                        : [{ w: design.wcDes, label: `ωc = ${design.wcDes.toFixed(2)}`, color: '#d97706' }]
+                    }
                   />
 
                   {stepComparison && (
