@@ -141,11 +141,11 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
             style={{
               padding: '6px 12px',
               borderRadius: '6px',
-              background: 'var(--code-bg)',
-              border: '1px solid var(--card-border)',
-              color: 'var(--text)',
+              background: showSteps ? 'var(--code-bg)' : 'rgba(245, 158, 11, 0.16)',
+              border: `1px solid ${showSteps ? 'var(--card-border)' : 'rgba(245, 158, 11, 0.45)'}`,
+              color: showSteps ? 'var(--text)' : '#fbbf24',
               fontSize: '0.78rem',
-              fontWeight: 600,
+              fontWeight: 700,
               cursor: 'pointer'
             }}
           >
@@ -199,6 +199,22 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
           </div>
           {gabaritoNode}
         </section>
+      )}
+
+      {/* Aviso quando Passo a Passo está oculto (Modo Treino) */}
+      {!showSteps && (
+        <div
+          style={{
+            padding: '12px 14px',
+            borderRadius: '6px',
+            background: 'rgba(245, 158, 11, 0.08)',
+            border: '1px dashed rgba(245, 158, 11, 0.4)',
+            fontSize: '0.82rem',
+            color: 'var(--text-muted)'
+          }}
+        >
+          <strong>Modo Treino ativo:</strong> o passo a passo está oculto para você tentar resolver sozinho. Clique em <strong>Mostrar Passo a Passo</strong> acima para conferir a resolução completa.
+        </div>
       )}
 
       {/* Passo a Passo Algébrico Completo (com 1º Bode K=1 antes do Passo 2 e 2º Bode Compensado no final) */}

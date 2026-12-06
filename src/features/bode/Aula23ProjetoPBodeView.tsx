@@ -92,6 +92,7 @@ export const Aula23ProjetoPBodeView: React.FC = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [bode1Unit, setBode1Unit] = useState<'rad/s' | 'Hz'>('rad/s');
   const [bode2Unit, setBode2Unit] = useState<'rad/s' | 'Hz'>('rad/s');
+  const [showSteps, setShowSteps] = useState<boolean>(true);
 
   const copyCode = (id: string, code: string) => {
     navigator.clipboard.writeText(code);
@@ -573,12 +574,38 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                 };
                 return (
                   <section style={cardStyle}>
-                    <div style={{ fontSize: '0.73rem', fontWeight: 800, color: 'var(--primary)', textTransform: 'uppercase' }}>
-                      Memorial Algébrico Passo a Passo (Calculado em Tempo Real)
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                      <div>
+                        <div style={{ fontSize: '0.73rem', fontWeight: 800, color: 'var(--primary)', textTransform: 'uppercase' }}>
+                          Memorial Algébrico Passo a Passo (Calculado em Tempo Real)
+                        </div>
+                        <h3 style={{ margin: '3px 0 0 0', fontSize: '1.0rem', color: 'var(--text)' }}>
+                          Projeto do Controlador P para <MathView math={`G(s) = ${plantLatex}`} inline />
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowSteps(prev => !prev)}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: '6px',
+                          background: showSteps ? 'var(--code-bg)' : 'rgba(245, 158, 11, 0.16)',
+                          border: `1px solid ${showSteps ? 'var(--card-border)' : 'rgba(245, 158, 11, 0.45)'}`,
+                          color: showSteps ? 'var(--text)' : '#fbbf24',
+                          fontSize: '0.78rem',
+                          fontWeight: 700,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {showSteps ? 'Ocultar Passo a Passo' : 'Mostrar Passo a Passo'}
+                      </button>
                     </div>
-                    <h3 style={{ margin: '3px 0 12px 0', fontSize: '1.0rem', color: 'var(--text)' }}>
-                      Projeto do Controlador P para <MathView math={`G(s) = ${plantLatex}`} inline />
-                    </h3>
+                    {!showSteps && (
+                      <div style={{ padding: '12px 14px', borderRadius: '6px', background: 'rgba(245, 158, 11, 0.08)', border: '1px dashed rgba(245, 158, 11, 0.4)', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                        <strong>Modo Treino ativo:</strong> o passo a passo está oculto para você tentar resolver no papel. Quando terminar, clique em <strong>Mostrar Passo a Passo</strong> para conferir cada etapa.
+                      </div>
+                    )}
+                    {showSteps && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       {/* PASSO 0 */}
                       <div style={stepBox}>
@@ -1056,6 +1083,7 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                         </details>
                       )}
                     </div>
+                    )}
                   </section>
                 );
               })()}
