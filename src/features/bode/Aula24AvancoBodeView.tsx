@@ -1059,12 +1059,25 @@ mprintf("K=%.2f | alfa=%.3f | T=%.3f | MF=%.1f deg | MG=%.1f dB\\n", K, alfa, T,
                           const pcVal = (design.pc ?? 1).toFixed(4);
                           const matlabCode = `%% Aula 24 - Avanco de Fase Direto pelo Bode (MATLAB Online)\nclear; clc; close all;\ns = tf('s');\nG = ${plantExpr};\nC = ${gainC} * (s + ${zcVal}) / (s + ${pcVal});\nL = C * G;\nfigure('Name', 'Bode Compensado'); margin(L); grid on;\nfigure('Name', 'Degrau: So P vs Avanco');\nstep(feedback(${design.chosenK.toFixed(3)} * G, 1), 'r--', feedback(L, 1), 'b'); grid on;\nlegend('So P', 'Com Avanco C(s)');\nstepinfo(feedback(L, 1))\n`;
                           copyCode('matlab-a24', matlabCode);
-                          window.open('https://matlab.mathworks.com', '_blank', 'noopener,noreferrer');
+                          const trimmed = plantExpr.replace(/\s+/g, '');
+                          const matlabFile =
+                            trimmed === '1/(s*(s+2)*(s+5))'
+                              ? 'matlab/a24_ex1.m'
+                              : trimmed === '1/(s*(s+2)*(s+8))'
+                                ? 'matlab/a24_ex2.m'
+                                : trimmed === '10/((s+1)*(s+4)*(s+10))'
+                                  ? 'matlab/a24_ex3.m'
+                                  : 'matlab/a24_exemplo1.m';
+                          window.open(
+                            `https://matlab.mathworks.com/open/github/v1?repo=adersoncarvalho/calculadora-blocos-web&file=${encodeURIComponent(matlabFile)}`,
+                            '_blank',
+                            'noopener,noreferrer'
+                          );
                         }}
-                        title="Copia o script MATLAB (.m) deste projeto e abre o MATLAB Online para colar e rodar"
+                        title="Abre o script .m diretamente no editor do MATLAB Online (e copia o código customizado para a área de transferência)"
                         style={{ padding: '4px 10px', fontSize: '0.75rem', fontWeight: 700, borderRadius: '4px', cursor: 'pointer', background: 'rgba(234, 88, 12, 0.14)', color: '#fb923c', border: '1px solid rgba(234, 88, 12, 0.45)' }}
                       >
-                        {copiedId === 'matlab-a24' ? '✓ MATLAB Copiado!' : 'Copiar MATLAB + Abrir Online ↗'}
+                        {copiedId === 'matlab-a24' ? '✓ Abrindo no MATLAB Online!' : 'Abrir direto no MATLAB Online ↗'}
                       </button>
                     </div>
                   </div>
