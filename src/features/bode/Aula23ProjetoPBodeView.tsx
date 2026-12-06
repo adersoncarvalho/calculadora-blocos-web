@@ -90,6 +90,8 @@ export const Aula23ProjetoPBodeView: React.FC = () => {
   const [tsStr, setTsStr] = useState<string>('');
   const [showExAnswers, setShowExAnswers] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [bode1Unit, setBode1Unit] = useState<'rad/s' | 'Hz'>('rad/s');
+  const [bode2Unit, setBode2Unit] = useState<'Hz' | 'rad/s'>('Hz');
 
   const copyCode = (id: string, code: string) => {
     navigator.clipboard.writeText(code);
@@ -135,10 +137,21 @@ export const Aula23ProjetoPBodeView: React.FC = () => {
     }
   }, [plantExpr]);
 
+  const SCILAB_W_MIN = 1e-3 * 2 * Math.PI;
+  const SCILAB_W_MAX = 1e3 * 2 * Math.PI;
+
   const bodeK1 = useMemo(() => analyzeBodeSystem(plantExpr, 0.1, 100, 240), [plantExpr]);
+  const bodeK1Scilab = useMemo(
+    () => analyzeBodeSystem(plantExpr, SCILAB_W_MIN, SCILAB_W_MAX, 360),
+    [plantExpr]
+  );
   const bodeComp = useMemo(() => {
     if (!design.valid || design.gainK === null) return null;
     return analyzeBodeSystem(`(${design.gainK.toFixed(5)})*(${plantExpr})`, 0.1, 100, 240);
+  }, [design, plantExpr]);
+  const bodeCompScilab = useMemo(() => {
+    if (!design.valid || design.gainK === null) return null;
+    return analyzeBodeSystem(`(${design.gainK.toFixed(5)})*(${plantExpr})`, SCILAB_W_MIN, SCILAB_W_MAX, 360);
   }, [design, plantExpr]);
 
   const stepSim = useMemo(() => {
@@ -159,23 +172,39 @@ export const Aula23ProjetoPBodeView: React.FC = () => {
   }, [design, plantExpr, tsNum]);
 
   const scilabScript = useMemo(() => {
-    return `// Projeto do Controlador P pelo Diagrama de Bode (Aula 23 - p_bode.sce)
+    const mfVal = design.valid ? design.mfDesDeg.toFixed(2) : '58.6';
+    const basePhase = design.valid ? -90 * design.systemType : -90;
+    return `// O núcleo do script p_bode.sce (Aula 23 — Slide 25)
+clear; clc; close(winsid());
+
+function ph = fase(G, w)
+    Gw = horner(G.num, %i*w) ./ horner(G.den, %i*w);
+    ph = unwrap(atan(imag(Gw), real(Gw))) * 180 / %pi;
+    ph = ph - 360 * round((ph(1) - (${basePhase})) / 360);
+endfunction
+
 s = poly(0, 's');
 G = syslin('c', ${plantExpr});
-Mp = ${(mpPercent / 100).toFixed(3)};
-zeta = -log(Mp) / sqrt(%pi^2 + log(Mp)^2);
-MFdes = atan(2*zeta / sqrt(sqrt(1 + 4*zeta^4) - 2*zeta^2)) * 180 / %pi;
+w = logspace(-3, 3, 50000);
+MF = ${mfVal};
 
-wc = ${design.wc?.toFixed(4) ?? '1.0'}; // rad/s onde fase = -180 + MFdes
-K = 1 / abs(horner(G.num, %i*wc) / horner(G.den, %i*wc));
-L = K * G;
-[MG, f180] = g_margin(L);  // f180 em Hz -> w180 = 2*%pi*f180
-[MFr, fc] = p_margin(L);   // fc em Hz   -> wc   = 2*%pi*fc
+// passos 2 e 3: fase contínua em rad/s
+ph = fase(G, w); i = find(ph <= -180 + MF, 1);
+wc = w(i);
+
+// passo 4
+K = 1/abs(horner(G, %i*wc)); L = K*G;
+
+// passo 5
+[MG, f180] = g_margin(L); // f180 em Hz!
+[MFr, fc] = p_margin(L);  // fc em Hz!
+t = linspace(0, 6, 1000);
 T = syslin('c', L.num, L.den + L.num);
-t = linspace(0, 8, 500);
 y = csim('step', t, T);
-show_margins(L);`;
-  }, [plantExpr, mpPercent, design.wc]);
+show_margins(L); // eixo em Hz
+
+mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, MFr, MG);`;
+  }, [plantExpr, design]);
 
   const cardStyle: React.CSSProperties = {
     background: 'var(--card-bg)',
@@ -589,19 +618,66 @@ show_margins(L);`;
                               <MathView math="|G(j\omega_c)|" inline /> para os Passos 2–5
                             </span>
                           }
+                          freqUnit={bode1Unit}
+                          headerExtra={
+                            <div style={{ display: 'inline-flex', gap: '4px' }}>
+                              {(['rad/s', 'Hz'] as const).map(u => (
+                                <button
+                                  key={u}
+                                  type="button"
+                                  onClick={() => setBode1Unit(u)}
+                                  style={{
+                                    padding: '2px 8px',
+                                    fontSize: '0.7rem',
+                                    fontWeight: 700,
+                                    borderRadius: '4px',
+                                    cursor: 'pointer',
+                                    background: bode1Unit === u ? 'var(--primary)' : 'var(--code-bg)',
+                                    color: bode1Unit === u ? '#fff' : 'var(--text-muted)',
+                                    border: '1px solid var(--card-border)'
+                                  }}
+                                >
+                                  {u === 'Hz' ? 'Hz (Scilab)' : 'rad/s'}
+                                </button>
+                              ))}
+                            </div>
+                          }
                           series={[
                             {
                               id: 'k1-p-first',
                               label: <MathView math={`G(s) = ${plantLatex}\\;(K = 1)`} inline />,
                               color: '#0284c7',
-                              points: bodeK1.points
+                              points: (bode1Unit === 'Hz' && bodeK1Scilab.valid ? bodeK1Scilab : bodeK1).points
                             }
                           ]}
-                          wMin={0.1}
-                          wMax={100}
+                          wMin={bode1Unit === 'Hz' ? SCILAB_W_MIN : 0.1}
+                          wMax={bode1Unit === 'Hz' ? SCILAB_W_MAX : 100}
+                          phaseTargetDeg={-180 + design.mfDesDeg}
                           markers={[
-                            ...(design.wc ? [{ w: design.wc, label: `ωc = ${design.wc.toFixed(2)}`, color: '#d97706' }] : []),
-                            ...(design.wcDes ? [{ w: design.wcDes, label: `ωc,des = ${design.wcDes.toFixed(2)}`, color: '#ef4444' }] : [])
+                            ...(design.wc
+                              ? [
+                                  {
+                                    w: design.wc,
+                                    label:
+                                      bode1Unit === 'Hz'
+                                        ? `fc = ${(design.wc / (2 * Math.PI)).toFixed(3)} Hz`
+                                        : `ωc = ${design.wc.toFixed(2)}`,
+                                    color: '#d97706'
+                                  }
+                                ]
+                              : []),
+                            ...(design.wcDes
+                              ? [
+                                  {
+                                    w: design.wcDes,
+                                    label:
+                                      bode1Unit === 'Hz'
+                                        ? `fc,des = ${(design.wcDes / (2 * Math.PI)).toFixed(3)} Hz`
+                                        : `ωc,des = ${design.wcDes.toFixed(2)}`,
+                                    color: '#ef4444'
+                                  }
+                                ]
+                              : [])
                           ]}
                           highlightW={design.wc}
                         />
@@ -632,6 +708,9 @@ show_margins(L);`;
                         <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 4 — Decisão: o Controlador P Basta?</div>
                         {design.wcDes !== null && design.wnDes !== null && design.phiDefDeg !== null ? (
                           <>
+                            <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                              <strong>Caminho (b) — Com requisito de rapidez (<MathView math="t_s" inline />):</strong> o tempo de acomodação trava uma frequência mínima <MathView math="\omega_{c,\text{des}}" inline />. Medimos a margem de fase que a planta pura já tem lá (<MathView math="180^\circ + \angle G(j\omega_{c,\text{des}})" inline />) e subtraímos da margem desejada (<MathView math="MF_{\text{des}}" inline />):
+                            </div>
                             <div style={subLabel}>4.1 Frequência natural (ωn)</div>
                             <MathView
                               math={`\\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{${z.toFixed(3)} \\cdot ${tsStr}} = ${design.wnDes.toFixed(3)}\\text{ rad/s}`}
@@ -642,14 +721,30 @@ show_margins(L);`;
                               math={`\\omega_{c,\\text{des}} = \\omega_n\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2} = ${design.wnDes.toFixed(3)} \\cdot ${rFactor.toFixed(3)} = ${design.wcDes.toFixed(3)}\\text{ rad/s}`}
                               block
                             />
-                            <div style={subLabel}>4.3 Deficiência de fase (φdef)</div>
+                            <div style={subLabel}>4.3 Deficiência de fase (φdef = o que preciso − o que a planta tem)</div>
                             <MathView
                               math={`\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j\\omega_{c,\\text{des}})\\bigr] = ${design.mfDesDeg.toFixed(1)}^\\circ - \\bigl[180^\\circ + (${design.phaseAtWcDes?.toFixed(1)}^\\circ)\\bigr] = ${design.phiDefDeg.toFixed(1)}^\\circ`}
                               block
                             />
+                            <div style={{ fontSize: '0.79rem', color: design.phiDefDeg > 0 ? '#f59e0b' : '#34d399', fontWeight: 600 }}>
+                              {design.phiDefDeg > 0
+                                ? `Como φdef = +${design.phiDefDeg.toFixed(1)}° > 0°, FALTA fase em ωc,des → o P não basta (usar Avanço de Fase — Aula 24).`
+                                : `Como φdef = ${design.phiDefDeg.toFixed(1)}° ≤ 0°, SOBRA fase em ωc,des (o ωc do P já é mais rápido que ωc,des) → o controlador P basta!`}
+                            </div>
                           </>
                         ) : (
-                          <MathView math="\text{Apenas } M_p \text{ especificado} \;\Rightarrow\; \varphi_{\text{def}} = 0^\circ \;(\text{o controlador P basta})" block />
+                          <>
+                            <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                              <strong>Caminho (a) — Só <MathView math="M_p" inline /> especificado (sem <MathView math="t_s" inline />):</strong> como não há exigência de rapidez, somos livres para escolher no Passo 3 o próprio <MathView math="\omega_c" inline /> onde a planta já tem a fase exata <MathView math={`-180^\\circ + ${design.mfDesDeg.toFixed(1)}^\\circ = ${(-180 + design.mfDesDeg).toFixed(1)}^\\circ`} inline />. Substituindo esse ponto na fórmula da deficiência de fase:
+                            </div>
+                            <MathView
+                              math={`\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j\\omega_c)\\bigr] = ${design.mfDesDeg.toFixed(1)}^\\circ - \\bigl[180^\\circ + (${(-180 + design.mfDesDeg).toFixed(1)}^\\circ)\\bigr] = ${design.mfDesDeg.toFixed(1)}^\\circ - ${design.mfDesDeg.toFixed(1)}^\\circ = 0^\\circ`}
+                              block
+                            />
+                            <div style={{ fontSize: '0.79rem', color: '#34d399', fontWeight: 600 }}>
+                              Não falta fase (φdef = 0°) → o controlador P basta (multiplicar por K &gt; 0 não muda a fase, só sobe o módulo até 0 dB em ωc). Se houver ts em outro exercício, preencha o campo ts acima para testar o Caminho (b): φdef ≤ 0° → P basta; φdef &gt; 0° → Avanço de Fase.
+                            </div>
+                          </>
                         )}
                       </div>
 
@@ -733,20 +828,94 @@ show_margins(L);`;
                 <BodeChartSvg
                   title={
                     <span>
-                      2º Bode — O Bode Compensado Final (<MathView math="K = 1" inline /> vs{' '}
-                      <MathView math={`L = ${design.gainK?.toFixed(1) ?? '1'}\\cdot G`} inline />)
+                      2º Bode —{' '}
+                      {bode2Unit === 'Hz' ? (
+                        <>
+                          <code>show_margins(L)</code> igual ao Scilab (<MathView math={`L = ${design.gainK?.toFixed(1) ?? '1'}\\cdot G`} inline />)
+                        </>
+                      ) : (
+                        <>
+                          Bode Compensado Final (<MathView math="K = 1" inline /> vs{' '}
+                          <MathView math={`L = ${design.gainK?.toFixed(1) ?? '1'}\\cdot G`} inline />)
+                        </>
+                      )}
                     </span>
                   }
-                  series={[
-                    { id: 'k1', label: 'G(s) com K = 1', color: '#94a3b8', dashed: true, strokeWidth: 1.6, points: bodeK1.points },
-                    ...(bodeComp ? [{ id: 'kc', label: `L(s) = ${design.gainK?.toFixed(1)}·G(s)`, color: '#0d9488', points: bodeComp.points }] : [])
-                  ]}
-                  wMin={0.1}
-                  wMax={100}
-                  markers={[
-                    ...(design.wc ? [{ w: design.wc, label: `ωc = ${design.wc.toFixed(2)}`, color: '#0284c7' }] : []),
-                    ...(design.wcDes ? [{ w: design.wcDes, label: `ωc,des = ${design.wcDes.toFixed(2)}`, color: '#d97706' }] : [])
-                  ]}
+                  freqUnit={bode2Unit}
+                  headerExtra={
+                    <div style={{ display: 'inline-flex', gap: '4px' }}>
+                      {(['Hz', 'rad/s'] as const).map(u => (
+                        <button
+                          key={u}
+                          type="button"
+                          onClick={() => setBode2Unit(u)}
+                          style={{
+                            padding: '2px 8px',
+                            fontSize: '0.7rem',
+                            fontWeight: 700,
+                            borderRadius: '4px',
+                            cursor: 'pointer',
+                            background: bode2Unit === u ? 'var(--primary)' : 'var(--code-bg)',
+                            color: bode2Unit === u ? '#fff' : 'var(--text-muted)',
+                            border: '1px solid var(--card-border)'
+                          }}
+                        >
+                          {u === 'Hz' ? 'Scilab (Hz)' : 'Slides (rad/s)'}
+                        </button>
+                      ))}
+                    </div>
+                  }
+                  series={
+                    bode2Unit === 'Hz'
+                      ? [
+                          ...(bodeCompScilab
+                            ? [
+                                {
+                                  id: 'kc-scilab',
+                                  label: `L(s) = ${design.gainK?.toFixed(1)}·G(s)`,
+                                  color: '#e2e8f0',
+                                  strokeWidth: 2,
+                                  points: bodeCompScilab.points
+                                }
+                              ]
+                            : [])
+                        ]
+                      : [
+                          { id: 'k1', label: 'G(s) com K = 1', color: '#94a3b8', dashed: true, strokeWidth: 1.6, points: bodeK1.points },
+                          ...(bodeComp
+                            ? [{ id: 'kc', label: `L(s) = ${design.gainK?.toFixed(1)}·G(s)`, color: '#0d9488', points: bodeComp.points }]
+                            : [])
+                        ]
+                  }
+                  wMin={bode2Unit === 'Hz' ? SCILAB_W_MIN : 0.1}
+                  wMax={bode2Unit === 'Hz' ? SCILAB_W_MAX : 100}
+                  magRange={bode2Unit === 'Hz' ? [-200, 50] : undefined}
+                  scilabMargins={{
+                    wc: design.wc,
+                    w180: design.margins?.w180 ?? null,
+                    mfDeg: design.margins?.phaseMarginDeg ?? design.mfDesDeg,
+                    mgDb: design.margins?.gainMarginDb ?? null,
+                    magAtW180Db:
+                      design.margins?.gainMarginDb !== null &&
+                      design.margins?.gainMarginDb !== undefined &&
+                      Number.isFinite(design.margins.gainMarginDb)
+                        ? -design.margins.gainMarginDb
+                        : null,
+                    phaseAtWcDeg:
+                      design.margins?.phaseMarginDeg !== null &&
+                      design.margins?.phaseMarginDeg !== undefined &&
+                      Number.isFinite(design.margins.phaseMarginDeg)
+                        ? -180 + design.margins.phaseMarginDeg
+                        : -180 + design.mfDesDeg
+                  }}
+                  markers={
+                    bode2Unit === 'Hz'
+                      ? []
+                      : [
+                          ...(design.wc ? [{ w: design.wc, label: `ωc = ${design.wc.toFixed(2)}`, color: '#0284c7' }] : []),
+                          ...(design.wcDes ? [{ w: design.wcDes, label: `ωc,des = ${design.wcDes.toFixed(2)}`, color: '#d97706' }] : [])
+                        ]
+                  }
                 />
 
                 {stepSim && (

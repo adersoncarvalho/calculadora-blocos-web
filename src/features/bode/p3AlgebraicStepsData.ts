@@ -282,16 +282,16 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 4 — Decisão (Caminho a no item a; Caminho b no item b)',
-        theoryNote: 'No item (a) só há requisito de Mp, então φdef = 0° e o P basta. No item (b), ao exigir rapidez (ts), comparamos a fase disponível em ωc,des com MFdes: se φdef > 0 falta fase (Avanço); se φdef ≤ 0 sobra fase (P basta).',
-        explanation: 'Fórmulas da frequência natural ωn, da frequência de cruzamento desejada ωc,des e da deficiência de fase φdef, seguidas das substituições para ts ≤ 4 s e ts ≤ 8 s:',
+        stepTitle: 'Passo 4 — Decisão: o Controlador P Basta? (Caminho a no item a; Caminho b no item b)',
+        theoryNote: 'A deficiência de fase mede "o que eu preciso (MFdes) menos o que a planta já tem (180° + ∠G)". No item (a) não há requisito de ts, então escolhemos ωc = 0,969 rad/s justamente onde a planta já tem ∠G = −126,8° (MF = 53,2°): logo φdef = 53,2° − 53,2° = 0° e o P basta! No item (b), o ts trava uma frequência mínima ωc,des: se φdef ≤ 0° (sobra fase) o P basta; se φdef > 0° (falta fase) precisa de Avanço de Fase.',
+        explanation: 'Substituição explícita na fórmula φdef = MFdes − [180° + ∠G(jω)] para o item (a) (só Mp) e para os dois testes do item (b) (ts ≤ 4 s e ts ≤ 8 s):',
         equations: [
-          '\\text{Item (a) — Só } M_p:\\; \\varphi_{\\text{def}} = 0^\\circ \\;(\\text{P basta})',
+          '\\text{Item (a) — Só } M_p:\\; \\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j0{,}969)\\bigr] = 53{,}2^\\circ - \\bigl[180^\\circ + (-126{,}8^\\circ)\\bigr] = 53{,}2^\\circ - 53{,}2^\\circ = 0^\\circ \\;(\\text{P basta})',
           't_s \\le 4\\text{ s}:\\; \\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{0{,}517 \\cdot 4} = 1{,}934\\text{ rad/s}',
           '\\omega_{c,\\text{des}} = \\omega_n\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2} = 1{,}934 \\cdot 0{,}775 = 1{,}50\\text{ rad/s}',
-          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j\\omega_{c,\\text{des}})\\bigr] = 53{,}2^\\circ - (180^\\circ - 143{,}5^\\circ) = +16{,}7^\\circ > 0 \\;(\\text{usar Avanço})',
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j1{,}50)\\bigr] = 53{,}2^\\circ - (180^\\circ - 143{,}5^\\circ) = 53{,}2^\\circ - 36{,}5^\\circ = +16{,}7^\\circ > 0 \\;(\\text{falta fase} \\Rightarrow \\text{Avanço})',
           't_s \\le 8\\text{ s}:\\; \\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{0{,}517 \\cdot 8} = 0{,}967\\text{ rad/s} \\;\\Rightarrow\\; \\omega_{c,\\text{des}} = 0{,}967 \\cdot 0{,}775 = 0{,}75\\text{ rad/s}',
-          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j0{,}75)\\bigr] = 53{,}2^\\circ - (180^\\circ - 119{,}0^\\circ) = -7{,}8^\\circ \\le 0 \\;(\\text{P basta})'
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j0{,}75)\\bigr] = 53{,}2^\\circ - (180^\\circ - 119{,}0^\\circ) = 53{,}2^\\circ - 61{,}0^\\circ = -7{,}8^\\circ \\le 0 \\;(\\text{sobra fase} \\Rightarrow \\text{P basta})'
         ]
       },
       {
