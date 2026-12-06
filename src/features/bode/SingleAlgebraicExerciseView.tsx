@@ -81,6 +81,29 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
         </div>
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          {exercise.matlabFile && (
+            <a
+              href={`https://matlab.mathworks.com/open/github/v1?repo=adersoncarvalho/calculadora-blocos-web&file=${encodeURIComponent(exercise.matlabFile)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Abre este script .m pronto diretamente no MATLAB Online (basta apertar Run / F5)"
+              style={{
+                padding: '6px 12px',
+                borderRadius: '6px',
+                background: 'rgba(234, 88, 12, 0.14)',
+                border: '1px solid rgba(234, 88, 12, 0.45)',
+                color: '#fb923c',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px'
+              }}
+            >
+              Abrir no MATLAB Online ↗
+            </a>
+          )}
           {gabaritoNode && (
             <button
               type="button"

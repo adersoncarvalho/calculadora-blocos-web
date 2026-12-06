@@ -35,12 +35,15 @@ export interface SolvedAlgebraicExercise {
   statementLatex: string;
   scilabVerifiedNote: string;
   bodeConfig?: ExerciseBodeConfig;
+  /** Caminho do script .m no repositório GitHub para abrir direto no MATLAB Online */
+  matlabFile?: string;
   steps: AlgebraicStepItem[];
 }
 
 export const AULA21_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   {
     id: 'a21-planta-a',
+    matlabFile: 'matlab/a21_planta_a.m',
     title: 'Aula 21 · Atividade (Slide 19) — Planta A',
     statementLatex: 'G_A(s) = \\dfrac{20}{(s+1)(s+10)} = \\dfrac{2}{(1+s)\\left(1+\\dfrac{s}{10}\\right)}, \\qquad r(t) = \\operatorname{sen}(5t)',
     scilabVerifiedNote: 'Scilab 2027: |G_A(j5)| = 0,3508 (−9,10 dB), ∠G_A(j5) = −105,26°.',
@@ -89,6 +92,7 @@ export const AULA21_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   },
   {
     id: 'a21-planta-b',
+    matlabFile: 'matlab/a21_planta_b.m',
     title: 'Aula 21 · Atividade (Slide 19) — Planta B (Instável em MF)',
     statementLatex: 'G_B(s) = \\dfrac{100}{s(s^2 + s + 25)}, \\qquad r(t) = \\operatorname{sen}(5t)',
     scilabVerifiedNote: 'Scilab 2027: |G_B(j5)| = 4,0000 (+12,04 dB), ∠G_B(j5) = −180,00°, polo MF em Re = +1,074 (instável).',
@@ -140,6 +144,7 @@ export const AULA21_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
 export const AULA22_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   {
     id: 'a22-nyquist-ex1',
+    matlabFile: 'matlab/a22_nyquist_ex1.m',
     title: 'Aula 22 · Exemplo 1 (Slide 11) — K crítico por Nyquist',
     statementLatex: 'L(s) = \\dfrac{K}{(s+1)(s+2)(s+5)} = \\dfrac{K}{s^3 + 8s^2 + 17s + 10}, \\qquad P = 0',
     scilabVerifiedNote: 'Scilab 2027: ω₁₈₀ = √17 = 4,123 rad/s, K_crít = 126.',
@@ -178,6 +183,7 @@ export const AULA22_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   },
   {
     id: 'a22-tarefa-mf45',
+    matlabFile: 'matlab/a22_tarefa_mf45.m',
     bodeConfig: {
       plantExpr: '1/(s*(s+2)*(s+10))',
       plantLabel: 'G(s) = 1 / [s(s+2)(s+10)] (K = 1)',
@@ -223,6 +229,7 @@ export const AULA22_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
 export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   {
     id: 'a23-ex1',
+    matlabFile: 'matlab/a23_ex1.m',
     bodeConfig: {
       plantExpr: '1/(s*(s+2)*(s+5))',
       plantLabel: 'G(s) = 1 / [s(s+2)(s+5)] (K = 1)',
@@ -293,6 +300,7 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   },
   {
     id: 'a23-ex2',
+    matlabFile: 'matlab/a23_ex2.m',
     bodeConfig: {
       plantExpr: '1/(s*(s+2)*(s+8))',
       plantLabel: 'G(s) = 1 / [s(s+2)(s+8)] (K = 1)',
@@ -350,6 +358,7 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   },
   {
     id: 'a23-ex3',
+    matlabFile: 'matlab/a23_ex3.m',
     bodeConfig: {
       plantExpr: '(10*(s+0.909))/(s*(s+1)*(s+4)*(s+10))',
       plantLabel: '[(s+0,909)/s]·G(s) (Kc = 1)',
@@ -402,6 +411,7 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
 export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   {
     id: 'a24-ex1',
+    matlabFile: 'matlab/a24_ex1.m',
     bodeConfig: {
       plantExpr: '1/(s*(s+2)*(s+5))',
       plantLabel: 'G(s) = 1 / [s(s+2)(s+5)] (K = 1)',
@@ -472,6 +482,7 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   },
   {
     id: 'a24-ex2',
+    matlabFile: 'matlab/a24_ex2.m',
     bodeConfig: {
       plantExpr: '1/(s*(s+2)*(s+8))',
       plantLabel: 'G(s) = 1 / [s(s+2)(s+8)] (K = 1)',
@@ -525,6 +536,7 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   },
   {
     id: 'a24-ex3',
+    matlabFile: 'matlab/a24_ex3.m',
     bodeConfig: {
       plantExpr: '10/((s+1)*(s+4)*(s+10))',
       plantLabel: 'G(s) = 10 / [(s+1)(s+4)(s+10)] (K = 1)',

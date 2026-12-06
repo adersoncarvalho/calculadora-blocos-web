@@ -758,15 +758,30 @@ show_margins(L);`;
               </div>
 
               <section style={cardStyle}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                  <strong style={{ fontSize: '0.88rem' }}>Script Scilab (p_bode.sce)</strong>
-                  <button
-                    type="button"
-                    onClick={() => copyCode('scilab-a23', scilabScript)}
-                    style={{ padding: '4px 10px', fontSize: '0.75rem', fontWeight: 600, borderRadius: '4px', cursor: 'pointer', background: 'var(--code-bg)', color: 'var(--primary)', border: '1px solid var(--card-border)' }}
-                  >
-                    {copiedId === 'scilab-a23' ? 'Copiado' : 'Copiar'}
-                  </button>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
+                  <strong style={{ fontSize: '0.88rem' }}>Script Scilab (p_bode.sce) &amp; MATLAB Online</strong>
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => copyCode('scilab-a23', scilabScript)}
+                      style={{ padding: '4px 10px', fontSize: '0.75rem', fontWeight: 600, borderRadius: '4px', cursor: 'pointer', background: 'var(--code-bg)', color: 'var(--primary)', border: '1px solid var(--card-border)' }}
+                    >
+                      {copiedId === 'scilab-a23' ? 'Copiado' : 'Copiar Scilab'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const kVal = design.gainK ? design.gainK.toFixed(3) : '1';
+                        const matlabCode = `%% Aula 23 - Projeto P pelo Bode (MATLAB Online)\nclear; clc; close all;\ns = tf('s');\nG = ${plantExpr};\nK = ${kVal};\nL = K * G;\nfigure('Name', 'Bode e Margens'); margin(L); grid on;\nfigure('Name', 'Resposta ao Degrau'); step(feedback(L, 1)); grid on;\nstepinfo(feedback(L, 1))\n`;
+                        copyCode('matlab-a23', matlabCode);
+                        window.open('https://matlab.mathworks.com', '_blank', 'noopener,noreferrer');
+                      }}
+                      title="Copia o script MATLAB (.m) desta planta e abre o MATLAB Online para colar e rodar"
+                      style={{ padding: '4px 10px', fontSize: '0.75rem', fontWeight: 700, borderRadius: '4px', cursor: 'pointer', background: 'rgba(234, 88, 12, 0.14)', color: '#fb923c', border: '1px solid rgba(234, 88, 12, 0.45)' }}
+                    >
+                      {copiedId === 'matlab-a23' ? '✓ MATLAB Copiado!' : 'Copiar MATLAB + Abrir Online ↗'}
+                    </button>
+                  </div>
                 </div>
                 <pre style={{ margin: 0, padding: '10px 12px', borderRadius: '6px', background: '#0f172a', color: '#e2e8f0', fontSize: '0.76rem', overflowX: 'auto', lineHeight: 1.45 }}>
                   {scilabScript}
