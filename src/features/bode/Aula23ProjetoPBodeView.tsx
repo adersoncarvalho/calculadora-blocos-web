@@ -926,42 +926,106 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                               </div>
                             )}
 
-                            {design.steadyStateError !== null && design.kErrorConst !== null && (
-                              <>
-                                <div style={subLabel}>6.2 Constante e Erro Estacionário (Planta Tipo {design.systemType})</div>
-                                <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                                  {design.systemType === 0 ? (
-                                    <>
-                                      Planta <strong>Tipo 0</strong>: basta multiplicar <MathView math="K" inline /> por <MathView math="G(0)" inline /> (substituindo <MathView math="s = 0" inline /> em <MathView math="G(s)" inline />):
-                                    </>
-                                  ) : design.systemType === 1 ? (
-                                    <>
-                                      Planta <strong>Tipo 1</strong>: <MathView math="e_{\text{degrau}} = 0" inline /> automaticamente. Para o erro à rampa, corte o <MathView math="s" inline /> da origem, substitua <MathView math="s = 0" inline /> no que sobrar de <MathView math="G(s)" inline /> e multiplique por <MathView math="K" inline />:
-                                    </>
+                            {design.steadyStateError !== null && design.kErrorConst !== null && (() => {
+                              const N = design.systemType;
+                              const numAt0 = bodeK1.valid ? (bodeK1.numAsc[0] ?? null) : null;
+                              const denAt0 = bodeK1.valid ? (bodeK1.denAsc[N] ?? null) : null;
+                              const fmtClean = (v: number) => {
+                                const r = Math.abs(v - Math.round(v)) < 1e-4 ? String(Math.round(v)) : v.toFixed(3).replace(/0+$/, '').replace(/\.$/, '').replace('.', '{,}');
+                                return r;
+                              };
+                              const nonOriginPoles = bodeK1.valid
+                                ? bodeK1.poles.filter(p => Math.hypot(p.re, p.im) > 1e-4)
+                                : [];
+                              const allRealSimple =
+                                bodeK1.valid &&
+                                bodeK1.zeros.length === 0 &&
+                                nonOriginPoles.length > 0 &&
+                                nonOriginPoles.every(p => Math.abs(p.im) < 1e-4 && p.re < 0);
+                              // Ordenar polos reais por |re| crescente (ex.: 4, 10)
+                              const sortedRealPoles = allRealSimple
+                                ? [...nonOriginPoles].sort((a, b) => Math.abs(a.re) - Math.abs(b.re))
+                                : [];
+                              const leadDen = bodeK1.valid ? bodeK1.denAsc[bodeK1.denAsc.length - 1] : 1;
+                              const denSubLatex = allRealSimple && Math.abs(leadDen - 1) < 1e-4
+                                ? sortedRealPoles.map(p => `(0 + ${fmtClean(-p.re)})`).join('')
+                                : null;
+                              const denProdLatex = allRealSimple && Math.abs(leadDen - 1) < 1e-4
+                                ? sortedRealPoles.map(p => fmtClean(-p.re)).join(' \\cdot ')
+                                : null;
+                              const denNoOriginLatex = allRealSimple && Math.abs(leadDen - 1) < 1e-4
+                                ? sortedRealPoles.map(p => `(s + ${fmtClean(-p.re)})`).join('')
+                                : null;
+                              const sPow = N === 0 ? '' : N === 1 ? 's' : `s^{${N}}`;
+                              const constSym = N === 0 ? 'K_{\\text{pos}}' : N === 1 ? 'K_{\\text{vel}}' : 'K_{\\text{acel}}';
+                              const numStr = numAt0 !== null ? fmtClean(Math.abs(numAt0)) : '1';
+                              const denStr = denAt0 !== null ? fmtClean(Math.abs(denAt0)) : '1';
+                              const kStaticStr = kPlantStatic !== null
+                                ? kPlantStatic.toFixed(4).replace(/0+$/, '').replace(/\.$/, '').replace('.', '{,}')
+                                : '';
+                              return (
+                                <>
+                                  <div style={subLabel}>6.2 Constante de Erro Estacionário ({N === 0 ? 'Kpos' : N === 1 ? 'Kvel' : 'Kacel'} — Teorema do Valor Final, Planta Tipo {N})</div>
+                                  <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                                    {N === 0 ? (
+                                      <>
+                                        <strong>1) Calcular o limite <MathView math="\lim_{s\to 0} G(s)" inline />:</strong> substitui-se <MathView math="s = 0" inline /> diretamente na planta <MathView math="G(s)" inline />:
+                                      </>
+                                    ) : N === 1 ? (
+                                      <>
+                                        <strong>1) Calcular o limite <MathView math="\lim_{s\to 0} s\,G(s)" inline />:</strong> como a planta é <strong>Tipo 1</strong> (tem um <MathView math="s" inline /> no denominador), multiplica-se por <MathView math="s" inline /> para cancelar o <MathView math="s" inline /> da origem e depois substitui-se <MathView math="s = 0" inline /> no que sobrar:
+                                      </>
+                                    ) : (
+                                      <>
+                                        <strong>1) Calcular o limite <MathView math={`\\lim_{s\\to 0} s^{${N}} G(s)`} inline />:</strong> cancela-se <MathView math={`s^{${N}}`} inline /> da origem e substitui-se <MathView math="s = 0" inline /> no que sobrar:
+                                      </>
+                                    )}
+                                  </div>
+                                  <MathView
+                                    math={
+                                      denSubLatex && denProdLatex && denNoOriginLatex && numAt0 !== null && denAt0 !== null
+                                        ? `\\lim_{s\\to 0} ${sPow ? `${sPow}\\,` : ''}G(s) = \\lim_{s\\to 0} ${sPow ? `${sPow}\\cdot` : ''}${plantLatex} = \\lim_{s\\to 0} \\dfrac{${numStr}}{${denNoOriginLatex}} = \\dfrac{${numStr}}{${denSubLatex}} = \\dfrac{${numStr}}{${denProdLatex}} = \\dfrac{${numStr}}{${denStr}} = ${kStaticStr}`
+                                        : `\\lim_{s\\to 0} ${sPow ? `${sPow}\\,` : ''}G(s) = \\lim_{s\\to 0} ${sPow ? `${sPow}\\cdot` : ''}${plantLatex} = \\dfrac{${numStr}}{${denStr}} = ${kStaticStr}`
+                                    }
+                                    block
+                                  />
+                                  <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                                    <strong>2) Multiplicar pelo ganho <MathView math={`K = ${fmtPt(design.gainK, 2)}`} inline /> encontrado no Passo 5:</strong>
+                                  </div>
+                                  <MathView
+                                    math={`${constSym} = \\lim_{s\\to 0} ${sPow ? `${sPow}\\,` : ''}L(s) = K \\cdot \\lim_{s\\to 0} ${sPow ? `${sPow}\\,` : ''}G(s) = ${fmtPt(design.gainK, 2)} \\cdot ${kStaticStr} = ${fmtPt(design.kErrorConst, 2)}`}
+                                    block
+                                  />
+
+                                  <div style={subLabel}>6.3 Erro Estacionário (ess)</div>
+                                  <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                                    {N === 0 ? (
+                                      <>Para planta <strong>Tipo 0</strong> e entrada em <strong>degrau unitário</strong>:</>
+                                    ) : N === 1 ? (
+                                      <>Para planta <strong>Tipo 1</strong>, o erro ao degrau é zero e o erro à <strong>rampa unitária</strong> vale <MathView math="1 / K_{\text{vel}}" inline />:</>
+                                    ) : (
+                                      <>Para planta <strong>Tipo {N}</strong>, o erro ao degrau e à rampa são zero e o erro à <strong>parábola</strong> vale <MathView math="1 / K_{\text{acel}}" inline />:</>
+                                    )}
+                                  </div>
+                                  {N === 0 ? (
+                                    <MathView
+                                      math={`e_{\\text{degrau}} = \\dfrac{1}{1 + K_{\\text{pos}}} = \\dfrac{1}{1 + ${fmtPt(design.kErrorConst, 2)}} = ${fmtPt(design.steadyStateError, 3)} \\;\\bigl(${fmtPt(design.steadyStateError * 100, 1)}\\%\\bigr)`}
+                                      block
+                                    />
+                                  ) : N === 1 ? (
+                                    <MathView
+                                      math={`e_{\\text{degrau}} = 0, \\qquad e_{\\text{rampa}} = \\dfrac{1}{K_{\\text{vel}}} = \\dfrac{1}{${fmtPt(design.kErrorConst, 2)}} = ${fmtPt(design.steadyStateError, 3)}`}
+                                      block
+                                    />
                                   ) : (
-                                    <>
-                                      Planta <strong>Tipo {design.systemType}</strong>: <MathView math="e_{\text{degrau}} = e_{\text{rampa}} = 0" inline />; multiplique <MathView math="K" inline /> por <MathView math={`\\lim_{s\\to 0} s^{${design.systemType}}G(s)`} inline />:
-                                    </>
+                                    <MathView
+                                      math={`e_{\\text{degrau}} = e_{\\text{rampa}} = 0, \\qquad e_{\\text{parábola}} = \\dfrac{1}{K_{\\text{acel}}} = \\dfrac{1}{${fmtPt(design.kErrorConst, 2)}} = ${fmtPt(design.steadyStateError, 3)}`}
+                                      block
+                                    />
                                   )}
-                                </div>
-                                {design.systemType === 0 ? (
-                                  <MathView
-                                    math={`K_{\\text{pos}} = K \\cdot G(0)${kPlantStatic !== null ? ` = ${fmtPt(design.gainK, 2)} \\cdot ${fmtPt(kPlantStatic, 3)}` : ''} = ${fmtPt(design.kErrorConst, 2)} \\;\\Rightarrow\\; e_{\\text{degrau}} = \\dfrac{1}{1 + ${fmtPt(design.kErrorConst, 2)}} = ${fmtPt(design.steadyStateError, 3)}`}
-                                    block
-                                  />
-                                ) : design.systemType === 1 ? (
-                                  <MathView
-                                    math={`K_{\\text{vel}} = K \\cdot \\lim_{s\\to 0} s\\,G(s)${kPlantStatic !== null ? ` = ${fmtPt(design.gainK, 2)} \\cdot ${fmtPt(kPlantStatic, 3)}` : ''} = ${fmtPt(design.kErrorConst, 2)} \\;\\Rightarrow\\; e_{\\text{rampa}} = \\dfrac{1}{${fmtPt(design.kErrorConst, 2)}} = ${fmtPt(design.steadyStateError, 3)}`}
-                                    block
-                                  />
-                                ) : (
-                                  <MathView
-                                    math={`K_{\\text{acel}} = K \\cdot \\lim_{s\\to 0} s^{${design.systemType}}G(s)${kPlantStatic !== null ? ` = ${fmtPt(design.gainK, 2)} \\cdot ${fmtPt(kPlantStatic, 3)}` : ''} = ${fmtPt(design.kErrorConst, 2)} \\;\\Rightarrow\\; e_{\\text{parábola}} = \\dfrac{1}{${fmtPt(design.kErrorConst, 2)}} = ${fmtPt(design.steadyStateError, 3)}`}
-                                    block
-                                  />
-                                )}
-                              </>
-                            )}
+                                </>
+                              );
+                            })()}
                           </div>
                         );
                       })()}
