@@ -162,6 +162,7 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
   const [hoverW, setHoverW] = useState<number | null>(null);
   const [pinnedW, setPinnedW] = useState<number | null>(null);
   const [hideValues, setHideValues] = useState<boolean>(false);
+  const [showOnlyMg, setShowOnlyMg] = useState<boolean>(false);
   const isHz = freqUnit === 'Hz';
 
   const W = 720;
@@ -359,6 +360,35 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
               </span>
             ))}
           {headerExtra}
+          {scilabMargins?.w180 != null && scilabMargins.mgDb != null && Number.isFinite(scilabMargins.mgDb) && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowOnlyMg(prev => {
+                  const next = !prev;
+                  if (next && scilabMargins.w180 != null) {
+                    setPinnedW(scilabMargins.w180);
+                  } else if (!next && pinnedW === scilabMargins.w180) {
+                    setPinnedW(null);
+                  }
+                  return next;
+                });
+              }}
+              title="Marca no gráfico apenas o ponto da Margem de Ganho (MG em ω₁₈₀ / f₁₈₀), sem mostrar a MF"
+              style={{
+                padding: '2px 8px',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                borderRadius: '4px',
+                cursor: 'pointer',
+                background: showOnlyMg ? 'rgba(239, 68, 68, 0.22)' : 'var(--code-bg)',
+                color: showOnlyMg ? '#f87171' : 'var(--text-muted)',
+                border: `1px solid ${showOnlyMg ? 'rgba(239, 68, 68, 0.55)' : 'var(--card-border)'}`
+              }}
+            >
+              {showOnlyMg ? 'Ocultar MG' : 'Mostrar MG'}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setHideValues(prev => !prev)}
@@ -430,6 +460,21 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
                   </span>
                 </strong>
               )}
+              {showOnlyMg && scilabMargins?.mgDb != null && Number.isFinite(scilabMargins.mgDb) && (
+                <span
+                  style={{
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    padding: '1px 7px',
+                    borderRadius: '4px',
+                    background: 'rgba(239, 68, 68, 0.18)',
+                    color: '#f87171',
+                    border: '1px solid rgba(239, 68, 68, 0.45)'
+                  }}
+                >
+                  MG = {scilabMargins.mgDb.toFixed(1)} dB
+                </span>
+              )}
               {hoverReadouts.map(r => (
                 <span key={r.id} style={{ display: 'inline-flex', gap: '6px', alignItems: 'center' }}>
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: r.color }} />
@@ -455,7 +500,10 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
         {pinnedW !== null && (
           <button
             type="button"
-            onClick={() => setPinnedW(null)}
+            onClick={() => {
+              setPinnedW(null);
+              setShowOnlyMg(false);
+            }}
             style={{
               padding: '1px 7px',
               fontSize: '0.69rem',
@@ -588,9 +636,9 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
             })}
 
             {/* Overlay Scilab show_margins no painel de Magnitude */}
-            {!hideValues && scilabMargins && (
+            {scilabMargins && (!hideValues || showOnlyMg) && (
               <g>
-                {scilabMargins.wc != null && scilabMargins.wc >= wMin && scilabMargins.wc <= wMax && (
+                {!hideValues && scilabMargins.wc != null && scilabMargins.wc >= wMin && scilabMargins.wc <= wMax && (
                   <line
                     x1={xOf(scilabMargins.wc)}
                     y1={magTop}
@@ -774,9 +822,9 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
             })}
 
             {/* Overlay Scilab show_margins no painel de Fase */}
-            {!hideValues && scilabMargins && (
+            {scilabMargins && (!hideValues || showOnlyMg) && (
               <g>
-                {scilabMargins.wc != null && scilabMargins.wc >= wMin && scilabMargins.wc <= wMax && (
+                {!hideValues && scilabMargins.wc != null && scilabMargins.wc >= wMin && scilabMargins.wc <= wMax && (
                   <>
                     <line
                       x1={xOf(scilabMargins.wc)}
