@@ -344,9 +344,15 @@ export default function HomePage() {
               Listas Resolvidas &amp; Prática
             </div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-              Lista P2 completa (23 questões), laboratório de prática com verificador algébrico e guia teórico de referência.
+              Plano de Estudo P3 (Nyquist, Projeto P e Avanço de Fase), Lista P2 completa (23 questões), prática algébrica e guia teórico.
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: 'auto', paddingTop: '6px' }}>
+              <a
+                href="/?view=controllers&tab=bode&aula=plano"
+                style={{ padding: '7px 13px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 700, background: '#10b981', color: '#052e16', border: '1px solid #10b981', textDecoration: 'none' }}
+              >
+                Plano de Estudo P3
+              </a>
               <a
                 href="/?view=controllers&tab=listas"
                 style={{ padding: '7px 13px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 600, background: 'var(--code-bg)', color: 'var(--text)', border: '1px solid var(--card-border)', textDecoration: 'none' }}
