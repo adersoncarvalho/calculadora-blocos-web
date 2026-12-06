@@ -749,19 +749,41 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                       </div>
 
                       {/* PASSO 5 */}
-                      {design.wc !== null && design.gainK !== null && (
-                        <div style={stepBox}>
-                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 5 — Cálculo do Ganho Proporcional (K)</div>
-                          <MathView
-                            math={`K = \\dfrac{1}{|G(j\\omega_c)|} = \\dfrac{1}{|G(j${design.wc.toFixed(3)})|} = ${design.gainK.toFixed(2)}`}
-                            block
-                          />
-                          <MathView
-                            math={`K_{\\text{dB}} = 20\\log_{10}(${design.gainK.toFixed(2)}) = +${design.gainDb?.toFixed(1)}\\text{ dB}`}
-                            block
-                          />
-                        </div>
-                      )}
+                      {design.wc !== null && design.gainK !== null && design.gainDb !== null && (() => {
+                        const magLin = 1 / design.gainK;
+                        const magDb = -design.gainDb;
+                        const kDbSign = design.gainDb >= 0 ? '+' : '';
+                        return (
+                          <div style={stepBox}>
+                            <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 5 — Cálculo do Ganho Proporcional (K) pelo Gráfico de Bode (Slide 19)</div>
+                            <div style={subLabel}>5.1 Leitura do módulo no 1º Bode (K = 1) em ωc = {design.wc.toFixed(3)} rad/s</div>
+                            <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                              Lendo direto na curva de módulo do 1º Bode em <MathView math={`\\omega_c = ${design.wc.toFixed(3)}\\text{ rad/s}`} inline />:
+                            </div>
+                            <MathView
+                              math={`|G(j${design.wc.toFixed(3)})|_{\\text{dB}} = ${magDb.toFixed(2)}\\text{ dB} \\qquad \\bigl(\\text{em linear: } |G(j${design.wc.toFixed(3)})| = ${magLin.toFixed(5)}\\bigr)`}
+                              block
+                            />
+                            <div style={subLabel}>5.2 Ganho em dB para trazer o módulo até 0 dB (basta trocar o sinal)</div>
+                            <MathView
+                              math={`K_{\\text{dB}} = -|G(j\\omega_c)|_{\\text{dB}} = -(${magDb.toFixed(2)}\\text{ dB}) = ${kDbSign}${design.gainDb.toFixed(2)}\\text{ dB}`}
+                              block
+                            />
+                            <div style={subLabel}>5.3 Conversão de dB para linear (como o professor faz no Slide 19)</div>
+                            <MathView
+                              math={`K = 10^{K_{\\text{dB}}/20} = 10^{${design.gainDb.toFixed(2)}/20} = ${design.gainK.toFixed(2)}`}
+                              block
+                            />
+                            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                              <em>Conferência algébrica (apenas para confirmar o mesmo valor):</em>{' '}
+                              <MathView
+                                math={`K = \\dfrac{1}{|G(j\\omega_c)|} = \\dfrac{1}{${magLin.toFixed(5)}} = ${design.gainK.toFixed(2)}`}
+                                inline
+                              />
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       {/* PASSO 6 */}
                       {design.gainK !== null && (
