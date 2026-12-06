@@ -91,7 +91,7 @@ export const Aula23ProjetoPBodeView: React.FC = () => {
   const [showExAnswers, setShowExAnswers] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [bode1Unit, setBode1Unit] = useState<'rad/s' | 'Hz'>('rad/s');
-  const [bode2Unit, setBode2Unit] = useState<'Hz' | 'rad/s'>('Hz');
+  const [bode2Unit, setBode2Unit] = useState<'rad/s' | 'Hz'>('rad/s');
 
   const copyCode = (id: string, code: string) => {
     navigator.clipboard.writeText(code);

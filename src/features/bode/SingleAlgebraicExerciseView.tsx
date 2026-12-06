@@ -26,7 +26,7 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
   const [showSteps, setShowSteps] = useState<boolean>(true);
   const [showGabarito, setShowGabarito] = useState<boolean>(true);
   const [bode1Unit, setBode1Unit] = useState<'rad/s' | 'Hz'>('rad/s');
-  const [bode2Unit, setBode2Unit] = useState<'Hz' | 'rad/s'>('Hz');
+  const [bode2Unit, setBode2Unit] = useState<'rad/s' | 'Hz'>('rad/s');
 
   const bodeData = useMemo(() => {
     const cfg = exercise.bodeConfig;
