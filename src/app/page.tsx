@@ -267,7 +267,7 @@ export default function HomePage() {
                 href="/?view=controllers&tab=bode"
                 style={{ padding: '7px 13px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 600, background: 'var(--code-bg)', color: 'var(--primary)', border: '1px solid var(--card-border)', textDecoration: 'none' }}
               >
-                Bode &amp; Nyquist (Aulas 21–24)
+                P3 · Bode &amp; Nyquist (Aulas 21–24)
               </a>
               <a
                 href="/?view=controllers&tab=designer"

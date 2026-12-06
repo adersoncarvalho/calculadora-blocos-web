@@ -739,7 +739,7 @@ export const ControllersSection: React.FC<ControllersSectionProps> = ({ onBack, 
             }
           }}
         >
-          Frequência: Bode, Nyquist &amp; Projeto (Aulas 21–24)
+          P3 · Bode, Nyquist &amp; Projeto (Aulas 21–24)
         </button>
         <button
           type="button"
