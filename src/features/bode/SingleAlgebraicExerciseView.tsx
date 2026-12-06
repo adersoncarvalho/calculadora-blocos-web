@@ -252,15 +252,53 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
                 style={{
                   padding: '12px 14px',
                   borderRadius: '6px',
-                  borderLeft: '3px solid var(--primary)',
-                  background: 'var(--code-bg)',
+                  borderLeft: `3px solid ${st.status === 'skipped' ? '#f59e0b' : 'var(--primary)'}`,
+                  background: st.status === 'skipped' ? 'rgba(245, 158, 11, 0.06)' : 'var(--code-bg)',
                   borderTop: '1px solid var(--card-border)',
                   borderRight: '1px solid var(--card-border)',
                   borderBottom: '1px solid var(--card-border)'
                 }}
               >
-                <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text)' }}>{st.stepTitle}</div>
-                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.55 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text)' }}>{st.stepTitle}</div>
+                  {st.status === 'skipped' && (
+                    <span
+                      style={{
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.04em',
+                        padding: '2px 7px',
+                        borderRadius: '4px',
+                        background: 'rgba(245, 158, 11, 0.16)',
+                        color: '#f59e0b',
+                        border: '1px solid rgba(245, 158, 11, 0.4)'
+                      }}
+                    >
+                      Não utilizado neste caso
+                    </span>
+                  )}
+                </div>
+                {st.theoryNote && (
+                  <div
+                    style={{
+                      marginTop: '6px',
+                      padding: '6px 10px',
+                      borderRadius: '5px',
+                      background: st.status === 'skipped' ? 'rgba(245, 158, 11, 0.10)' : 'rgba(56, 189, 248, 0.08)',
+                      borderLeft: `2px solid ${st.status === 'skipped' ? '#f59e0b' : '#38bdf8'}`,
+                      fontSize: '0.78rem',
+                      lineHeight: 1.5,
+                      color: 'var(--text)'
+                    }}
+                  >
+                    <strong style={{ color: st.status === 'skipped' ? '#f59e0b' : '#38bdf8' }}>
+                      {st.status === 'skipped' ? 'Por que este passo não é usado: ' : 'Justificativa teórica: '}
+                    </strong>
+                    {st.theoryNote}
+                  </div>
+                )}
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '6px', lineHeight: 1.55 }}>
                   {st.explanation}
                 </div>
                 {st.latex && (

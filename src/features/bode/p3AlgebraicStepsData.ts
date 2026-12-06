@@ -9,6 +9,10 @@
 export interface AlgebraicStepItem {
   stepTitle: string;
   explanation: string;
+  /** Nota teórica explícita explicando por que este passo é usado (ou por que não se aplica) */
+  theoryNote?: string;
+  /** 'skipped' destaca visualmente que o passo não foi usado neste exercício e explica o motivo */
+  status?: 'used' | 'skipped';
   latex?: string;
   equations?: string[];
 }
@@ -244,12 +248,14 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
     scilabVerifiedNote: 'Scilab 2027: ζ = 0,517, MF = 53,17°, ωc = 0,969 rad/s, K = 10,97, MG = 16,09 dB, Mp = 14,7%, ts = 5,77 s.',
     steps: [
       {
-        stepTitle: 'Passo 0 — Triagem do Tipo',
-        explanation: 'Há polo na origem → Planta Tipo 1. Segue o procedimento padrão.',
+        stepTitle: 'Passo 0 — Triagem do Tipo da Planta',
+        theoryNote: 'A fórmula exata de Margem de Fase (MF) foi deduzida para sistemas Tipo 1 (erro ao degrau nulo). Por isso sempre verificamos o Tipo antes de iniciar.',
+        explanation: 'Há 1 polo na origem (s = 0) → Planta Tipo 1. O método da MF vale diretamente.',
         equations: ['N = 1 \\;(\\text{Tipo 1})']
       },
       {
-        stepTitle: 'Passo 1 — Amortecimento (ζ) e Margem de Fase (MFdes)',
+        stepTitle: 'Passo 1 — Especificação de Fase (Mp → ζ → MFdes)',
+        theoryNote: 'No domínio da frequência, o sobressinal máximo Mp é controlado pela Margem de Fase (MF). Usamos a relação exata de 2ª ordem para traduzir Mp ≤ 15% em MFdes.',
         explanation: 'De Mp = 15% = 0,15:',
         equations: [
           '\\zeta = \\dfrac{-\\ln(M_p)}{\\sqrt{\\pi^2 + \\ln^2(M_p)}} = \\dfrac{-\\ln(0{,}15)}{\\sqrt{\\pi^2 + \\ln^2(0{,}15)}} = 0{,}517',
@@ -257,14 +263,16 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 2 — Fase Alvo no Bode (K = 1)',
-        explanation: 'Fase necessária em ωc:',
+        stepTitle: 'Passo 2 — Fase Alvo no Bode com K = 1',
+        theoryNote: 'Como um controlador proporcional K > 0 NÃO altera a fase de G(jω), a fase desejada já deve existir na curva de fase da planta pura (K = 1).',
+        explanation: 'Fase necessária em ωc no 1º Bode acima:',
         equations: [
           '\\angle G(j\\omega_c) = -180^\\circ + 53{,}2^\\circ = -126{,}8^\\circ'
         ]
       },
       {
         stepTitle: 'Passo 3 — Frequência de Cruzamento (ωc)',
+        theoryNote: 'Achamos a frequência ωc onde a curva de fase do 1º Bode cruza a fase alvo −126,8°; será nessa frequência que o ganho K fará |K·G(jωc)| = 1 (0 dB).',
         explanation: 'Resolvendo −90° − arctan(ωc/2) − arctan(ωc/5) = −126,8°:',
         equations: [
           '\\arctan\\!\\left(\\dfrac{\\omega_c}{2}\\right) + \\arctan\\!\\left(\\dfrac{\\omega_c}{5}\\right) = 36{,}8^\\circ',
@@ -272,16 +280,18 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 4 — Item (b): Deficiência de Fase para ts ≤ 4 s e ts ≤ 8 s',
+        stepTitle: 'Passo 4 — Decisão (Caminho a no item a; Caminho b no item b)',
+        theoryNote: 'No item (a) só há requisito de Mp, então φdef = 0° e o P basta. No item (b), ao exigir rapidez (ts), comparamos a fase disponível em ωc,des com MFdes: se φdef > 0 falta fase (Avanço); se φdef ≤ 0 sobra fase (P basta).',
         explanation: 'Calculando ωn = 4/(ζ·ts), ωc,des = 0,775·ωn e φdef = MFdes − [180° + ∠G(jωc,des)]:',
         equations: [
-          't_s \\le 4\\text{ s}:\\; \\omega_n = \\dfrac{4}{0{,}517 \\cdot 4} = 1{,}934 \\;\\Rightarrow\\; \\omega_{c,\\text{des}} = 1{,}50\\text{ rad/s}',
-          '\\angle G(j1{,}50) = -143{,}5^\\circ \\;\\Rightarrow\\; \\varphi_{\\text{def}} = 53{,}2^\\circ - 36{,}5^\\circ = +16{,}7^\\circ > 0 \\;(\\text{usar Avanço})',
+          '\\text{Item (a) — Só } M_p:\\; \\varphi_{\\text{def}} = 0^\\circ \\;(\\text{P basta})',
+          't_s \\le 4\\text{ s}:\\; \\omega_n = \\dfrac{4}{0{,}517 \\cdot 4} = 1{,}934 \\;\\Rightarrow\\; \\omega_{c,\\text{des}} = 1{,}50\\text{ rad/s} \\;\\Rightarrow\\; \\varphi_{\\text{def}} = +16{,}7^\\circ > 0 \\;(\\text{usar Avanço})',
           't_s \\le 8\\text{ s}:\\; \\omega_n = \\dfrac{4}{0{,}517 \\cdot 8} = 0{,}967 \\;\\Rightarrow\\; \\omega_{c,\\text{des}} = 0{,}75\\text{ rad/s} \\;\\Rightarrow\\; \\varphi_{\\text{def}} = -7{,}8^\\circ \\le 0 \\;(\\text{P basta})'
         ]
       },
       {
-        stepTitle: 'Passo 5 — Ganho Proporcional (K)',
+        stepTitle: 'Passo 5 — Cálculo do Ganho Proporcional (K)',
+        theoryNote: 'O ganho K desloca verticalmente a curva de módulo no Bode até que |K·G(jωc)| = 1 (0 dB) exatamente na frequência ωc encontrada no Passo 3.',
         explanation: 'Calculando K = 1/|G(j0,969)|:',
         equations: [
           'K = \\omega_c\\sqrt{2^2 + \\omega_c^2}\\,\\sqrt{5^2 + \\omega_c^2} = 0{,}969 \\cdot 2{,}222 \\cdot 5{,}093 = 10{,}97',
@@ -289,11 +299,12 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 6 — Margem de Ganho (MG) e Erro à Rampa',
+        stepTitle: 'Passo 6 — Verificação Final (Margem de Ganho, Erro à Rampa e Degrau)',
+        theoryNote: 'Garantir apenas MF não basta: é obrigatório conferir MG ≥ 6 dB (robustez), erro estacionário e a resposta real ao degrau (pois a planta é de 3ª ordem, não 2ª ordem pura).',
         explanation: 'Cruzamento de −180° em ω₁₈₀ = √(2·5) = √10 = 3,162 rad/s:',
         equations: [
-          '|L(j\\omega_{180})| = \\dfrac{K}{(2+5)\\omega_{180}^2} = \\dfrac{10{,}97}{7 \\cdot 10} = 0{,}1567 \\;\\Rightarrow\\; MG = -20\\log_{10}(0{,}1567) = 16{,}1\\text{ dB}',
-          'K_{\\text{vel}} = \\dfrac{K}{2 \\cdot 5} = \\dfrac{10{,}97}{10} = 1{,}10 \\;\\Rightarrow\\; e_{\\text{rampa}} = \\dfrac{1}{K_{\\text{vel}}} = \\dfrac{1}{1{,}10} = 0{,}91'
+          '|L(j\\omega_{180})| = \\dfrac{K}{(2+5)\\omega_{180}^2} = \\dfrac{10{,}97}{7 \\cdot 10} = 0{,}1567 \\;\\Rightarrow\\; MG = -20\\log_{10}(0{,}1567) = 16{,}1\\text{ dB} > 6\\text{ dB}\\;\\checkmark',
+          'K_{\\text{vel}} = \\dfrac{K}{2 \\cdot 5} = \\dfrac{10{,}97}{10} = 1{,}10 \\;\\Rightarrow\\; e_{\\text{rampa}} = \\dfrac{1}{K_{\\text{vel}}} = 0{,}91'
         ]
       }
     ]
@@ -306,7 +317,7 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       plantLabel: 'G(s) = 1 / [s(s+2)(s+8)] (K = 1)',
       markerW: 0.925,
       markerLabel: 'ωc = 0,93',
-      insertBeforeStepIndex: 1,
+      insertBeforeStepIndex: 2,
       compensatedExpr: '16.44/(s*(s+2)*(s+8))',
       compensatedLabel: 'L(s) = 16,44·G(s) (MF = 58,6°)'
     },
@@ -315,7 +326,14 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
     scilabVerifiedNote: 'Scilab 2027: ζ = 0,591, MF = 58,59°, ωc = 0,925 rad/s, K = 16,44, MG = 19,76 dB (ω₁₈₀ = 4,00), Mp = 9,3%, ts = 4,35 s.',
     steps: [
       {
-        stepTitle: 'Passo 1 — Amortecimento (ζ) e Margem de Fase (MFdes)',
+        stepTitle: 'Passo 0 — Triagem do Tipo da Planta',
+        theoryNote: 'Verificamos se há polo na origem para saber se a relação de MF de 2ª ordem vale diretamente.',
+        explanation: 'Há 1 polo na origem (s = 0) → Planta Tipo 1. Segue o procedimento padrão.',
+        equations: ['N = 1 \\;(\\text{Tipo 1})']
+      },
+      {
+        stepTitle: 'Passo 1 — Especificação de Fase (Mp → ζ → MFdes)',
+        theoryNote: 'Traduzimos Mp ≤ 10% em amortecimento ζ e na Margem de Fase alvo MFdes.',
         explanation: 'Para Mp = 10% = 0,10:',
         equations: [
           '\\zeta = \\dfrac{-\\ln(0{,}10)}{\\sqrt{\\pi^2 + \\ln^2(0{,}10)}} = 0{,}591',
@@ -323,35 +341,45 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 2 — Frequência de Cruzamento (ωc)',
-        explanation: 'Igualando ∠G(jωc) = −180° + 58,6° = −121,4°:',
+        stepTitle: 'Passo 2 — Fase Alvo no Bode com K = 1',
+        theoryNote: 'Definimos qual ângulo de fase precisamos localizar no 1º Bode (K = 1) para garantir MF = 58,6°.',
+        explanation: 'Fase necessária em ωc:',
+        equations: [
+          '\\angle G(j\\omega_c) = -180^\\circ + 58{,}6^\\circ = -121{,}4^\\circ'
+        ]
+      },
+      {
+        stepTitle: 'Passo 3 — Frequência de Cruzamento (ωc)',
+        theoryNote: 'Lemos a frequência ωc onde a planta pura (K = 1) atinge −121,4°.',
+        explanation: 'Igualando −90° − arctan(ωc/2) − arctan(ωc/8) = −121,4°:',
         equations: [
           '\\arctan\\!\\left(\\dfrac{\\omega_c}{2}\\right) + \\arctan\\!\\left(\\dfrac{\\omega_c}{8}\\right) = 31{,}4^\\circ \\;\\Rightarrow\\; \\omega_c = 0{,}925\\text{ rad/s}'
         ]
       },
       {
-        stepTitle: 'Passo 3 — Ganho K, MG e Erro à Rampa (Item a)',
-        explanation: 'Usando ω₁₈₀ = √(2·8) = 4 rad/s:',
-        equations: [
-          'K = 0{,}925\\sqrt{4 + 0{,}925^2}\\,\\sqrt{64 + 0{,}925^2} = 16{,}44\\;(+24{,}3\\text{ dB})',
-          'MG = 20\\log_{10}\\!\\left(\\dfrac{(2+8)\\cdot 16}{16{,}44}\\right) = 20\\log_{10}\\!\\left(\\dfrac{160}{16{,}44}\\right) = 19{,}8\\text{ dB}',
-          'K_{\\text{vel}} = \\dfrac{16{,}44}{16} = 1{,}027 \\;\\Rightarrow\\; e_{\\text{rampa}} = \\dfrac{1}{1{,}027} = 0{,}974'
-        ]
-      },
-      {
-        stepTitle: 'Passo 4 — Item (b): Deficiência de Fase (ts ≤ 6 s e ts ≤ 3 s)',
+        stepTitle: 'Passo 4 — Decisão: P Basta? (Item b: ts ≤ 6 s vs ts ≤ 3 s)',
+        theoryNote: 'No item (a) (só Mp), φdef = 0° e P basta. No item (b), calculamos φdef em ωc,des para decidir se P atende a rapidez ou se falta fase (Avanço).',
         explanation: 'Com ωn = 4/(0,591·ts) e ωc,des = 0,722·ωn:',
         equations: [
           't_s \\le 6\\text{ s}:\\; \\omega_{c,\\text{des}} = 0{,}81 \\;\\Rightarrow\\; \\varphi_{\\text{def}} = -3{,}4^\\circ \\le 0\\;(\\text{P basta})',
-          't_s \\le 3\\text{ s}:\\; \\omega_{c,\\text{des}} = 1{,}63 \\;\\Rightarrow\\; \\varphi_{\\text{def}} = +19{,}2^\\circ > 0\\;(\\text{Avanço})'
+          't_s \\le 3\\text{ s}:\\; \\omega_{c,\\text{des}} = 1{,}63 \\;\\Rightarrow\\; \\varphi_{\\text{def}} = +19{,}2^\\circ > 0\\;(\\text{usar Avanço})'
         ]
       },
       {
-        stepTitle: 'Passo 5 — Item (c): Erro à Rampa ≤ 0,2 com ts ≤ 6 s',
-        explanation: 'Exigindo Kvel ≥ 5 → K = 5·16 = 80:',
+        stepTitle: 'Passo 5 — Cálculo do Ganho Proporcional (K) para o Item (a)',
+        theoryNote: 'Elevamos a curva de módulo até cruzar 0 dB em ωc = 0,925 rad/s.',
+        explanation: 'Calculando K = 1/|G(j0,925)|:',
         equations: [
-          'K = 80 \\;\\Rightarrow\\; MG = 20\\log_{10}\\!\\left(\\dfrac{160}{80}\\right) = 6{,}0\\text{ dB}, \\quad MF = 16{,}8^\\circ \\;(\\text{Mp} = 62\\%)',
-          '\\text{P não serve. Como } \\varphi_{\\text{def}} \\le 0 \\;\\Rightarrow\\; \\text{usar Atraso de Fase ou PI.}'
+          'K = 0{,}925\\sqrt{4 + 0{,}925^2}\\,\\sqrt{64 + 0{,}925^2} = 16{,}44\\;(+24{,}3\\text{ dB})'
+        ]
+      },
+      {
+        stepTitle: 'Passo 6 — Verificação Final (MG, Erro à Rampa e Item c)',
+        theoryNote: 'Conferimos MG ≥ 6 dB, erro à rampa e testamos o item (c) (e_rampa ≤ 0,2): ao forçar K = 80 com P puro, a MF desaba para 16,8° (Mp = 62%), provando por que P não resolve erro + transitório simultaneamente.',
+        explanation: 'Usando ω₁₈₀ = √(2·8) = 4 rad/s:',
+        equations: [
+          'MG = 20\\log_{10}\\!\\left(\\dfrac{160}{16{,}44}\\right) = 19{,}8\\text{ dB} > 6\\text{ dB}\\;\\checkmark, \\qquad K_{\\text{vel}} = \\dfrac{16{,}44}{16} = 1{,}027 \\;\\Rightarrow\\; e_{\\text{rampa}} = 0{,}974',
+          '\\text{Item (c): } K_{\\text{vel}} \\ge 5 \\Rightarrow K = 80 \\Rightarrow MG = 6{,}0\\text{ dB},\\; MF = 16{,}8^\\circ\\;(M_p = 62\\%) \\Rightarrow \\text{P não serve; usar Atraso ou PI.}'
         ]
       }
     ]
@@ -373,35 +401,59 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
     scilabVerifiedNote: 'Scilab 2027: PI com zi = 0,909 → ωc = 1,759 rad/s, Kc = 7,97, MG = 17,21 dB, Mp = 8,9%, ts = 2,14 s.',
     steps: [
       {
-        stepTitle: 'Passo 0 — Triagem (Planta Tipo 0) e Teste com P',
-        explanation: 'G(0) = 10/40 = 0,25. Projetando P para MF = 58,6° dá ωc = 2,82 rad/s e K = 15,2:',
+        stepTitle: 'Passo 0 — Triagem (Planta Tipo 0): Teste com P e Correção com PI',
+        theoryNote: 'Como a planta NÃO tem integrador (Tipo 0), testamos P primeiro: o erro e_P = 20,8% (> 2%) invalida a fórmula da MF (Mp real dispara para 24,1%). Por isso inserimos o integrador do PI com zero cancelando o polo lento (zi = 1/1,1) para tornar a malha Tipo 1 antes de seguir.',
+        explanation: 'G(0) = 10/40 = 0,25. Com P (K = 15,2): eP = 20,8% > 2% (falha). Com PI (polo lento em s = −1):',
         equations: [
-          'K_{\\text{pos}} = K\\,G(0) = 15{,}2 \\cdot 0{,}25 = 3{,}80',
-          'e_P = \\dfrac{1}{1 + K_{\\text{pos}}} = \\dfrac{1}{1 + 3{,}80} = 20{,}8\\% > 2\\% \\;\\Rightarrow\\; \\text{P não serve (Mp sim = 24,1\\%)}'
+          'K_{\\text{pos}} = 15{,}2 \\cdot 0{,}25 = 3{,}80 \\;\\Rightarrow\\; e_P = \\dfrac{1}{1+3{,}80} = 20{,}8\\% > 2\\% \\;(\\text{P não serve})',
+          'z_i = \\dfrac{|s_{\\text{lenta}}|}{1{,}1} = \\dfrac{1}{1{,}1} = 0{,}909\\text{ rad/s} \\;\\Rightarrow\\; G_{PI}(s) = \\dfrac{s + 0{,}909}{s}\\,G(s) \\;(\\text{agora Tipo 1!})'
         ]
       },
       {
-        stepTitle: 'Passo 1 — Escolha do Zero do PI (Cancelamento do Polo Lento)',
-        explanation: 'O polo mais lento está em s = −1:',
+        stepTitle: 'Passo 1 — Especificação de Fase (Mp ≤ 10% → ζ → MFdes)',
+        theoryNote: 'Agora que G_PI(s) é Tipo 1 (erro ao degrau nulo), a relação exata de 2ª ordem para MFdes passa a ser válida.',
+        explanation: 'Para Mp = 10% = 0,10:',
         equations: [
-          'z_i = \\dfrac{|s_{\\text{lenta}}|}{1{,}1} = \\dfrac{1}{1{,}1} = 0{,}909\\text{ rad/s}',
-          'G_{PI}(s) = \\dfrac{s + 0{,}909}{s}\\,G(s)'
+          '\\zeta = 0{,}591, \\qquad MF_{\\text{des}} = 58{,}6^\\circ'
         ]
       },
       {
-        stepTitle: 'Passo 2 — Frequência de Cruzamento (ωc) e Ganho (Kc) com PI',
-        explanation: 'Impondo ∠G_PI(jωc) = −121,4° e |Kc·G_PI(jωc)| = 1:',
+        stepTitle: 'Passo 2 — Fase Alvo no Bode de G_PI(s) com Kc = 1',
+        theoryNote: 'Traçamos o 1º Bode acima já incluindo o bloco (s + 0,909)/s com ganho unitário Kc = 1, e buscamos a fase alvo −121,4°.',
+        explanation: 'Fase necessária em ωc:',
         equations: [
-          '\\omega_c = 1{,}76\\text{ rad/s}',
-          'K_c = \\dfrac{1}{|G_{PI}(j1{,}76)|} = 7{,}97 \\;\\Rightarrow\\; MG = 17{,}2\\text{ dB}\\;(\\omega_{180} = 6{,}42\\text{ rad/s})'
+          '\\angle G_{PI}(j\\omega_c) = -180^\\circ + 58{,}6^\\circ = -121{,}4^\\circ'
         ]
       },
       {
-        stepTitle: 'Passo 3 — Circuito PI com Amp-Op (C = 10 µF)',
-        explanation: 'Dimensionando R₂ (define o zero zi) e R₁ (define o ganho Kc):',
+        stepTitle: 'Passo 3 — Frequência de Cruzamento (ωc)',
+        theoryNote: 'Localizamos no 1º Bode a frequência onde a fase de G_PI(jω) cruza −121,4°.',
+        explanation: 'Da curva de fase de G_PI(jω):',
         equations: [
-          'R_2 = \\dfrac{1}{z_i\\,C} = \\dfrac{1}{0{,}909 \\cdot 10\\times 10^{-6}} = 110\\text{ k}\\Omega',
-          'R_1 = \\dfrac{R_2}{K_c} = \\dfrac{110\\text{ k}\\Omega}{7{,}97} = 13{,}8\\text{ k}\\Omega'
+          '\\omega_c = 1{,}76\\text{ rad/s}'
+        ]
+      },
+      {
+        stepTitle: 'Passo 4 — Decisão de Rapidez (φdef)',
+        status: 'skipped',
+        theoryNote: 'O enunciado não exige tempo de acomodação ts (pede apenas Mp ≤ 10% e eP ≤ 2%). Pelo Caminho (a) do roteiro, basta existir cruzamento de fase (φdef = 0°), portanto o PI já resolve sem precisar de Avanço de Fase.',
+        explanation: 'Sem requisito de ts → Caminho (a): φdef = 0°.'
+      },
+      {
+        stepTitle: 'Passo 5 — Ganho do Controlador PI (Kc)',
+        theoryNote: 'Ajustamos Kc para elevar |G_PI(j1,76)| até 0 dB.',
+        explanation: 'Calculando Kc = 1/|G_PI(j1,76)|:',
+        equations: [
+          'K_c = \\dfrac{1}{|G_{PI}(j1{,}76)|} = 7{,}97'
+        ]
+      },
+      {
+        stepTitle: 'Passo 6 — Verificação Final (MG, Degrau e Circuito Amp-Op)',
+        theoryNote: 'Conferimos MG ≥ 6 dB, validamos o degrau (Mp = 8,9% ≤ 10%, ts = 2,14 s, erro = 0) e dimensionamos R1 e R2 do circuito PI com C = 10 µF.',
+        explanation: 'Margens, degrau e circuito do item (d):',
+        equations: [
+          'MG = 17{,}2\\text{ dB}\\;(\\omega_{180} = 6{,}42\\text{ rad/s}) > 6\\text{ dB}\\;\\checkmark, \\qquad M_p = 8{,}9\\%,\\; t_s = 2{,}14\\text{ s},\\; e_P = 0',
+          'R_2 = \\dfrac{1}{z_i\\,C} = \\dfrac{1}{0{,}909 \\cdot 10\\times 10^{-6}} = 110\\text{ k}\\Omega, \\qquad R_1 = \\dfrac{R_2}{K_c} = \\dfrac{110\\text{ k}\\Omega}{7{,}97} = 13{,}8\\text{ k}\\Omega'
         ]
       }
     ]
@@ -417,7 +469,7 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       plantLabel: 'G(s) = 1 / [s(s+2)(s+5)] (K = 1)',
       markerW: 1.498,
       markerLabel: 'ωc,des = 1,50',
-      insertBeforeStepIndex: 1,
+      insertBeforeStepIndex: 2,
       compensatedExpr: '(34.1*(s+2.01))/((s+4.11)*s*(s+2)*(s+5))',
       compensatedLabel: 'L(s) = 34,1·[(s+2,01)/(s+4,11)]·G(s) (MF = 53,2°)'
     },
@@ -426,7 +478,14 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
     scilabVerifiedNote: 'Scilab 2027: C(s) = 34,1(s+2,01)/(s+4,11), MF = 53,2°, MG = 14,8 dB, Mp = 14,8%, ts = 3,70 s.',
     steps: [
       {
+        stepTitle: 'Passo 0 — Triagem do Tipo da Planta',
+        theoryNote: 'Conferimos se há polo na origem (Tipo 1) para garantir erro ao degrau nulo e validar as fórmulas exatas de MFdes e ωc,des.',
+        explanation: 'Há 1 polo na origem (s = 0) → Planta Tipo 1. Segue o método direto do Avanço de Fase.',
+        equations: ['N = 1 \\;(\\text{Tipo 1})']
+      },
+      {
         stepTitle: 'Passo 1 — Especificações na Frequência (ζ, MFdes, ωn e ωc,des)',
+        theoryNote: 'Traduzimos Mp ≤ 15% e ts ≤ 4 s em metas de frequência (MFdes e ωc,des) que vão guiar a leitura no 1º Bode.',
         explanation: 'Separando cada fórmula e sua substituição numérica:',
         equations: [
           '\\zeta = \\dfrac{-\\ln(0{,}15)}{\\sqrt{\\pi^2 + \\ln^2(0{,}15)}} = 0{,}517',
@@ -437,16 +496,18 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       },
       {
         stepTitle: 'Passo 2 — Leituras no Bode (K = 1) e Deficiência de Fase (φdef)',
+        theoryNote: 'Lemos |G| e ∠G em ωc,des no 1º Bode acima para saber se falta fase (φdef > 0 → Avanço) ou sobra fase (φdef ≤ 0 → P ou Atraso).',
         explanation: 'Avaliando G(j1,498):',
         equations: [
           '|G(j1{,}498)| = \\dfrac{1}{1{,}498\\sqrt{4 + 1{,}498^2}\\,\\sqrt{25 + 1{,}498^2}} = 0{,}0512\\;(-25{,}82\\text{ dB})',
           '\\angle G(j1{,}498) = -90^\\circ - \\arctan(0{,}749) - \\arctan(0{,}300) = -143{,}5^\\circ',
-          '\\varphi_{\\text{def}} = 53{,}2^\\circ - \\bigl[180^\\circ + (-143{,}5^\\circ)\\bigr] = 16{,}7^\\circ'
+          '\\varphi_{\\text{def}} = 53{,}2^\\circ - \\bigl[180^\\circ + (-143{,}5^\\circ)\\bigr] = +16{,}7^\\circ > 0 \\;(\\text{Avanço de Fase})'
         ]
       },
       {
         stepTitle: 'Passo 3 — Os Três Ganhos (Kmáx, Kc e Kerro)',
-        explanation: 'Verificando se Kerro ≤ 0,9·Kmáx:',
+        theoryNote: 'Antes de calcular α e T, comparamos o ganho do erro (Kerro) com o teto absoluto Kmáx e o limite prático 0,9·Kmáx para saber se UM único avanço resolve sem explodir o esforço de controle.',
+        explanation: 'Verificando se Kerro ≤ 0,9·Kmáx (e testando o item c):',
         equations: [
           'K_{\\max} = \\dfrac{\\cos(16{,}7^\\circ)}{0{,}0512} = 18{,}7 \\;\\Rightarrow\\; 0{,}9\\,K_{\\max} = 16{,}8',
           '\\alpha_c = \\dfrac{1 - \\operatorname{sen}(16{,}7^\\circ)}{1 + \\operatorname{sen}(16{,}7^\\circ)} = 0{,}554 \\;\\Rightarrow\\; K_c = \\dfrac{\\sqrt{0{,}554}}{0{,}0512} = 14{,}5',
@@ -455,6 +516,7 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       },
       {
         stepTitle: 'Passo 4 — Módulo Imposto (Mm) e Viabilidade',
+        theoryNote: 'Calculamos o ganho Mm que o compensador precisa entregar em ωc,des para fechar |K·Gc·G| = 1 e confirmamos Mm·cos(φm) > 1 (garante 0 < α < 1).',
         explanation: 'Calculando Mm e conferindo Mm·cos(φm) > 1:',
         equations: [
           'M_m = \\dfrac{1}{K\\,|G(j\\omega_{c,\\text{des}})|} = \\dfrac{1}{16{,}67 \\cdot 0{,}0512} = 1{,}172',
@@ -463,6 +525,7 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       },
       {
         stepTitle: 'Passo 5 — Fórmulas Diretas de α, T, zc, pc e C(s)',
+        theoryNote: 'Com Mm e φm = φdef viáveis, aplicamos as duas fórmulas analíticas diretas da Aula 24 para encontrar α e T sem tentativa e erro.',
         explanation: 'Aplicando as duas fórmulas diretas:',
         equations: [
           '\\alpha = \\dfrac{1{,}123 - 1}{1{,}172^2 - 1{,}123} = \\dfrac{0{,}123}{0{,}251} = 0{,}489',
@@ -471,8 +534,9 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 6 — Circuito (R = 100 kΩ, R₃ = 10 kΩ) e Item (c)',
-        explanation: 'Capacitores, ganho do 2º estágio e limite para e ≤ 0,5:',
+        stepTitle: 'Passo 6 — Verificação Final, Circuito (R = 100 kΩ, R₃ = 10 kΩ) e Item (c)',
+        theoryNote: 'Conferimos MF, MG, resposta ao degrau, dimensionamos o circuito com 2 Amp-Ops e mostramos por que e_rampa ≤ 0,5 (item c) é inviável com um único avanço (Kerro > Kmáx).',
+        explanation: 'Verificação, capacitores/resistor e teste do item (c):',
         equations: [
           'C_1 = \\dfrac{0{,}498}{100\\times 10^3} = 4{,}98\\,\\mu\\text{F}, \\qquad C_2 = \\dfrac{0{,}489 \\cdot 0{,}498}{100\\times 10^3} = 2{,}44\\,\\mu\\text{F}, \\qquad R_4 = 16{,}67 \\cdot 10\\text{ k}\\Omega = 167\\text{ k}\\Omega',
           '\\text{Item (c): } e_{\\text{rampa}} \\le 0{,}5 \\Rightarrow K_{\\text{erro}} = \\dfrac{10}{0{,}5} = 20 > K_{\\max} = 18{,}7 \\;(\\text{inviável: avanço-atraso})'
@@ -488,7 +552,7 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       plantLabel: 'G(s) = 1 / [s(s+2)(s+8)] (K = 1)',
       markerW: 1.628,
       markerLabel: 'ωc,des = 1,63',
-      insertBeforeStepIndex: 1,
+      insertBeforeStepIndex: 2,
       compensatedExpr: '(54.8*(s+1.57))/((s+3.23)*s*(s+2)*(s+8))',
       compensatedLabel: 'L(s) = 54,8·[(s+1,57)/(s+3,23)]·G(s) (Item b, MF = 58,6°)'
     },
@@ -497,7 +561,14 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
     scilabVerifiedNote: 'Scilab 2027: ωc,des = 1,628, φdef = 19,25°, Kmáx = 32,4, Kc = 24,3. Item (b): C(s) = 54,8(s+1,57)/(s+3,23).',
     steps: [
       {
-        stepTitle: 'Passo 1 — Especificações na Frequência',
+        stepTitle: 'Passo 0 — Triagem do Tipo da Planta',
+        theoryNote: 'Verificamos o integrador na origem para confirmar sistema Tipo 1 e liberar as relações de MFdes e ωc,des.',
+        explanation: 'Há 1 polo na origem (s = 0) → Planta Tipo 1. Segue o método direto.',
+        equations: ['N = 1 \\;(\\text{Tipo 1})']
+      },
+      {
+        stepTitle: 'Passo 1 — Especificações na Frequência (ζ, MFdes, ωn e ωc,des)',
+        theoryNote: 'Convertemos Mp ≤ 10% e ts ≤ 3 s nas metas de frequência que são comuns aos quatro itens (a, b, c, d).',
         explanation: 'De Mp = 10% e ts = 3 s:',
         equations: [
           '\\zeta = 0{,}591, \\qquad MF_{\\text{des}} = 58{,}6^\\circ',
@@ -506,30 +577,49 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 2 — Leituras no Bode (K = 1) e φdef',
+        stepTitle: 'Passo 2 — Leituras no Bode (K = 1) e Deficiência de Fase (φdef)',
+        theoryNote: 'Lemos |G| e ∠G em ωc,des = 1,628 rad/s no 1º Bode acima para confirmar que falta fase (φdef > 0).',
         explanation: 'Avaliando G(j1,628):',
         equations: [
           '|G(j1{,}628)| = 0{,}0292\\;(-30{,}70\\text{ dB})',
           '\\angle G(j1{,}628) = -140{,}7^\\circ',
-          '\\varphi_{\\text{def}} = 58{,}6^\\circ - (180^\\circ - 140{,}7^\\circ) = 19{,}3^\\circ'
+          '\\varphi_{\\text{def}} = 58{,}6^\\circ - (180^\\circ - 140{,}7^\\circ) = +19{,}3^\\circ > 0 \\;(\\text{Avanço de Fase})'
         ]
       },
       {
-        stepTitle: 'Passo 3 — Ganhos Kmáx, 0,9·Kmáx e Kc',
-        explanation: 'Cálculo dos limites de ganho:',
+        stepTitle: 'Passo 3 — Os Três Ganhos (Kmáx, 0,9·Kmáx, Kc e Kerro nos 4 cenários)',
+        theoryNote: 'Comparamos o ganho pedido pelo erro em cada cenário (a, b, c, d) com Kc = 24,3, 0,9·Kmáx = 29,1 e o teto Kmáx = 32,4.',
+        explanation: 'Limites de ganho e triagem dos 4 itens:',
         equations: [
-          'K_{\\max} = \\dfrac{\\cos(19{,}3^\\circ)}{0{,}0292} = 32{,}4 \\;\\Rightarrow\\; 0{,}9\\,K_{\\max} = 29{,}1',
-          'K_c = \\dfrac{\\sqrt{0{,}504}}{0{,}0292} = 24{,}3'
+          'K_{\\max} = \\dfrac{\\cos(19{,}3^\\circ)}{0{,}0292} = 32{,}4 \\;\\Rightarrow\\; 0{,}9\\,K_{\\max} = 29{,}1, \\qquad K_c = \\dfrac{\\sqrt{0{,}504}}{0{,}0292} = 24{,}3',
+          '\\text{(a) } K = 24{,}3 \\;\\checkmark, \\quad \\text{(b) } K = 26{,}7 \\le 29{,}1\\;\\checkmark, \\quad \\text{(c) } K = 32{,}0 = 0{,}99 K_{\\max}\\;(\\text{alerta!}), \\quad \\text{(d) } K = 40 > 32{,}4\\;(\\text{inviável})'
         ]
       },
       {
-        stepTitle: 'Passo 4 — Comparação dos Itens (a), (b), (c) e (d)',
-        explanation: 'Aplicando as fórmulas diretas para cada requisito de erro:',
+        stepTitle: 'Passo 4 — Módulo Imposto (Mm) e Viabilidade (Item b: e ≤ 0,6)',
+        theoryNote: 'Para o item (b) (K = 26,7), calculamos Mm e confirmamos Mm·cos(φm) > 1. No item (d) (K = 40), Mm·cos(φm) < 1, confirmando a inviabilidade.',
+        explanation: 'Para K = 26,7 (item b):',
         equations: [
-          '\\text{(a) Centrado } (K = 24{,}3):\\; C(s) = 48{,}3\\,\\dfrac{s+1{,}16}{s+2{,}29} \\quad (M_p = 8{,}8\\%,\\; t_s = 3{,}49\\text{ s})',
-          '\\text{(b) } e \\le 0{,}6\\;(K = 26{,}7):\\; C(s) = 54{,}8\\,\\dfrac{s+1{,}57}{s+3{,}23} \\quad (M_p = 9{,}2\\%,\\; t_s = 2{,}27\\text{ s})',
-          '\\text{(c) } e \\le 0{,}5\\;(K = 32{,}0 = 0{,}99 K_{\\max}):\\; \\dfrac{K}{\\alpha} = 382 \\;(\\text{excede } 0{,}9 K_{\\max} \\Rightarrow \\text{avanço-atraso})',
-          '\\text{(d) } e \\le 0{,}4\\;(K = 40{,}0 > 32{,}4):\\; \\text{inviável com um avanço}'
+          'M_m = \\dfrac{1}{26{,}7 \\cdot 0{,}0292} = 1{,}283, \\qquad M_m\\cos(19{,}3^\\circ) = 1{,}211 > 1\\;\\checkmark'
+        ]
+      },
+      {
+        stepTitle: 'Passo 5 — Fórmulas Diretas de α, T e Controladores C(s)',
+        theoryNote: 'Aplicamos as fórmulas diretas de α e T nos itens viáveis (a, b, c) para comparar a posição do zero/polo e o ganho de alta frequência K/α.',
+        explanation: 'Controladores obtidos nos 4 cenários:',
+        equations: [
+          '\\text{(a) Centrado } (K = 24{,}3):\\; C(s) = 48{,}3\\,\\dfrac{s+1{,}16}{s+2{,}29}',
+          '\\text{(b) } e \\le 0{,}6\\;(K = 26{,}7):\\; C(s) = 54{,}8\\,\\dfrac{s+1{,}57}{s+3{,}23}',
+          '\\text{(c) } e \\le 0{,}5\\;(K = 32{,}0):\\; C(s) = 382\\,\\dfrac{s+4{,}22}{s+50{,}4} \\;(\\text{K/}\\alpha\\text{ dispara } 7\\times \\Rightarrow \\text{evitar!})'
+        ]
+      },
+      {
+        stepTitle: 'Passo 6 — Verificação Final (Degrau, Margens e Regra 0,9·Kmáx)',
+        theoryNote: 'Mostra na prática por que subir K de 24,3 para 26,7 elimina a cauda lenta do zero (ts cai de 3,49 s para 2,27 s), mas encostar em Kmáx (item c) explode K/α para 382 (usar avanço-atraso).',
+        explanation: 'Resultados de simulação e circuito do item (b):',
+        equations: [
+          '\\text{(a) } M_p = 8{,}8\\%,\\; t_s = 3{,}49\\text{ s } (>3\\text{ s}) \\qquad | \\qquad \\text{(b) } M_p = 9{,}2\\%,\\; t_s = 2{,}27\\text{ s}\\;\\checkmark,\\; MG = 16{,}1\\text{ dB}',
+          '\\text{Circuito (b): } C_1 = 6{,}36\\,\\mu\\text{F},\\quad C_2 = 3{,}10\\,\\mu\\text{F},\\quad R_4 = 267\\text{ k}\\Omega'
         ]
       }
     ]
@@ -542,7 +632,7 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       plantLabel: 'G(s) = 10 / [(s+1)(s+4)(s+10)] (K = 1)',
       markerW: 2.442,
       markerLabel: 'ωc,des = 2,44',
-      insertBeforeStepIndex: 1,
+      insertBeforeStepIndex: 2,
       compensatedExpr: '1960/((s+1)*(s+4)*(s+10))',
       compensatedLabel: 'Só P (K = 196): MF = −23° (Instável!)'
     },
@@ -551,28 +641,55 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
     scilabVerifiedNote: 'Scilab 2027: ωc,des = 2,442, φdef = −8,54° < 0 (sobra fase → atraso de fase).',
     steps: [
       {
-        stepTitle: 'Passo 1 — Passo 0 e Ganho K para eP ≤ 2%',
-        explanation: 'Como G(0) = 10/40 = 0,25:',
+        stepTitle: 'Passo 0 — Triagem do Tipo da Planta (Tipo 0 com eP ≤ 2%)',
+        theoryNote: 'Mesmo sendo Tipo 0 (sem integrador), o enunciado exige eP ≤ 2%, o que garante valor final ≥ 0,98 e valida a fórmula da Margem de Fase.',
+        explanation: 'Como G(0) = 10/40 = 0,25, calculamos o ganho K exigido pelo erro ao degrau:',
         equations: [
-          'e_P = \\dfrac{1}{1 + K_{\\text{pos}}} \\le 0{,}02 \\;\\Rightarrow\\; K_{\\text{pos}} = 49',
-          'K = \\dfrac{K_{\\text{pos}}}{G(0)} = \\dfrac{49}{0{,}25} = 196'
+          'e_P = \\dfrac{1}{1 + K_{\\text{pos}}} \\le 0{,}02 \\;\\Rightarrow\\; K_{\\text{pos}} = 49 \\;\\Rightarrow\\; K_{\\text{erro}} = \\dfrac{49}{0{,}25} = 196'
         ]
       },
       {
-        stepTitle: 'Passo 2 — Leitura em ωc,des = 2,44 rad/s e φdef',
+        stepTitle: 'Passo 1 — Especificações na Frequência (ζ, MFdes, ωn e ωc,des)',
+        theoryNote: 'Traduzimos Mp ≤ 10% e ts ≤ 2 s em MFdes e ωc,des para saber em qual frequência ler o 1º Bode.',
+        explanation: 'De Mp = 10% e ts = 2 s:',
+        equations: [
+          '\\zeta = 0{,}591, \\qquad MF_{\\text{des}} = 58{,}6^\\circ, \\qquad \\omega_n = \\dfrac{4}{0{,}591 \\cdot 2} = 3{,}383\\text{ rad/s}, \\qquad \\omega_{c,\\text{des}} = 2{,}442\\text{ rad/s}'
+        ]
+      },
+      {
+        stepTitle: 'Passo 2 — Leitura no Bode (K = 1) em ωc,des = 2,44 rad/s e φdef',
+        theoryNote: 'Este é o passo decisivo: ao ler ∠G(j2,44) no 1º Bode acima, descobrimos o sinal de φdef ANTES de sair aplicando fórmulas de avanço.',
         explanation: 'Calculando módulo e fase com K = 1:',
         equations: [
-          '|G(j2{,}44)| = 0{,}0785\\;(-22{,}1\\text{ dB})',
-          '\\angle G(j2{,}44) = -112{,}9^\\circ',
-          '\\varphi_{\\text{def}} = 58{,}6^\\circ - (180^\\circ - 112{,}9^\\circ) = -8{,}5^\\circ < 0'
+          '|G(j2{,}44)| = 0{,}0785\\;(-22{,}1\\text{ dB}), \\qquad \\angle G(j2{,}44) = -112{,}9^\\circ',
+          '\\varphi_{\\text{def}} = 58{,}6^\\circ - (180^\\circ - 112{,}9^\\circ) = -8{,}5^\\circ < 0 \\;(\\text{SOBRA FASE!})'
         ]
       },
       {
-        stepTitle: 'Passo 3 — Decisão do Compensador',
-        explanation: 'Sobra fase (não é avanço), mas com K = 196 o módulo em ωc,des fica em +23,8 dB (e só P fecha instável com MF = −23°):',
+        stepTitle: 'Passo 3 — Os Três Ganhos do Avanço (Kmáx e Kc)',
+        status: 'skipped',
+        theoryNote: 'Como φdef = −8,5° < 0 (sobra fase em ωc,des), o compensador necessário NÃO é de Avanço de Fase. Logo, calcular Kmáx e Kc de avanço não faz sentido físico aqui.',
+        explanation: 'Com o ganho do erro (K = 196), |K·G(j2,44)| = 196·0,0785 = 15,4 (+23,8 dB): falta ATENUAR o módulo em alta frequência, e não adicionar fase.'
+      },
+      {
+        stepTitle: 'Passo 4 — Módulo Imposto (Mm) e Diagnóstico de Atraso',
+        status: 'skipped',
+        theoryNote: 'Em vez de Mm > 1 (que amplifica, típico de avanço), aqui obtemos Mm = 0,065 < 1 (atenuação) com φm < 0. Isso identifica matematicamente um Compensador de Atraso de Fase (α > 1).',
+        explanation: 'Verificação do regime de atraso:',
         equations: [
           'M_m = \\dfrac{1}{196 \\cdot 0{,}0785} = 0{,}065 < 1, \\qquad \\varphi_m < 0 \\;\\Rightarrow\\; \\alpha = 15{,}6 > 1\\;(\\text{Atraso de Fase})'
         ]
+      },
+      {
+        stepTitle: 'Passo 5 — Fórmulas de Avanço (α < 1 e T)',
+        status: 'skipped',
+        theoryNote: 'Não projetamos avanço de fase (0 < α < 1) porque ele elevaria ainda mais o ganho em alta frequência. O projeto correto será feito com Compensador de Atraso de Fase (próxima aula, com α = 15,6 e T = 2,55 s).',
+        explanation: 'Interrompemos o roteiro de avanço aqui — compensador indicado: Atraso de Fase.'
+      },
+      {
+        stepTitle: 'Passo 6 — Verificação do P Puro com K = 196 (Justificativa)',
+        theoryNote: 'Mesmo sem projetar o avanço, verificamos no 2º Bode abaixo o que ocorre com P puro (K = 196): a malha fecha INSTÁVEL (MF = −23°), confirmando que o P sozinho não serve e que precisamos do Atraso de Fase.',
+        explanation: 'Com L(s) = 196·G(s): MF = −23° (instável!).'
       }
     ]
   }
