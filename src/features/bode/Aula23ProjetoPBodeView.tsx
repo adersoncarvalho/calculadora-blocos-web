@@ -813,7 +813,7 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                             {hasFiniteMg && magL180Db !== null && f180 !== null ? (
                               <>
                                 <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                                  Sem precisar fazer conta na mão: no <strong>2º gráfico de Bode abaixo</strong> (<MathView math="L = K\cdot G" inline />, igual ao <code>show_margins(L)</code> do Scilab), basta olhar onde a fase cruza <MathView math="-180^\circ" inline /> (linha vermelha) e ler o tamanho da barra vermelha até <MathView math="0\text{ dB}" inline />:
+                                  No <strong>2º Bode abaixo</strong> (<MathView math="L = K\cdot G" inline />, igual ao <code>show_margins(L)</code> do Scilab), os valores de <MathView math="\omega_{180}" inline />, <MathView math="MG" inline /> e <MathView math="MF" inline /> já aparecem fixos no gráfico. Clique em <strong>Ocultar valores</strong> se quiser treinar a leitura manual clicando na curva:
                                 </div>
                                 <MathView
                                   math={`\\omega_{180} = ${fmtPt(w180, 2)}\\text{ rad/s} \\;\\bigl(f_{180} = ${fmtPt(f180, 2)}\\text{ Hz}\\bigr), \\quad |L(j\\omega_{180})|_{\\text{dB}} = ${fmtPt(magL180Db, 1)}\\text{ dB} \\;\\Rightarrow\\; MG = ${fmtPt(mgDb, 1)}\\text{ dB}`}
@@ -821,7 +821,7 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                                 />
                                 <div style={{ fontSize: '0.78rem', color: mgDb >= 6 ? '#34d399' : '#f87171', fontWeight: 600 }}>
                                   {mgDb >= 6
-                                    ? `MG = ${mgDb.toFixed(1).replace('.', ',')} dB ≥ 6 dB → atende (lido direto na barra vermelha do 2º Bode / g_margin(L)).`
+                                    ? `MG = ${mgDb.toFixed(1).replace('.', ',')} dB ≥ 6 dB → atende (barra vermelha no gráfico abaixo).`
                                     : `MG = ${mgDb.toFixed(1).replace('.', ',')} dB < 6 dB → abaixo dos 6 dB recomendados.`}
                                 </div>
                               </>
@@ -830,6 +830,100 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                                 math={`\\text{A fase nunca cruza } -180^\\circ \\;\\Rightarrow\\; MG = \\infty \\;(\\ge 6\\text{ dB})`}
                                 block
                               />
+                            )}
+
+                            {/* 2º BODE DENTRO DO PASSO 6: mostra fixos ω180, MG, ωc e MF com botão "Ocultar valores" */}
+                            {(bodeComp || bodeCompScilab) && (
+                              <div style={{ marginTop: '6px' }}>
+                                <BodeChartSvg
+                                  title={
+                                    <span>
+                                      2º Bode —{' '}
+                                      {bode2Unit === 'Hz' ? (
+                                        <>
+                                          <code>show_margins(L)</code> igual ao Scilab (<MathView math={`L = ${design.gainK?.toFixed(1) ?? '1'}\\cdot G`} inline />)
+                                        </>
+                                      ) : (
+                                        <>
+                                          Bode Compensado Final (<MathView math="K = 1" inline /> vs{' '}
+                                          <MathView math={`L = ${design.gainK?.toFixed(1) ?? '1'}\\cdot G`} inline />)
+                                        </>
+                                      )}
+                                    </span>
+                                  }
+                                  freqUnit={bode2Unit}
+                                  headerExtra={
+                                    <div style={{ display: 'inline-flex', gap: '4px' }}>
+                                      {(['Hz', 'rad/s'] as const).map(u => (
+                                        <button
+                                          key={u}
+                                          type="button"
+                                          onClick={() => setBode2Unit(u)}
+                                          style={{
+                                            padding: '2px 8px',
+                                            fontSize: '0.7rem',
+                                            fontWeight: 700,
+                                            borderRadius: '4px',
+                                            cursor: 'pointer',
+                                            background: bode2Unit === u ? 'var(--primary)' : 'var(--code-bg)',
+                                            color: bode2Unit === u ? '#fff' : 'var(--text-muted)',
+                                            border: '1px solid var(--card-border)'
+                                          }}
+                                        >
+                                          {u === 'Hz' ? 'Scilab (Hz)' : 'Slides (rad/s)'}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  }
+                                  series={
+                                    bode2Unit === 'Hz'
+                                      ? [
+                                          ...(bodeCompScilab
+                                            ? [
+                                                {
+                                                  id: 'kc-scilab',
+                                                  label: `L(s) = ${design.gainK?.toFixed(1)}·G(s)`,
+                                                  color: '#e2e8f0',
+                                                  strokeWidth: 2,
+                                                  points: bodeCompScilab.points
+                                                }
+                                              ]
+                                            : [])
+                                        ]
+                                      : [
+                                          { id: 'k1', label: 'G(s) com K = 1', color: '#94a3b8', dashed: true, strokeWidth: 1.6, points: bodeK1.points },
+                                          ...(bodeComp
+                                            ? [{ id: 'kc', label: `L(s) = ${design.gainK?.toFixed(1)}·G(s)`, color: '#0d9488', points: bodeComp.points }]
+                                            : [])
+                                        ]
+                                  }
+                                  wMin={bode2Unit === 'Hz' ? SCILAB_W_MIN : 0.1}
+                                  wMax={bode2Unit === 'Hz' ? SCILAB_W_MAX : 100}
+                                  magRange={bode2Unit === 'Hz' ? [-200, 50] : undefined}
+                                  highlightW={w180 ?? design.wc ?? null}
+                                  scilabMargins={{
+                                    wc: design.wc,
+                                    w180,
+                                    mfDeg: design.margins?.phaseMarginDeg ?? design.mfDesDeg,
+                                    mgDb,
+                                    magAtW180Db: magL180Db,
+                                    phaseAtWcDeg:
+                                      design.margins?.phaseMarginDeg !== null &&
+                                      design.margins?.phaseMarginDeg !== undefined &&
+                                      Number.isFinite(design.margins.phaseMarginDeg)
+                                        ? -180 + design.margins.phaseMarginDeg
+                                        : -180 + design.mfDesDeg
+                                  }}
+                                  markers={
+                                    bode2Unit === 'Hz'
+                                      ? []
+                                      : [
+                                          ...(design.wc ? [{ w: design.wc, label: `ωc = ${design.wc.toFixed(2)}`, color: '#3b82f6' }] : []),
+                                          ...(w180 ? [{ w: w180, label: `ω180 = ${w180.toFixed(2)}`, color: '#ef4444' }] : [])
+                                        ]
+                                  }
+                                />
+                              </div>
                             )}
 
                             {design.steadyStateError !== null && design.kErrorConst !== null && (
@@ -902,113 +996,18 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                 );
               })()}
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '14px' }}>
-                <BodeChartSvg
-                  title={
-                    <span>
-                      2º Bode —{' '}
-                      {bode2Unit === 'Hz' ? (
-                        <>
-                          <code>show_margins(L)</code> igual ao Scilab (<MathView math={`L = ${design.gainK?.toFixed(1) ?? '1'}\\cdot G`} inline />)
-                        </>
-                      ) : (
-                        <>
-                          Bode Compensado Final (<MathView math="K = 1" inline /> vs{' '}
-                          <MathView math={`L = ${design.gainK?.toFixed(1) ?? '1'}\\cdot G`} inline />)
-                        </>
-                      )}
-                    </span>
-                  }
-                  freqUnit={bode2Unit}
-                  headerExtra={
-                    <div style={{ display: 'inline-flex', gap: '4px' }}>
-                      {(['Hz', 'rad/s'] as const).map(u => (
-                        <button
-                          key={u}
-                          type="button"
-                          onClick={() => setBode2Unit(u)}
-                          style={{
-                            padding: '2px 8px',
-                            fontSize: '0.7rem',
-                            fontWeight: 700,
-                            borderRadius: '4px',
-                            cursor: 'pointer',
-                            background: bode2Unit === u ? 'var(--primary)' : 'var(--code-bg)',
-                            color: bode2Unit === u ? '#fff' : 'var(--text-muted)',
-                            border: '1px solid var(--card-border)'
-                          }}
-                        >
-                          {u === 'Hz' ? 'Scilab (Hz)' : 'Slides (rad/s)'}
-                        </button>
-                      ))}
-                    </div>
-                  }
-                  series={
-                    bode2Unit === 'Hz'
-                      ? [
-                          ...(bodeCompScilab
-                            ? [
-                                {
-                                  id: 'kc-scilab',
-                                  label: `L(s) = ${design.gainK?.toFixed(1)}·G(s)`,
-                                  color: '#e2e8f0',
-                                  strokeWidth: 2,
-                                  points: bodeCompScilab.points
-                                }
-                              ]
-                            : [])
-                        ]
-                      : [
-                          { id: 'k1', label: 'G(s) com K = 1', color: '#94a3b8', dashed: true, strokeWidth: 1.6, points: bodeK1.points },
-                          ...(bodeComp
-                            ? [{ id: 'kc', label: `L(s) = ${design.gainK?.toFixed(1)}·G(s)`, color: '#0d9488', points: bodeComp.points }]
-                            : [])
-                        ]
-                  }
-                  wMin={bode2Unit === 'Hz' ? SCILAB_W_MIN : 0.1}
-                  wMax={bode2Unit === 'Hz' ? SCILAB_W_MAX : 100}
-                  magRange={bode2Unit === 'Hz' ? [-200, 50] : undefined}
-                  scilabMargins={{
-                    wc: design.wc,
-                    w180: design.margins?.w180 ?? null,
-                    mfDeg: design.margins?.phaseMarginDeg ?? design.mfDesDeg,
-                    mgDb: design.margins?.gainMarginDb ?? null,
-                    magAtW180Db:
-                      design.margins?.gainMarginDb !== null &&
-                      design.margins?.gainMarginDb !== undefined &&
-                      Number.isFinite(design.margins.gainMarginDb)
-                        ? -design.margins.gainMarginDb
-                        : null,
-                    phaseAtWcDeg:
-                      design.margins?.phaseMarginDeg !== null &&
-                      design.margins?.phaseMarginDeg !== undefined &&
-                      Number.isFinite(design.margins.phaseMarginDeg)
-                        ? -180 + design.margins.phaseMarginDeg
-                        : -180 + design.mfDesDeg
-                  }}
-                  markers={
-                    bode2Unit === 'Hz'
-                      ? []
-                      : [
-                          ...(design.wc ? [{ w: design.wc, label: `ωc = ${design.wc.toFixed(2)}`, color: '#0284c7' }] : []),
-                          ...(design.wcDes ? [{ w: design.wcDes, label: `ωc,des = ${design.wcDes.toFixed(2)}`, color: '#d97706' }] : [])
-                        ]
-                  }
+              {stepSim && (
+                <InteractiveTimeChart
+                  title={`Degrau em Malha Fechada (Mp sim = ${stepSim.mpSim.toFixed(1)}%, final = ${stepSim.yFinal.toFixed(3)})`}
+                  xValues={stepSim.t}
+                  inputType="step"
+                  height={330}
+                  series={[
+                    { id: 'ref', label: 'Referência r(t) = 1', values: stepSim.r, color: '#94a3b8', dashed: true, strokeWidth: 1.4 },
+                    { id: 'y', label: `Saída y(t) com K = ${design.gainK?.toFixed(1)}`, values: stepSim.y, color: '#0d9488', strokeWidth: 2.3 }
+                  ]}
                 />
-
-                {stepSim && (
-                  <InteractiveTimeChart
-                    title={`Degrau em Malha Fechada (Mp sim = ${stepSim.mpSim.toFixed(1)}%, final = ${stepSim.yFinal.toFixed(3)})`}
-                    xValues={stepSim.t}
-                    inputType="step"
-                    height={330}
-                    series={[
-                      { id: 'ref', label: 'Referência r(t) = 1', values: stepSim.r, color: '#94a3b8', dashed: true, strokeWidth: 1.4 },
-                      { id: 'y', label: `Saída y(t) com K = ${design.gainK?.toFixed(1)}`, values: stepSim.y, color: '#0d9488', strokeWidth: 2.3 }
-                    ]}
-                  />
-                )}
-              </div>
+              )}
 
               <section style={cardStyle}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
