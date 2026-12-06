@@ -253,7 +253,7 @@ export const CompensatorSection: React.FC<CompensatorSectionProps> = ({ onBack }
   };
 
   return (
-    <section style={{ maxWidth: '1240px', margin: '0 auto', paddingBottom: '60px' }}>
+    <section style={{ width: '100%', maxWidth: '100%', margin: '0 auto', paddingBottom: '60px' }}>
       {/* Barra de Navegação Superior */}
       <div
         style={{

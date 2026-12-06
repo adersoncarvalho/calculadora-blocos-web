@@ -50,7 +50,7 @@ export const GuideSection: React.FC<GuideSectionProps> = ({ onBack, onNavigate }
   );
 
   return (
-    <section style={{ maxWidth: '1240px', margin: '0 auto', paddingBottom: '50px' }}>
+    <section style={{ width: '100%', maxWidth: '100%', margin: '0 auto', paddingBottom: '50px' }}>
       {/* Top Bar Dedicada */}
       <div
         style={{

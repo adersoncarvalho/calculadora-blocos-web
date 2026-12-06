@@ -78,7 +78,7 @@ export const SimulationsGallerySection: React.FC<SimulationsGallerySectionProps>
   }, [list, filter, search]);
 
   return (
-    <section style={{ maxWidth: '1280px', margin: '0 auto', paddingBottom: '40px' }}>
+    <section style={{ width: '100%', maxWidth: '100%', margin: '0 auto', paddingBottom: '40px' }}>
       {/* Barra Superior Dedicada */}
       <div
         style={{

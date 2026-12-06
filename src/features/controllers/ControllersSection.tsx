@@ -616,7 +616,7 @@ export const ControllersSection: React.FC<ControllersSectionProps> = ({ onBack, 
   };
 
   return (
-    <section style={{ maxWidth: '1280px', margin: '0 auto', paddingBottom: '48px' }}>
+    <section style={{ width: '100%', maxWidth: '100%', margin: '0 auto', paddingBottom: '48px' }}>
       {/* Barra Superior */}
       <div
         style={{

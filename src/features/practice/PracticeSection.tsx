@@ -73,7 +73,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({ onBack, onNavi
   };
 
   return (
-    <section style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '40px' }}>
+    <section style={{ width: '100%', maxWidth: '100%', margin: '0 auto', paddingBottom: '40px' }}>
       {/* Barra Superior Dedicada */}
       <div
         style={{
