@@ -295,12 +295,13 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 5 — Cálculo do Ganho Proporcional (K)',
-        theoryNote: 'O ganho K desloca verticalmente a curva de módulo no Bode até que |K·G(jωc)| = 1 (0 dB) exatamente na frequência ωc encontrada no Passo 3.',
-        explanation: 'Fórmula da condição de módulo K = 1/|G(jωc)|, substituição de ωc = 0,969 rad/s e conversão para dB:',
+        stepTitle: 'Passo 5 — Cálculo do Ganho Proporcional (K) pelo Gráfico de Bode (Slide 19)',
+        theoryNote: 'Primeiro lemos |G(jωc)| em dB no 1º Bode (K = 1), trocamos o sinal para achar quanto precisamos subir a curva até 0 dB (KdB) e convertemos para linear com 10^(KdB/20).',
+        explanation: 'Leitura no 1º Bode em ωc = 0,969 rad/s, conversão para linear e conferência algébrica enxuta (s = j0,969):',
         equations: [
-          'K = \\dfrac{1}{|G(j\\omega_c)|} = \\omega_c\\sqrt{2^2 + \\omega_c^2}\\,\\sqrt{5^2 + \\omega_c^2} = 0{,}969 \\cdot 2{,}222 \\cdot 5{,}093 = 10{,}97',
-          'K_{\\text{dB}} = 20\\log_{10}(K) = 20\\log_{10}(10{,}97) = +20{,}8\\text{ dB}'
+          '|G(j0{,}969)|_{\\text{dB}} = -20{,}80\\text{ dB} \\;\\Rightarrow\\; K_{\\text{dB}} = -(-20{,}80\\text{ dB}) = +20{,}80\\text{ dB}',
+          'K = 10^{K_{\\text{dB}}/20} = 10^{20{,}80/20} = 10{,}97',
+          '\\text{Conferência: } G(j0{,}969) = \\dfrac{1}{(j0{,}969)(j0{,}969+2)(j0{,}969+5)} \\;\\Rightarrow\\; |G| = 0{,}09115 \\;\\Rightarrow\\; K = \\dfrac{1}{0{,}09115} = 10{,}97'
         ]
       },
       {
@@ -374,11 +375,13 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 5 — Cálculo do Ganho Proporcional (K) para o Item (a)',
-        theoryNote: 'Elevamos a curva de módulo até cruzar 0 dB em ωc = 0,925 rad/s.',
-        explanation: 'Fórmula K = 1/|G(jωc)| e substituição de ωc = 0,925 rad/s:',
+        stepTitle: 'Passo 5 — Cálculo do Ganho Proporcional (K) pelo Gráfico de Bode (Slide 19)',
+        theoryNote: 'Lemos |G(j0,925)| em dB no 1º Bode (K = 1), trocamos o sinal para trazer o módulo a 0 dB e convertemos com K = 10^(KdB/20).',
+        explanation: 'Leitura no 1º Bode em ωc = 0,925 rad/s, conversão para linear e conferência algébrica enxuta (s = j0,925):',
         equations: [
-          'K = \\dfrac{1}{|G(j\\omega_c)|} = \\omega_c\\sqrt{2^2 + \\omega_c^2}\\,\\sqrt{8^2 + \\omega_c^2} = 0{,}925\\sqrt{4 + 0{,}925^2}\\,\\sqrt{64 + 0{,}925^2} = 16{,}44\\;(+24{,}3\\text{ dB})'
+          '|G(j0{,}925)|_{\\text{dB}} = -24{,}32\\text{ dB} \\;\\Rightarrow\\; K_{\\text{dB}} = -(-24{,}32\\text{ dB}) = +24{,}32\\text{ dB}',
+          'K = 10^{K_{\\text{dB}}/20} = 10^{24{,}32/20} = 16{,}44',
+          '\\text{Conferência: } G(j0{,}925) = \\dfrac{1}{(j0{,}925)(j0{,}925+2)(j0{,}925+8)} \\;\\Rightarrow\\; |G| = 0{,}06083 \\;\\Rightarrow\\; K = \\dfrac{1}{0{,}06083} = 16{,}44'
         ]
       },
       {
@@ -452,11 +455,13 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Passo 5 — Ganho do Controlador PI (Kc)',
-        theoryNote: 'Ajustamos Kc para elevar |G_PI(j1,76)| até 0 dB.',
-        explanation: 'Calculando Kc = 1/|G_PI(j1,76)|:',
+        stepTitle: 'Passo 5 — Ganho do Controlador PI (Kc) pelo Gráfico de Bode (Slide 19)',
+        theoryNote: 'Lemos |G_PI(j1,759)| em dB no 1º Bode (Kc = 1), trocamos o sinal para trazer o módulo a 0 dB e convertemos com Kc = 10^(Kc,dB/20).',
+        explanation: 'Leitura no 1º Bode em ωc = 1,759 rad/s, conversão para linear e conferência algébrica enxuta (s = j1,759):',
         equations: [
-          'K_c = \\dfrac{1}{|G_{PI}(j1{,}76)|} = 7{,}97'
+          '|G_{PI}(j1{,}759)|_{\\text{dB}} = -18{,}03\\text{ dB} \\;\\Rightarrow\\; K_{c,\\text{dB}} = -(-18{,}03\\text{ dB}) = +18{,}03\\text{ dB}',
+          'K_c = 10^{K_{c,\\text{dB}}/20} = 10^{18{,}03/20} = 7{,}97',
+          '\\text{Conferência: } G_{PI}(j1{,}759) = \\dfrac{10(j1{,}759+0{,}909)}{(j1{,}759)(j1{,}759+1)(j1{,}759+4)(j1{,}759+10)} \\;\\Rightarrow\\; |G_{PI}| = 0{,}12547 \\;\\Rightarrow\\; K_c = \\dfrac{1}{0{,}12547} = 7{,}97'
         ]
       },
       {
@@ -508,11 +513,12 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       },
       {
         stepTitle: 'Passo 2 — Leituras no Bode (K = 1) e Deficiência de Fase (φdef)',
-        theoryNote: 'Lemos |G| e ∠G em ωc,des no 1º Bode acima para saber se falta fase (φdef > 0 → Avanço) ou sobra fase (φdef ≤ 0 → P ou Atraso).',
-        explanation: 'Fórmulas do módulo, fase e deficiência de fase avaliadas em ωc,des = 1,498 rad/s:',
+        theoryNote: 'Lemos |G| em dB e ∠G em ωc,des no 1º Bode acima, convertemos |G| para linear (10^(MdB/20)) e calculamos φdef para confirmar se falta fase (φdef > 0 → Avanço).',
+        explanation: 'Leitura no 1º Bode em ωc,des = 1,498 rad/s, conferência enxuta (s = j1,498) e deficiência de fase:',
         equations: [
-          '|G(j\\omega_{c,\\text{des}})| = \\dfrac{1}{\\omega_{c,\\text{des}}\\sqrt{2^2 + \\omega_{c,\\text{des}}^2}\\,\\sqrt{5^2 + \\omega_{c,\\text{des}}^2}} = \\dfrac{1}{1{,}498\\sqrt{4 + 1{,}498^2}\\,\\sqrt{25 + 1{,}498^2}} = 0{,}0512\\;(-25{,}82\\text{ dB})',
-          '\\angle G(j\\omega_{c,\\text{des}}) = -90^\\circ - \\arctan\\!\\left(\\dfrac{\\omega_{c,\\text{des}}}{2}\\right) - \\arctan\\!\\left(\\dfrac{\\omega_{c,\\text{des}}}{5}\\right) = -90^\\circ - \\arctan(0{,}749) - \\arctan(0{,}300) = -143{,}5^\\circ',
+          '|G(j1{,}498)|_{\\text{dB}} = -25{,}82\\text{ dB} \\;\\Rightarrow\\; |G(j1{,}498)| = 10^{-25{,}82/20} = 0{,}0512',
+          '\\text{Conferência: } G(j1{,}498) = \\dfrac{1}{(j1{,}498)(j1{,}498+2)(j1{,}498+5)} \\;\\Rightarrow\\; |G| = 0{,}0512',
+          '\\angle G(j1{,}498) = -90^\\circ - \\arctan\\!\\left(\\dfrac{1{,}498}{2}\\right) - \\arctan\\!\\left(\\dfrac{1{,}498}{5}\\right) = -143{,}5^\\circ',
           '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j\\omega_{c,\\text{des}})\\bigr] = 53{,}2^\\circ - \\bigl[180^\\circ + (-143{,}5^\\circ)\\bigr] = +16{,}7^\\circ > 0 \\;(\\text{Avanço de Fase})'
         ]
       },
@@ -591,11 +597,12 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       },
       {
         stepTitle: 'Passo 2 — Leituras no Bode (K = 1) e Deficiência de Fase (φdef)',
-        theoryNote: 'Lemos |G| e ∠G em ωc,des = 1,628 rad/s no 1º Bode acima para confirmar que falta fase (φdef > 0).',
-        explanation: 'Fórmulas do módulo, fase e deficiência de fase em ωc,des = 1,628 rad/s:',
+        theoryNote: 'Lemos |G| em dB e ∠G em ωc,des = 1,628 rad/s no 1º Bode acima, convertemos |G| para linear (10^(MdB/20)) e confirmamos que falta fase (φdef > 0).',
+        explanation: 'Leitura no 1º Bode em ωc,des = 1,628 rad/s, conferência enxuta (s = j1,628) e deficiência de fase:',
         equations: [
-          '|G(j\\omega_{c,\\text{des}})| = \\dfrac{1}{\\omega_{c,\\text{des}}\\sqrt{2^2 + \\omega_{c,\\text{des}}^2}\\,\\sqrt{8^2 + \\omega_{c,\\text{des}}^2}} = 0{,}0292\\;(-30{,}70\\text{ dB})',
-          '\\angle G(j\\omega_{c,\\text{des}}) = -90^\\circ - \\arctan\\!\\left(\\dfrac{1{,}628}{2}\\right) - \\arctan\\!\\left(\\dfrac{1{,}628}{8}\\right) = -140{,}7^\\circ',
+          '|G(j1{,}628)|_{\\text{dB}} = -30{,}70\\text{ dB} \\;\\Rightarrow\\; |G(j1{,}628)| = 10^{-30{,}70/20} = 0{,}0292',
+          '\\text{Conferência: } G(j1{,}628) = \\dfrac{1}{(j1{,}628)(j1{,}628+2)(j1{,}628+8)} \\;\\Rightarrow\\; |G| = 0{,}0292',
+          '\\angle G(j1{,}628) = -90^\\circ - \\arctan\\!\\left(\\dfrac{1{,}628}{2}\\right) - \\arctan\\!\\left(\\dfrac{1{,}628}{8}\\right) = -140{,}7^\\circ',
           '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j\\omega_{c,\\text{des}})\\bigr] = 58{,}6^\\circ - (180^\\circ - 140{,}7^\\circ) = +19{,}3^\\circ > 0 \\;(\\text{Avanço de Fase})'
         ]
       },
@@ -676,11 +683,12 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       },
       {
         stepTitle: 'Passo 2 — Leitura no Bode (K = 1) em ωc,des = 2,44 rad/s e φdef',
-        theoryNote: 'Este é o passo decisivo: ao ler ∠G(j2,44) no 1º Bode acima, descobrimos o sinal de φdef ANTES de sair aplicando fórmulas de avanço.',
-        explanation: 'Fórmulas do módulo, fase e deficiência de fase avaliadas em ωc,des = 2,442 rad/s:',
+        theoryNote: 'Este é o passo decisivo: lemos |G| em dB e ∠G no 1º Bode acima e descobrimos o sinal de φdef ANTES de sair aplicando fórmulas de avanço.',
+        explanation: 'Leitura no 1º Bode em ωc,des = 2,442 rad/s, conferência enxuta (s = j2,442) e deficiência de fase:',
         equations: [
-          '|G(j\\omega_{c,\\text{des}})| = \\dfrac{10}{\\sqrt{1^2 + 2{,}442^2}\\,\\sqrt{4^2 + 2{,}442^2}\\,\\sqrt{10^2 + 2{,}442^2}} = 0{,}0785\\;(-22{,}1\\text{ dB})',
-          '\\angle G(j\\omega_{c,\\text{des}}) = -\\arctan(2{,}442) - \\arctan\\!\\left(\\dfrac{2{,}442}{4}\\right) - \\arctan\\!\\left(\\dfrac{2{,}442}{10}\\right) = -112{,}9^\\circ',
+          '|G(j2{,}442)|_{\\text{dB}} = -22{,}10\\text{ dB} \\;\\Rightarrow\\; |G(j2{,}442)| = 10^{-22{,}10/20} = 0{,}0785',
+          '\\text{Conferência: } G(j2{,}442) = \\dfrac{10}{(j2{,}442+1)(j2{,}442+4)(j2{,}442+10)} \\;\\Rightarrow\\; |G| = 0{,}0785',
+          '\\angle G(j2{,}442) = -\\arctan(2{,}442) - \\arctan\\!\\left(\\dfrac{2{,}442}{4}\\right) - \\arctan\\!\\left(\\dfrac{2{,}442}{10}\\right) = -112{,}9^\\circ',
           '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j\\omega_{c,\\text{des}})\\bigr] = 58{,}6^\\circ - (180^\\circ - 112{,}9^\\circ) = -8{,}5^\\circ < 0 \\;(\\text{SOBRA FASE!})'
         ]
       },

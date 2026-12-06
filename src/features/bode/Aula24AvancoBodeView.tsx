@@ -709,9 +709,26 @@ mprintf("K=%.2f | alfa=%.3f | T=%.3f | MF=%.1f deg | MG=%.1f dB\\n", K, alfa, T,
                       <div style={stepBox}>
                         <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 2 — Leituras no Bode de G(jω) com K = 1 e Deficiência de Fase</div>
 
-                        <div style={subLabel}>2.1 Módulo de G(jωc,des)</div>
+                        <div style={subLabel}>2.1 Leitura do módulo no 1º Bode (K = 1) em ωc,des e conversão para linear</div>
                         <MathView
-                          math={`|G(j${design.wcDes.toFixed(3)})| = ${design.magGAtWc.toFixed(5)} \\quad \\Longleftrightarrow \\quad 20\\log_{10}(${design.magGAtWc.toFixed(5)}) = ${design.magGDbAtWc.toFixed(2)}\\text{ dB}`}
+                          math={`|G(j${design.wcDes.toFixed(3)})|_{\\text{dB}} = ${design.magGDbAtWc.toFixed(2)}\\text{ dB} \\;\\Rightarrow\\; |G(j${design.wcDes.toFixed(3)})| = 10^{${design.magGDbAtWc.toFixed(2)}/20} = ${design.magGAtWc.toFixed(5)}`}
+                          block
+                        />
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                          <em>Conferência algébrica (substituindo <MathView math={`s = j${design.wcDes.toFixed(3).replace('.', '{,}')}`} inline /> em <MathView math="G(s)" inline />):</em>
+                        </div>
+                        <MathView
+                          math={`G(j${design.wcDes.toFixed(3).replace('.', '{,}')}) = ${plantLatex
+                            .split(/(\\[a-zA-Z]+)/g)
+                            .map((part, i) => {
+                              if (i % 2 === 1) return part;
+                              const jw = `j${design.wcDes.toFixed(3).replace('.', '{,}')}`;
+                              return part
+                                .replace(/\bs(?=\^)/g, `(${jw})`)
+                                .replace(/\bs(?=\()/g, `(${jw})`)
+                                .replace(/\bs\b/g, jw);
+                            })
+                            .join('')} \\;\\Rightarrow\\; |G| = ${design.magGAtWc.toFixed(5)}`}
                           block
                         />
 
