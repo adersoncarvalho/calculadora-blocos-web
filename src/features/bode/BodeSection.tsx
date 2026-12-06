@@ -6,8 +6,9 @@ import { InteractiveTimeChart } from '@/components/InteractiveTimeChart';
 import { parseRatExpr } from '@/core/algebra/parser';
 import { ratToLatex } from '@/core/algebra/rational';
 import { BodeChartSvg, BodeSeries } from './BodeChartSvg';
-import { AlgebraicStepsAccordion } from './AlgebraicStepsAccordion';
 import { AULA21_ALGEBRAIC_EXERCISES } from './p3AlgebraicStepsData';
+import { P3SidebarItem, P3SidebarWorkspace } from './P3SidebarWorkspace';
+import { SingleAlgebraicExerciseView } from './SingleAlgebraicExerciseView';
 import {
   analyzeBodeSystem,
   buildCalculatorTrapPhasePoints,
@@ -26,10 +27,19 @@ import {
   SCILAB_PRACTICE_FTS
 } from './bodeData';
 
-type BodeSubTab = 'teoria' | 'laboratorio' | 'pratica';
+type BodeSubTab = 'teoria' | 'pratica';
+type SidebarItem21 = 'laboratorio' | 'pratica-scilab' | 'a21-planta-a' | 'a21-planta-b';
+
+const SIDEBAR_ITEMS_21: P3SidebarItem[] = [
+  { id: 'laboratorio', badge: 'LAB', title: 'Laboratório Interativo de Bode', subtitle: 'Plotagem & Leitura de Módulo/Fase', group: 'ferramenta' },
+  { id: 'pratica-scilab', badge: 'SCB', title: 'Atividade & Prática Scilab (G₁–G₆)', subtitle: 'Slides 19–20 • Gráficos e Scripts', group: 'ferramenta' },
+  { id: 'a21-planta-a', badge: '01', title: 'Atividade Slide 19 — Planta A', subtitle: 'G_A = 20/[(s+1)(s+10)] • Tipo 0', group: 'exercicio' },
+  { id: 'a21-planta-b', badge: '02', title: 'Atividade Slide 19 — Planta B', subtitle: 'G_B = 100/[s(s²+s+25)] • Instável MF', group: 'exercicio' }
+];
 
 export const BodeSection: React.FC = () => {
   const [subTab, setSubTab] = useState<BodeSubTab>('teoria');
+  const [activeSideId, setActiveSideId] = useState<SidebarItem21>('laboratorio');
 
   // Estados da aba Teoria
   const [convDb, setConvDb] = useState<string>('-11.1');
@@ -332,8 +342,7 @@ fase = atan(imag(Gw), real(Gw))*180/%pi // entre -180° e +180°`;
             {(
               [
                 ['teoria', 'Revisão & Leitura (Slides 1–18)'],
-                ['laboratorio', 'Laboratório Interativo de Bode'],
-                ['pratica', 'Atividade & Prática Scilab (Slides 19–20)']
+                ['pratica', 'Laboratório & Exercícios (Slides 19–20)']
               ] as [BodeSubTab, string][]
             ).map(([id, label]) => (
               <button
@@ -920,10 +929,17 @@ fase = atan(imag(Gw), real(Gw))*180/%pi`}
       )}
 
       {/* ================================================================== */}
-      {/* SUB-ABA 2: LABORATÓRIO INTERATIVO DE BODE                          */}
+      {/* SUB-ABA 2: LABORATÓRIO & EXERCÍCIOS (LISTA LATERAL À ESQUERDA)     */}
       {/* ================================================================== */}
-      {subTab === 'laboratorio' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {subTab === 'pratica' && (
+        <P3SidebarWorkspace
+          headerLabel="AULA 21 · BODE"
+          items={SIDEBAR_ITEMS_21}
+          activeId={activeSideId}
+          onSelect={id => setActiveSideId(id as SidebarItem21)}
+        >
+          {activeSideId === 'laboratorio' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <section style={cardStyle}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
               {BODE_LAB_PRESETS.map(p => (
@@ -1186,14 +1202,11 @@ fase = atan(imag(Gw), real(Gw))*180/%pi`}
               </div>
             </>
           )}
-        </div>
-      )}
+            </div>
+          )}
 
-      {/* ================================================================== */}
-      {/* SUB-ABA 3: ATIVIDADE (SLIDE 19) & PRÁTICA SCILAB (SLIDE 20)        */}
-      {/* ================================================================== */}
-      {subTab === 'pratica' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          {activeSideId === 'pratica-scilab' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
           {/* Atividade: Planta A e Planta B (Slide 19) */}
           <section style={cardStyle}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
@@ -1445,11 +1458,25 @@ fase = atan(imag(Gw), real(Gw))*180/%pi`}
             </div>
           </section>
 
-          <AlgebraicStepsAccordion
-            sectionTitle="Resolução Algébrica — Planta A e Planta B (Slide 19)"
-            exercises={AULA21_ALGEBRAIC_EXERCISES}
-          />
-        </div>
+            </div>
+          )}
+
+          {activeSideId === 'a21-planta-a' && (
+            <SingleAlgebraicExerciseView
+              key="a21-planta-a"
+              badge="AULA 21 · SLIDE 19 · PLANTA A"
+              exercise={AULA21_ALGEBRAIC_EXERCISES[0]}
+            />
+          )}
+
+          {activeSideId === 'a21-planta-b' && (
+            <SingleAlgebraicExerciseView
+              key="a21-planta-b"
+              badge="AULA 21 · SLIDE 19 · PLANTA B"
+              exercise={AULA21_ALGEBRAIC_EXERCISES[1]}
+            />
+          )}
+        </P3SidebarWorkspace>
       )}
     </div>
   );

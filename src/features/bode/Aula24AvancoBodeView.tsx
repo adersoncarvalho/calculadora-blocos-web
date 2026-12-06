@@ -7,12 +7,21 @@ import { parseRatExpr } from '@/core/algebra/parser';
 import { ratToLatex } from '@/core/algebra/rational';
 import { buildClosedLoopTf, simulateInputResponseRK4 } from '@/features/controllers/controllersData';
 import { BodeChartSvg } from './BodeChartSvg';
-import { AlgebraicStepsAccordion } from './AlgebraicStepsAccordion';
 import { AULA24_ALGEBRAIC_EXERCISES } from './p3AlgebraicStepsData';
+import { P3SidebarItem, P3SidebarWorkspace } from './P3SidebarWorkspace';
+import { SingleAlgebraicExerciseView } from './SingleAlgebraicExerciseView';
 import { analyzeBodeSystem } from './bodeEngine';
 import { designLeadByBodeDirect } from './frequencyDesignEngine';
 
-type SubTab24 = 'teoria' | 'projetista' | 'exercicios';
+type SubTab24 = 'teoria' | 'pratica';
+type SidebarItem24 = 'projetista' | 'a24-ex1' | 'a24-ex2' | 'a24-ex3';
+
+const SIDEBAR_ITEMS_24: P3SidebarItem[] = [
+  { id: 'projetista', badge: 'PRJ', title: 'Projetista Interativo de Avanço', subtitle: 'Bode • Método Direto (α e T)', group: 'ferramenta' },
+  { id: 'a24-ex1', badge: '01', title: 'Exercício 1 (Slide 25/27)', subtitle: 'G = 1/[s(s+2)(s+5)] • Mp≤15%, ts≤4s', group: 'exercicio' },
+  { id: 'a24-ex2', badge: '02', title: 'Exercício 2 (Slide 25/28)', subtitle: 'G = 1/[s(s+2)(s+8)] • 4 cenários', group: 'exercicio' },
+  { id: 'a24-ex3', badge: '03', title: 'Exercício 3 (Slide 26/29)', subtitle: 'Tipo 0 • Decidir antes de calcular', group: 'exercicio' }
+];
 
 const PRESETS_A24 = [
   {
@@ -76,6 +85,7 @@ const KNEE_TABLE = [
 
 export const Aula24AvancoBodeView: React.FC = () => {
   const [subTab, setSubTab] = useState<SubTab24>('teoria');
+  const [activeSideId, setActiveSideId] = useState<SidebarItem24>('projetista');
   const [plantExpr, setPlantExpr] = useState<string>('1/(s*(s+4)*(s+10))');
   const [mpPercent, setMpPercent] = useState<number>(10);
   const [tsMax, setTsMax] = useState<number>(2);
@@ -190,8 +200,7 @@ show_margins(L);`;
             {(
               [
                 ['teoria', 'Método em 7 Passos & Fórmulas'],
-                ['projetista', 'Projetista Interativo de Avanço (Bode)'],
-                ['exercicios', 'Exercícios 1, 2 e 3 (Gabaritos)']
+                ['pratica', 'Projetista Interativo & Exercícios (1, 2 e 3)']
               ] as [SubTab24, string][]
             ).map(([id, label]) => (
               <button
@@ -302,9 +311,16 @@ show_margins(L);`;
         </div>
       )}
 
-      {/* SUB-ABA 2: PROJETISTA INTERATIVO DE AVANÇO PELO BODE */}
-      {subTab === 'projetista' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* SUB-ABA 2: PROJETISTA INTERATIVO & EXERCÍCIOS 1, 2 E 3 (LISTA LATERAL À ESQUERDA) */}
+      {subTab === 'pratica' && (
+        <P3SidebarWorkspace
+          headerLabel="AULA 24 · AVANÇO"
+          items={SIDEBAR_ITEMS_24}
+          activeId={activeSideId}
+          onSelect={id => setActiveSideId(id as SidebarItem24)}
+        >
+          {activeSideId === 'projetista' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <section style={cardStyle}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
               {PRESETS_A24.map(p => (
@@ -777,93 +793,73 @@ show_margins(L);`;
               )}
             </>
           )}
-        </div>
-      )}
-
-      {/* SUB-ABA 3: EXERCÍCIOS 1, 2 E 3 (SLIDES 25–29) */}
-      {subTab === 'exercicios' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <section style={cardStyle}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
-            <div>
-              <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
-                Slides 25 a 29 • Exercícios para Casa com Gabaritos
-              </div>
-              <h3 style={{ margin: '3px 0 0 0', fontSize: '1.05rem' }}>Projeto de Avanço pelo Método Direto e Triagem de Viabilidade</h3>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowExAnswers(prev => !prev)}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '5px',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: showExAnswers ? '#0d9488' : 'var(--code-bg)',
-                color: showExAnswers ? '#fff' : 'var(--primary)',
-                border: '1px solid var(--card-border)'
-              }}
-            >
-              {showExAnswers ? 'Ocultar gabaritos' : 'Revelar gabaritos'}
-            </button>
-          </div>
+          )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '14px' }}>
-            <div style={{ padding: '12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', fontSize: '0.82rem', lineHeight: 1.55 }}>
-              <strong>Exercício 1:</strong> <MathView math="G(s) = \dfrac{1}{s(s+2)(s+5)}" inline />, <MathView math="M_p \le 15\%,\; t_s \le 4\text{ s}" inline />
-              <ul style={{ margin: '6px 0', paddingLeft: '18px' }}>
-                <li>a) Calcule <MathView math="\varphi_{\text{def}}, K_{\max}, K_c" inline />.</li>
-                <li>b) Para <MathView math="e_{\text{rampa}} \le 0{,}6" inline />, projete <MathView math="C(s)" inline /> e o circuito (<MathView math="R = 100\text{ k}\Omega, R_3 = 10\text{ k}\Omega" inline />).</li>
-                <li>c) É possível <MathView math="e_{\text{rampa}} \le 0{,}5" inline /> com um avanço?</li>
-              </ul>
-              {showExAnswers && (
-                <div style={{ marginTop: '8px', padding: '8px', background: 'var(--card-bg)', borderRadius: '5px', border: '1px solid var(--card-border)' }}>
+          {activeSideId === 'a24-ex1' && (
+            <SingleAlgebraicExerciseView
+              key="a24-ex1"
+              badge="AULA 24 · SLIDES 25 E 27"
+              exercise={AULA24_ALGEBRAIC_EXERCISES[0]}
+              promptNode={
+                <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                  <li>a) Calcule <MathView math="\varphi_{\text{def}}, K_{\max}, K_c" inline /> para <MathView math="M_p \le 15\%,\; t_s \le 4\text{ s}" inline />.</li>
+                  <li>b) Para <MathView math="e_{\text{rampa}} \le 0{,}6" inline />, projete <MathView math="C(s)" inline /> e o circuito (<MathView math="R = 100\text{ k}\Omega, R_3 = 10\text{ k}\Omega" inline />).</li>
+                  <li>c) É possível <MathView math="e_{\text{rampa}} \le 0{,}5" inline /> com um avanço?</li>
+                </ul>
+              }
+              gabaritoNode={
+                <div>
                   <div><strong>a)</strong> <MathView math="\omega_{c,\text{des}} = 1{,}498,\; \varphi_{\text{def}} = 16{,}7^\circ,\; K_{\max} = 18{,}7,\; K_c = 14{,}5" inline />.</div>
                   <div style={{ marginTop: '4px' }}><strong>b)</strong> <MathView math="K = 16{,}67 \le 16{,}8,\; C(s) = 34{,}1\,\dfrac{s+2{,}01}{s+4{,}11}" inline />; <MathView math="MF = 53{,}2^\circ,\; MG = 14{,}8\text{ dB},\; M_p = 14{,}8\%,\; t_s = 3{,}70\text{ s}" inline />; <MathView math="C_1 = 4{,}98\,\mu\text{F},\; C_2 = 2{,}44\,\mu\text{F},\; R_4 = 167\text{ k}\Omega" inline />.</div>
                   <div style={{ marginTop: '4px' }}><strong>c)</strong> <MathView math="K_{\text{erro}} = 20 > K_{\max} = 18{,}7" inline />: <strong>inviável</strong> (avanço-atraso).</div>
                 </div>
-              )}
-            </div>
+              }
+            />
+          )}
 
-            <div style={{ padding: '12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', fontSize: '0.82rem', lineHeight: 1.55 }}>
-              <strong>Exercício 2:</strong> <MathView math="G(s) = \dfrac{1}{s(s+2)(s+8)}" inline />, <MathView math="M_p \le 10\%,\; t_s \le 3\text{ s}" inline />
-              <ul style={{ margin: '6px 0', paddingLeft: '18px' }}>
-                <li>a) Avanço centrado (sem requisito de erro).</li>
-                <li>b–c–d) Compare <MathView math="e_{\text{rampa}} \le 0{,}6,\; 0{,}5" inline /> e <MathView math="0{,}4" inline />.</li>
-              </ul>
-              {showExAnswers && (
-                <div style={{ marginTop: '8px', padding: '8px', background: 'var(--card-bg)', borderRadius: '5px', border: '1px solid var(--card-border)' }}>
+          {activeSideId === 'a24-ex2' && (
+            <SingleAlgebraicExerciseView
+              key="a24-ex2"
+              badge="AULA 24 · SLIDES 25 E 28"
+              exercise={AULA24_ALGEBRAIC_EXERCISES[1]}
+              promptNode={
+                <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                  <li>a) Avanço centrado (sem requisito de erro) para <MathView math="M_p \le 10\%,\; t_s \le 3\text{ s}" inline />.</li>
+                  <li>b–c–d) Compare <MathView math="e_{\text{rampa}} \le 0{,}6,\; 0{,}5" inline /> e <MathView math="0{,}4" inline />.</li>
+                </ul>
+              }
+              gabaritoNode={
+                <div>
                   <div><MathView math="\omega_{c,\text{des}} = 1{,}628,\; \varphi_{\text{def}} = 19{,}3^\circ,\; K_{\max} = 32{,}4,\; K_c = 24{,}3" inline />.</div>
                   <div style={{ marginTop: '4px' }}><strong>a) Centrado:</strong> <MathView math="C(s) = 48{,}3\,\dfrac{s+1{,}16}{s+2{,}29}" inline /> (<MathView math="t_s = 3{,}49\text{ s}" inline />, cauda lenta).</div>
                   <div style={{ marginTop: '4px' }}><strong>b) e ≤ 0,6:</strong> <MathView math="K = 26{,}7,\; C(s) = 54{,}8\,\dfrac{s+1{,}57}{s+3{,}23}" inline /> (<MathView math="M_p = 9{,}2\%,\; t_s = 2{,}27\text{ s}" inline />).</div>
                   <div style={{ marginTop: '4px' }}><strong>c) e ≤ 0,5:</strong> <MathView math="K = 32{,}0 = 0{,}99 K_{\max}" inline /> (<MathView math="K/\alpha" inline /> sobe para <strong>382</strong> → usar avanço-atraso). <strong>d) e ≤ 0,4:</strong> <MathView math="K = 40 > K_{\max}" inline /> (inviável).</div>
                 </div>
-              )}
-            </div>
+              }
+            />
+          )}
 
-            <div style={{ padding: '12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', fontSize: '0.82rem', lineHeight: 1.55 }}>
-              <strong>Exercício 3 (Tipo 0):</strong> <MathView math="G(s) = \dfrac{10}{(s+1)(s+4)(s+10)}" inline />, <MathView math="M_p \le 10\%,\; t_s \le 2\text{ s},\; e_P \le 2\%" inline />
-              <ul style={{ margin: '6px 0', paddingLeft: '18px' }}>
-                <li>a–b) Calcule <MathView math="K_{\text{erro}}" inline />, leia <MathView math="|G|, \angle G" inline /> em <MathView math="\omega_{c,\text{des}}" inline /> e calcule <MathView math="\varphi_{\text{def}}" inline />.</li>
-                <li>c) Avanço resolve? Que compensador o método indica?</li>
-              </ul>
-              {showExAnswers && (
-                <div style={{ marginTop: '8px', padding: '8px', background: 'var(--card-bg)', borderRadius: '5px', border: '1px solid var(--card-border)' }}>
+          {activeSideId === 'a24-ex3' && (
+            <SingleAlgebraicExerciseView
+              key="a24-ex3"
+              badge="AULA 24 · SLIDES 26 E 29 · TIPO 0"
+              exercise={AULA24_ALGEBRAIC_EXERCISES[2]}
+              promptNode={
+                <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                  <li>a–b) Calcule <MathView math="K_{\text{erro}}" inline /> (<MathView math="e_P \le 2\%" inline />), leia <MathView math="|G|, \angle G" inline /> em <MathView math="\omega_{c,\text{des}}" inline /> (<MathView math="M_p \le 10\%,\; t_s \le 2\text{ s}" inline />) e calcule <MathView math="\varphi_{\text{def}}" inline />.</li>
+                  <li>c) Avanço resolve? Que compensador o método indica?</li>
+                </ul>
+              }
+              gabaritoNode={
+                <div>
                   <div><strong>a–b)</strong> <MathView math="K_{\text{pos}} = 49 \Rightarrow K = 196" inline />; em <MathView math="\omega_{c,\text{des}} = 2{,}44" inline />: <MathView math="|G| = -22{,}1\text{ dB},\; \angle G = -112{,}9^\circ \Rightarrow \varphi_{\text{def}} = -8{,}5^\circ" inline />.</div>
                   <div style={{ marginTop: '4px' }}><strong>c)</strong> <MathView math="\varphi_{\text{def}} < 0" inline /> (sobra fase, não é avanço). Com só P (<MathView math="K = 196" inline />), a malha fecha <strong>instável</strong> (<MathView math="MF = -23^\circ" inline />). Como <MathView math="\operatorname{Re} < 1" inline /> e <MathView math="\varphi < 0" inline /> (<MathView math="\alpha = 15{,}6 > 1" inline />), o método indica <strong>atraso de fase</strong>.</div>
                 </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <AlgebraicStepsAccordion
-          sectionTitle="Passo a Passo Algébrico Completo — Exercícios 1, 2 e 3 (Aula 24)"
-          exercises={AULA24_ALGEBRAIC_EXERCISES}
-          defaultOpenAll
-        />
-        </div>
+              }
+            />
+          )}
+        </P3SidebarWorkspace>
       )}
     </div>
   );

@@ -4,12 +4,21 @@ import React, { useMemo, useState } from 'react';
 import { MathView } from '@/components/MathView';
 import { BodeChartSvg } from './BodeChartSvg';
 import { PolarNyquistSvg, PolarMarkerPoint } from './PolarNyquistSvg';
-import { AlgebraicStepsAccordion } from './AlgebraicStepsAccordion';
 import { AULA22_ALGEBRAIC_EXERCISES } from './p3AlgebraicStepsData';
+import { P3SidebarItem, P3SidebarWorkspace } from './P3SidebarWorkspace';
+import { SingleAlgebraicExerciseView } from './SingleAlgebraicExerciseView';
 import { analyzeBodeSystem, evaluateBodeAt } from './bodeEngine';
 import { computePolarPoints, computeStabilityMargins } from './frequencyDesignEngine';
 
-type SubTab22 = 'polar' | 'nyquist' | 'margens';
+type SubTab22 = 'polar' | 'pratica';
+type SidebarItem22 = 'nyquist' | 'margens' | 'a22-ex1' | 'a22-ex2';
+
+const SIDEBAR_ITEMS_22: P3SidebarItem[] = [
+  { id: 'nyquist', badge: 'NYQ', title: 'Critério de Nyquist (Z = N + P)', subtitle: 'Interativo • P = 0 vs P = 1', group: 'ferramenta' },
+  { id: 'margens', badge: 'MAR', title: 'Margens MG & MF + Tarefa', subtitle: 'Interativo • Ajuste de K', group: 'ferramenta' },
+  { id: 'a22-ex1', badge: '01', title: 'Exemplo 1 (Slide 11)', subtitle: 'K crítico por Nyquist (P = 0)', group: 'exercicio' },
+  { id: 'a22-ex2', badge: '02', title: 'Tarefa (Slide 17)', subtitle: 'Achar K exato para MF = 45°', group: 'exercicio' }
+];
 
 const ATIVIDADE2_FTS = [
   {
@@ -46,6 +55,7 @@ const TAREFA_K_VALUES = [12, 24, 48, 120];
 
 export const Aula22PolarNyquistView: React.FC = () => {
   const [subTab, setSubTab] = useState<SubTab22>('polar');
+  const [activeSideId, setActiveSideId] = useState<SidebarItem22>('nyquist');
   const [selectedAtiv2, setSelectedAtiv2] = useState<string>('g1');
   const [nyquistEx1K, setNyquistEx1K] = useState<number>(100);
   const [nyquistEx2K, setNyquistEx2K] = useState<number>(2.0);
@@ -129,8 +139,7 @@ export const Aula22PolarNyquistView: React.FC = () => {
             {(
               [
                 ['polar', 'Gráfico Polar (Slides 1–14)'],
-                ['nyquist', 'Critério de Nyquist (Z = N + P)'],
-                ['margens', 'Margens MG & MF + Tarefa']
+                ['pratica', 'Nyquist, Margens & Exercícios']
               ] as [SubTab22, string][]
             ).map(([id, label]) => (
               <button
@@ -275,9 +284,16 @@ export const Aula22PolarNyquistView: React.FC = () => {
         </div>
       )}
 
-      {/* SUB-ABA 2: CRITÉRIO DE NYQUIST */}
-      {subTab === 'nyquist' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* SUB-ABA 2: NYQUIST, MARGENS & EXERCÍCIOS (LISTA LATERAL À ESQUERDA) */}
+      {subTab === 'pratica' && (
+        <P3SidebarWorkspace
+          headerLabel="AULA 22 · NYQUIST"
+          items={SIDEBAR_ITEMS_22}
+          activeId={activeSideId}
+          onSelect={id => setActiveSideId(id as SidebarItem22)}
+        >
+          {activeSideId === 'nyquist' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <section style={cardStyle}>
             <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
               Slides 4 a 10 • Princípio do Argumento e Critério de Estabilidade de Nyquist
@@ -370,12 +386,11 @@ export const Aula22PolarNyquistView: React.FC = () => {
               <PolarNyquistSvg points={ex2Pts} showMirror showUnitCircle showCriticalPoint bounds={3.2} height={280} />
             </section>
           </div>
-        </div>
-      )}
+            </div>
+          )}
 
-      {/* SUB-ABA 3: MARGENS MG & MF + TAREFA */}
-      {subTab === 'margens' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {activeSideId === 'margens' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <section style={cardStyle}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
               <div>
@@ -535,11 +550,25 @@ wg = 2*%pi*fg; wf = 2*%pi*ff // rad/s`}
             </section>
           </div>
 
-          <AlgebraicStepsAccordion
-            sectionTitle="Resolução Algébrica — K crítico por Nyquist e K exato para MF = 45°"
-            exercises={AULA22_ALGEBRAIC_EXERCISES}
-          />
-        </div>
+            </div>
+          )}
+
+          {activeSideId === 'a22-ex1' && (
+            <SingleAlgebraicExerciseView
+              key="a22-ex1"
+              badge="AULA 22 · SLIDE 11 · NYQUIST"
+              exercise={AULA22_ALGEBRAIC_EXERCISES[0]}
+            />
+          )}
+
+          {activeSideId === 'a22-ex2' && (
+            <SingleAlgebraicExerciseView
+              key="a22-ex2"
+              badge="AULA 22 · SLIDE 17 · TAREFA MARGENS"
+              exercise={AULA22_ALGEBRAIC_EXERCISES[1]}
+            />
+          )}
+        </P3SidebarWorkspace>
       )}
     </div>
   );

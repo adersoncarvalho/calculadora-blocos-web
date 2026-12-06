@@ -3842,3 +3842,14 @@ body.light-theme .global-navbar.scrolled {
 
 
 
+
+/* Layout Master-Detail responsivo para Exercícios P3 (Aulas 21 a 24) */
+@media (max-width: 920px) {
+  .p3-master-detail-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .p3-master-detail-grid aside {
+    position: static !important;
+    max-height: 280px !important;
+  }
+}

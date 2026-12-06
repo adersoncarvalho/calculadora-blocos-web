@@ -7,12 +7,21 @@ import { parseRatExpr } from '@/core/algebra/parser';
 import { ratToLatex } from '@/core/algebra/rational';
 import { buildClosedLoopTf, simulateInputResponseRK4 } from '@/features/controllers/controllersData';
 import { BodeChartSvg } from './BodeChartSvg';
-import { AlgebraicStepsAccordion } from './AlgebraicStepsAccordion';
 import { AULA23_ALGEBRAIC_EXERCISES } from './p3AlgebraicStepsData';
+import { P3SidebarItem, P3SidebarWorkspace } from './P3SidebarWorkspace';
+import { SingleAlgebraicExerciseView } from './SingleAlgebraicExerciseView';
 import { analyzeBodeSystem } from './bodeEngine';
 import { designPByBode } from './frequencyDesignEngine';
 
-type SubTab23 = 'teoria' | 'projetista' | 'exercicios';
+type SubTab23 = 'teoria' | 'pratica';
+type SidebarItem23 = 'projetista' | 'a23-ex1' | 'a23-ex2' | 'a23-ex3';
+
+const SIDEBAR_ITEMS_23: P3SidebarItem[] = [
+  { id: 'projetista', badge: 'PRJ', title: 'Projetista Interativo de P', subtitle: 'Bode • Passos 0 a 6 + φdef', group: 'ferramenta' },
+  { id: 'a23-ex1', badge: '01', title: 'Exercício 1 (Slide 27/29)', subtitle: 'G = 1/[s(s+2)(s+5)] • Mp≤15%', group: 'exercicio' },
+  { id: 'a23-ex2', badge: '02', title: 'Exercício 2 (Slide 27/30)', subtitle: 'G = 1/[s(s+2)(s+8)] • Mp≤10%', group: 'exercicio' },
+  { id: 'a23-ex3', badge: '03', title: 'Exercício 3 (Slide 28/31)', subtitle: 'Planta Tipo 0 • PI + Amp-Op', group: 'exercicio' }
+];
 
 const PRESETS_A23 = [
   {
@@ -69,6 +78,7 @@ const TIPO0_TABLE = [
 
 export const Aula23ProjetoPBodeView: React.FC = () => {
   const [subTab, setSubTab] = useState<SubTab23>('teoria');
+  const [activeSideId, setActiveSideId] = useState<SidebarItem23>('projetista');
   const [plantExpr, setPlantExpr] = useState<string>('1/(s*(s+4)*(s+10))');
   const [mpPercent, setMpPercent] = useState<number>(10);
   const [tsStr, setTsStr] = useState<string>('');
@@ -184,8 +194,7 @@ show_margins(L);`;
             {(
               [
                 ['teoria', 'Relações & Método (Slides 1–17)'],
-                ['projetista', 'Projetista Interativo de P (Bode)'],
-                ['exercicios', 'Exercícios 1, 2 e 3 (Gabaritos)']
+                ['pratica', 'Projetista Interativo & Exercícios (1, 2 e 3)']
               ] as [SubTab23, string][]
             ).map(([id, label]) => (
               <button
@@ -308,9 +317,16 @@ show_margins(L);`;
         </div>
       )}
 
-      {/* SUB-ABA 2: PROJETISTA INTERATIVO DE P PELO BODE */}
-      {subTab === 'projetista' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* SUB-ABA 2: PROJETISTA INTERATIVO & EXERCÍCIOS 1, 2 E 3 (LISTA LATERAL À ESQUERDA) */}
+      {subTab === 'pratica' && (
+        <P3SidebarWorkspace
+          headerLabel="AULA 23 · PROJETO P"
+          items={SIDEBAR_ITEMS_23}
+          activeId={activeSideId}
+          onSelect={id => setActiveSideId(id as SidebarItem23)}
+        >
+          {activeSideId === 'projetista' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <section style={cardStyle}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
               {PRESETS_A23.map(p => (
@@ -691,96 +707,73 @@ show_margins(L);`;
               </section>
             </>
           )}
-        </div>
-      )}
-
-      {/* SUB-ABA 3: EXERCÍCIOS 1, 2 E 3 (SLIDES 27–31) */}
-      {subTab === 'exercicios' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <section style={cardStyle}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
-            <div>
-              <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
-                Slides 27 a 31 • Exercícios Propostos com Gabaritos
-              </div>
-              <h3 style={{ margin: '3px 0 0 0', fontSize: '1.05rem' }}>Treino de Projeto P, Deficiência de Fase e Planta Tipo 0</h3>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowExAnswers(prev => !prev)}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '5px',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: showExAnswers ? '#0d9488' : 'var(--code-bg)',
-                color: showExAnswers ? '#fff' : 'var(--primary)',
-                border: '1px solid var(--card-border)'
-              }}
-            >
-              {showExAnswers ? 'Ocultar gabaritos' : 'Revelar gabaritos'}
-            </button>
-          </div>
+          )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '14px' }}>
-            {/* Exercício 1 */}
-            <div style={{ padding: '12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', fontSize: '0.82rem', lineHeight: 1.55 }}>
-              <strong>Exercício 1:</strong> <MathView math="G(s) = \dfrac{1}{s(s+2)(s+5)}" inline />
-              <ul style={{ margin: '6px 0', paddingLeft: '18px' }}>
-                <li>a) Projete P para <MathView math="M_p \le 15\%" inline /> (K, MF, MG, <MathView math="t_s" inline /> e erro à rampa).</li>
-                <li>b) Qual controlador usar para <MathView math="t_s \le 4\text{ s}" inline />? E para <MathView math="t_s \le 8\text{ s}" inline />?</li>
-              </ul>
-              {showExAnswers && (
-                <div style={{ marginTop: '8px', padding: '8px', background: 'var(--card-bg)', borderRadius: '5px', border: '1px solid var(--card-border)' }}>
+          {activeSideId === 'a23-ex1' && (
+            <SingleAlgebraicExerciseView
+              key="a23-ex1"
+              badge="AULA 23 · SLIDES 27 E 29"
+              exercise={AULA23_ALGEBRAIC_EXERCISES[0]}
+              promptNode={
+                <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                  <li>a) Projete P para <MathView math="M_p \le 15\%" inline /> (informe <MathView math="K, MF, MG, t_s" inline /> e erro à rampa).</li>
+                  <li>b) Qual controlador usar para <MathView math="t_s \le 4\text{ s}" inline />? E para <MathView math="t_s \le 8\text{ s}" inline />?</li>
+                </ul>
+              }
+              gabaritoNode={
+                <div>
                   <div><strong>a)</strong> Tipo 1; <MathView math="\zeta = 0{,}517,\; MF = 53{,}2^\circ,\; \omega_c = 0{,}969,\; K = 10{,}97\;(20{,}8\text{ dB})" inline />; <MathView math="MG = 16{,}1\text{ dB}" inline /> (<MathView math="\omega_{180} = 3{,}16" inline />); <MathView math="M_p = 14{,}7\%,\; t_s = 5{,}77\text{ s},\; K_{\text{vel}} = 1{,}10,\; e_{\text{rampa}} = 0{,}91" inline />.</div>
                   <div style={{ marginTop: '4px' }}><strong>b)</strong> <MathView math="t_s \le 4\text{ s}" inline />: <MathView math="\omega_{c,\text{des}} = 1{,}50,\; \varphi_{\text{def}} = +16{,}7^\circ \Rightarrow" inline /> <strong>Avanço</strong>. <MathView math="t_s \le 8\text{ s}" inline />: <MathView math="\omega_{c,\text{des}} = 0{,}75,\; \varphi_{\text{def}} = -7{,}8^\circ \Rightarrow" inline /> <strong>P basta</strong>.</div>
                 </div>
-              )}
-            </div>
+              }
+            />
+          )}
 
-            {/* Exercício 2 */}
-            <div style={{ padding: '12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', fontSize: '0.82rem', lineHeight: 1.55 }}>
-              <strong>Exercício 2:</strong> <MathView math="G(s) = \dfrac{1}{s(s+2)(s+8)}" inline />, <MathView math="M_p \le 10\%" inline />
-              <ul style={{ margin: '6px 0', paddingLeft: '18px' }}>
-                <li>a) Projete P.</li>
-                <li>b) Calcule <MathView math="\varphi_{\text{def}}" inline /> para <MathView math="t_s \le 6\text{ s}" inline /> e <MathView math="t_s \le 3\text{ s}" inline />.</li>
-                <li>c) Com <MathView math="t_s \le 6\text{ s}" inline /> e <MathView math="e_{\text{rampa}} \le 0{,}2" inline />, P serve?</li>
-              </ul>
-              {showExAnswers && (
-                <div style={{ marginTop: '8px', padding: '8px', background: 'var(--card-bg)', borderRadius: '5px', border: '1px solid var(--card-border)' }}>
+          {activeSideId === 'a23-ex2' && (
+            <SingleAlgebraicExerciseView
+              key="a23-ex2"
+              badge="AULA 23 · SLIDES 27 E 30"
+              exercise={AULA23_ALGEBRAIC_EXERCISES[1]}
+              promptNode={
+                <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                  <li>a) Projete P para <MathView math="M_p \le 10\%" inline />.</li>
+                  <li>b) Calcule <MathView math="\varphi_{\text{def}}" inline /> para <MathView math="t_s \le 6\text{ s}" inline /> e <MathView math="t_s \le 3\text{ s}" inline />.</li>
+                  <li>c) Com <MathView math="t_s \le 6\text{ s}" inline /> e <MathView math="e_{\text{rampa}} \le 0{,}2" inline />, P serve?</li>
+                </ul>
+              }
+              gabaritoNode={
+                <div>
                   <div><strong>a)</strong> <MathView math="MF = 58{,}6^\circ,\; \omega_c = 0{,}925,\; K = 16{,}4\;(24{,}3\text{ dB}),\; MG = 19{,}8\text{ dB}\;(\omega_{180}=4)" inline />; <MathView math="M_p = 9{,}3\%,\; t_s = 4{,}36\text{ s},\; e_{\text{rampa}} = 0{,}975" inline />.</div>
                   <div style={{ marginTop: '4px' }}><strong>b)</strong> <MathView math="t_s \le 6\text{ s}" inline />: <MathView math="\varphi_{\text{def}} = -3{,}4^\circ" inline /> (<strong>P</strong>). <MathView math="t_s \le 3\text{ s}" inline />: <MathView math="\varphi_{\text{def}} = +19{,}2^\circ" inline /> (<strong>Avanço</strong>).</div>
                   <div style={{ marginTop: '4px' }}><strong>c)</strong> <MathView math="K_{\text{vel}} = 5 \Rightarrow K = 80" inline /> dá <MathView math="MF = 16{,}8^\circ,\; M_p = 62\%" inline /> (não serve). Como <MathView math="\varphi_{\text{def}} \le 0" inline />, usar <strong>Atraso ou PI</strong>.</div>
                 </div>
-              )}
-            </div>
+              }
+            />
+          )}
 
-            {/* Exercício 3 */}
-            <div style={{ padding: '12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', fontSize: '0.82rem', lineHeight: 1.55 }}>
-              <strong>Exercício 3 (Tipo 0):</strong> <MathView math="G(s) = \dfrac{10}{(s+1)(s+4)(s+10)}" inline />, <MathView math="M_p \le 10\%,\; e_P \le 2\%" inline />
-              <ul style={{ margin: '6px 0', paddingLeft: '18px' }}>
-                <li>a) Teste P pela MF e calcule <MathView math="e_P" inline />.</li>
-                <li>b–c) Projete PI cancelando o polo lento (<MathView math="z_i = \dfrac{1}{1{,}1}" inline />) e simule.</li>
-                <li>d) Calcule <MathView math="R_1" inline /> e <MathView math="R_2" inline /> para <MathView math="C = 10\,\mu\text{F}" inline />.</li>
-              </ul>
-              {showExAnswers && (
-                <div style={{ marginTop: '8px', padding: '8px', background: 'var(--card-bg)', borderRadius: '5px', border: '1px solid var(--card-border)' }}>
+          {activeSideId === 'a23-ex3' && (
+            <SingleAlgebraicExerciseView
+              key="a23-ex3"
+              badge="AULA 23 · SLIDES 28 E 31 · TIPO 0"
+              exercise={AULA23_ALGEBRAIC_EXERCISES[2]}
+              promptNode={
+                <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                  <li>a) Teste P pela MF (<MathView math="M_p \le 10\%,\; e_P \le 2\%" inline />) e calcule <MathView math="e_P" inline />.</li>
+                  <li>b–c) Projete PI cancelando o polo lento (<MathView math="z_i = \dfrac{1}{1{,}1}" inline />) e simule.</li>
+                  <li>d) Calcule <MathView math="R_1" inline /> e <MathView math="R_2" inline /> para <MathView math="C = 10\,\mu\text{F}" inline />.</li>
+                </ul>
+              }
+              gabaritoNode={
+                <div>
                   <div><strong>a)</strong> P dá <MathView math="\omega_c = 2{,}82,\; K = 15{,}2,\; K_{\text{pos}} = 3{,}80,\; e_P = 20{,}8\%" inline /> e <MathView math="M_p = 24{,}1\%" inline /> (não serve).</div>
                   <div style={{ marginTop: '4px' }}><strong>b–c)</strong> PI com <MathView math="z_i = 0{,}909" inline />: <MathView math="\omega_c = 1{,}76,\; K_c = 7{,}97,\; MG = 17{,}2\text{ dB}" inline />; degrau: <MathView math="M_p = 8{,}9\%,\; t_s = 2{,}14\text{ s},\; e_P = 0" inline />.</div>
                   <div style={{ marginTop: '4px' }}><strong>d)</strong> <MathView math="R_2 = \dfrac{1}{z_i C} = 110\text{ k}\Omega" inline /> e <MathView math="R_1 = \dfrac{R_2}{K_c} = 13{,}8\text{ k}\Omega" inline />.</div>
                 </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <AlgebraicStepsAccordion
-          sectionTitle="Passo a Passo Algébrico Completo — Exercícios 1, 2 e 3 (Aula 23)"
-          exercises={AULA23_ALGEBRAIC_EXERCISES}
-          defaultOpenAll
-        />
-        </div>
+              }
+            />
+          )}
+        </P3SidebarWorkspace>
       )}
     </div>
   );
