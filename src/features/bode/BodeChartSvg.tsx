@@ -279,7 +279,7 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
   };
 
   const effectiveHighlightW = hideValues ? null : highlightW;
-  const activeW = hideValues ? pinnedW : (hoverW ?? pinnedW ?? effectiveHighlightW);
+  const activeW = hoverW ?? pinnedW ?? effectiveHighlightW;
 
   const hoverReadouts = useMemo(() => {
     if (activeW === null) return [];
@@ -962,7 +962,7 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
           </g>
         )}
 
-        {/* CURSOR INTERATIVO (hover sutil no modo treino, completo no modo normal) */}
+        {/* CURSOR INTERATIVO (mostra linha + valores ao vivo no ganho e na fase, inclusive no modo treino) */}
         {hoverW !== null && hoverW >= wMin && hoverW <= wMax && (
           <g>
             <line
@@ -971,35 +971,105 @@ export const BodeChartSvg: React.FC<BodeChartSvgProps> = ({
               x2={xOf(hoverW)}
               y2={totalH - padB}
               stroke="var(--primary)"
-              strokeOpacity={hideValues ? 0.55 : 0.9}
+              strokeOpacity="0.9"
               strokeWidth="1.2"
               strokeDasharray="3 2"
             />
-            {!hideValues &&
-              hoverReadouts.map(r => (
+            <text
+              x={Math.min(Math.max(xOf(hoverW), padL + 42), W - padR - 46)}
+              y={padT - 4}
+              textAnchor="middle"
+              fontSize="9"
+              fontWeight="700"
+              fill="var(--primary)"
+            >
+              {isHz
+                ? `${(hoverW / TWO_PI) >= 10 ? (hoverW / TWO_PI).toFixed(1) : (hoverW / TWO_PI).toFixed(3)} Hz`
+                : `${hoverW >= 10 ? hoverW.toFixed(1) : hoverW.toFixed(2)} rad/s`}
+            </text>
+            {hoverReadouts.map((r, idx) => {
+              const hx = xOf(hoverW);
+              const isPrimary = idx === hoverReadouts.length - 1;
+              const labelOnLeft = hx > W - padR - 78;
+              const labelX = labelOnLeft ? hx - 6 : hx + 6;
+              const labelAnchor = labelOnLeft ? 'end' : 'start';
+              return (
                 <g key={`dot-${r.id}`}>
                   {showMag && r.val?.magDb !== undefined && (
-                    <circle
-                      cx={xOf(hoverW)}
-                      cy={yMag(r.val.magDb)}
-                      r="4"
-                      fill={r.color}
-                      stroke="var(--card-bg)"
-                      strokeWidth="1.5"
-                    />
+                    <>
+                      {isPrimary && (
+                        <>
+                          <line
+                            x1={padL}
+                            y1={yMag(r.val.magDb)}
+                            x2={hx}
+                            y2={yMag(r.val.magDb)}
+                            stroke="var(--primary)"
+                            strokeOpacity="0.45"
+                            strokeWidth="1"
+                            strokeDasharray="3 3"
+                          />
+                          <text
+                            x={labelX}
+                            y={Math.max(magTop + 11, yMag(r.val.magDb) - 5)}
+                            textAnchor={labelAnchor}
+                            fontSize="9.5"
+                            fontWeight="700"
+                            fill="var(--text)"
+                          >
+                            {r.val.magDb.toFixed(1)} dB
+                          </text>
+                        </>
+                      )}
+                      <circle
+                        cx={hx}
+                        cy={yMag(r.val.magDb)}
+                        r="4"
+                        fill={r.color}
+                        stroke="var(--card-bg)"
+                        strokeWidth="1.5"
+                      />
+                    </>
                   )}
                   {showPhase && r.val?.phaseDeg !== undefined && (
-                    <circle
-                      cx={xOf(hoverW)}
-                      cy={yPhase(r.val.phaseDeg)}
-                      r="4"
-                      fill={r.color}
-                      stroke="var(--card-bg)"
-                      strokeWidth="1.5"
-                    />
+                    <>
+                      {isPrimary && (
+                        <>
+                          <line
+                            x1={padL}
+                            y1={yPhase(r.val.phaseDeg)}
+                            x2={hx}
+                            y2={yPhase(r.val.phaseDeg)}
+                            stroke="var(--primary)"
+                            strokeOpacity="0.45"
+                            strokeWidth="1"
+                            strokeDasharray="3 3"
+                          />
+                          <text
+                            x={labelX}
+                            y={Math.max(phaseTop + 11, yPhase(r.val.phaseDeg) - 5)}
+                            textAnchor={labelAnchor}
+                            fontSize="9.5"
+                            fontWeight="700"
+                            fill="var(--text)"
+                          >
+                            {r.val.phaseDeg.toFixed(1)}°
+                          </text>
+                        </>
+                      )}
+                      <circle
+                        cx={hx}
+                        cy={yPhase(r.val.phaseDeg)}
+                        r="4"
+                        fill={r.color}
+                        stroke="var(--card-bg)"
+                        strokeWidth="1.5"
+                      />
+                    </>
                   )}
                 </g>
-              ))}
+              );
+            })}
           </g>
         )}
 

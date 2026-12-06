@@ -4,7 +4,11 @@ import React, { useMemo, useState } from 'react';
 import { MathView } from '@/components/MathView';
 import { BodeChartSvg } from './BodeChartSvg';
 import { analyzeBodeSystem, evaluateBodeAt } from './bodeEngine';
+import { computeStabilityMargins } from './frequencyDesignEngine';
 import { SolvedAlgebraicExercise } from './p3AlgebraicStepsData';
+
+const SCILAB_W_MIN = 1e-3 * 2 * Math.PI;
+const SCILAB_W_MAX = 1e3 * 2 * Math.PI;
 
 interface SingleAlgebraicExerciseViewProps {
   badge: string;
@@ -21,6 +25,8 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
 }) => {
   const [showSteps, setShowSteps] = useState<boolean>(true);
   const [showGabarito, setShowGabarito] = useState<boolean>(true);
+  const [bode1Unit, setBode1Unit] = useState<'rad/s' | 'Hz'>('rad/s');
+  const [bode2Unit, setBode2Unit] = useState<'Hz' | 'rad/s'>('Hz');
 
   const bodeData = useMemo(() => {
     const cfg = exercise.bodeConfig;
@@ -28,11 +34,18 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
     const wMin = cfg.wMin ?? 0.1;
     const wMax = cfg.wMax ?? 100;
     const plant = analyzeBodeSystem(cfg.plantExpr, wMin, wMax, 280);
+    const plantScilab = analyzeBodeSystem(cfg.plantExpr, SCILAB_W_MIN, SCILAB_W_MAX, 360);
     const pointAtMarker = plant.valid ? evaluateBodeAt(cfg.plantExpr, cfg.markerW) : null;
     const comp = cfg.compensatedExpr
       ? analyzeBodeSystem(cfg.compensatedExpr, wMin, wMax, 280)
       : null;
-    return { cfg, wMin, wMax, plant, pointAtMarker, comp };
+    const compScilab = cfg.compensatedExpr
+      ? analyzeBodeSystem(cfg.compensatedExpr, SCILAB_W_MIN, SCILAB_W_MAX, 360)
+      : null;
+    const compMargins = cfg.compensatedExpr
+      ? computeStabilityMargins(cfg.compensatedExpr)
+      : null;
+    return { cfg, wMin, wMax, plant, plantScilab, pointAtMarker, comp, compScilab, compMargins };
   }, [exercise.bodeConfig]);
 
   return (
@@ -227,20 +240,48 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
                       para usar no próximo passo
                     </span>
                   }
+                  freqUnit={bode1Unit}
+                  headerExtra={
+                    <div style={{ display: 'inline-flex', gap: '4px' }}>
+                      {(['rad/s', 'Hz'] as const).map(u => (
+                        <button
+                          key={u}
+                          type="button"
+                          onClick={() => setBode1Unit(u)}
+                          style={{
+                            padding: '2px 8px',
+                            fontSize: '0.7rem',
+                            fontWeight: 700,
+                            borderRadius: '4px',
+                            cursor: 'pointer',
+                            background: bode1Unit === u ? 'var(--primary)' : 'var(--code-bg)',
+                            color: bode1Unit === u ? '#fff' : 'var(--text-muted)',
+                            border: '1px solid var(--card-border)'
+                          }}
+                        >
+                          {u === 'Hz' ? 'Hz (Scilab)' : 'rad/s'}
+                        </button>
+                      ))}
+                    </div>
+                  }
                   series={[
                     {
                       id: `${exercise.id}-k1`,
                       label: bodeData.cfg.plantLabel ?? 'G(s) (K = 1)',
                       color: '#0284c7',
-                      points: bodeData.plant.points
+                      points: (bode1Unit === 'Hz' && bodeData.plantScilab.valid ? bodeData.plantScilab : bodeData.plant).points
                     }
                   ]}
-                  wMin={bodeData.wMin}
-                  wMax={bodeData.wMax}
+                  wMin={bode1Unit === 'Hz' ? SCILAB_W_MIN : bodeData.wMin}
+                  wMax={bode1Unit === 'Hz' ? SCILAB_W_MAX : bodeData.wMax}
+                  phaseTargetDeg={bodeData.pointAtMarker?.phaseDeg ?? null}
                   markers={[
                     {
                       w: bodeData.cfg.markerW,
-                      label: bodeData.cfg.markerLabel,
+                      label:
+                        bode1Unit === 'Hz'
+                          ? `f = ${(bodeData.cfg.markerW / (2 * Math.PI)).toFixed(3)} Hz`
+                          : bodeData.cfg.markerLabel,
                       color: '#d97706'
                     }
                   ]}
@@ -319,35 +360,100 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
             </React.Fragment>
           ))}
 
-          {/* 2º BODE — Malha Compensada (Antes × Depois) no final do exercício */}
+          {/* 2º BODE — Malha Compensada (Scilab show_margins ou Antes × Depois) */}
           {bodeData && bodeData.plant.valid && bodeData.comp && bodeData.comp.valid && (
             <BodeChartSvg
-              title="2º Bode — Comparação Final (Planta K = 1 vs Malha Compensada)"
-              series={[
-                {
-                  id: `${exercise.id}-before`,
-                  label: bodeData.cfg.plantLabel ?? 'Antes: G(s) (K = 1)',
-                  color: '#64748b',
-                  dashed: true,
-                  points: bodeData.plant.points
-                },
-                {
-                  id: `${exercise.id}-after`,
-                  label: bodeData.cfg.compensatedLabel ?? 'Depois: L(s) = C(s)·G(s)',
-                  color: '#10b981',
-                  points: bodeData.comp.points
-                }
-              ]}
-              wMin={bodeData.wMin}
-              wMax={bodeData.wMax}
-              markers={[
-                {
-                  w: bodeData.cfg.markerW,
-                  label: bodeData.cfg.markerLabel,
-                  color: '#d97706'
-                }
-              ]}
-              highlightW={bodeData.cfg.markerW}
+              title={
+                bode2Unit === 'Hz'
+                  ? '2º Bode — show_margins(L) igual ao Scilab (Malha Compensada)'
+                  : '2º Bode — Comparação Final (Planta K = 1 vs Malha Compensada)'
+              }
+              freqUnit={bode2Unit}
+              headerExtra={
+                <div style={{ display: 'inline-flex', gap: '4px' }}>
+                  {(['Hz', 'rad/s'] as const).map(u => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => setBode2Unit(u)}
+                      style={{
+                        padding: '2px 8px',
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        background: bode2Unit === u ? 'var(--primary)' : 'var(--code-bg)',
+                        color: bode2Unit === u ? '#fff' : 'var(--text-muted)',
+                        border: '1px solid var(--card-border)'
+                      }}
+                    >
+                      {u === 'Hz' ? 'Scilab (Hz)' : 'Slides (rad/s)'}
+                    </button>
+                  ))}
+                </div>
+              }
+              series={
+                bode2Unit === 'Hz' && bodeData.compScilab?.valid
+                  ? [
+                      {
+                        id: `${exercise.id}-after-scilab`,
+                        label: bodeData.cfg.compensatedLabel ?? 'L(s) = C(s)·G(s)',
+                        color: '#e2e8f0',
+                        strokeWidth: 2,
+                        points: bodeData.compScilab.points
+                      }
+                    ]
+                  : [
+                      {
+                        id: `${exercise.id}-before`,
+                        label: bodeData.cfg.plantLabel ?? 'Antes: G(s) (K = 1)',
+                        color: '#64748b',
+                        dashed: true,
+                        points: bodeData.plant.points
+                      },
+                      {
+                        id: `${exercise.id}-after`,
+                        label: bodeData.cfg.compensatedLabel ?? 'Depois: L(s) = C(s)·G(s)',
+                        color: '#10b981',
+                        points: bodeData.comp.points
+                      }
+                    ]
+              }
+              wMin={bode2Unit === 'Hz' ? SCILAB_W_MIN : bodeData.wMin}
+              wMax={bode2Unit === 'Hz' ? SCILAB_W_MAX : bodeData.wMax}
+              magRange={bode2Unit === 'Hz' ? [-200, 50] : undefined}
+              scilabMargins={
+                bodeData.compMargins?.valid
+                  ? {
+                      wc: bodeData.compMargins.wc,
+                      w180: bodeData.compMargins.w180,
+                      mfDeg: bodeData.compMargins.phaseMarginDeg,
+                      mgDb: bodeData.compMargins.gainMarginDb,
+                      magAtW180Db:
+                        bodeData.compMargins.gainMarginDb !== null &&
+                        Number.isFinite(bodeData.compMargins.gainMarginDb)
+                          ? -bodeData.compMargins.gainMarginDb
+                          : null,
+                      phaseAtWcDeg:
+                        bodeData.compMargins.phaseMarginDeg !== null &&
+                        Number.isFinite(bodeData.compMargins.phaseMarginDeg)
+                          ? -180 + bodeData.compMargins.phaseMarginDeg
+                          : null
+                    }
+                  : null
+              }
+              markers={
+                bode2Unit === 'Hz'
+                  ? []
+                  : [
+                      {
+                        w: bodeData.cfg.markerW,
+                        label: bodeData.cfg.markerLabel,
+                        color: '#d97706'
+                      }
+                    ]
+              }
+              highlightW={bode2Unit === 'Hz' ? null : bodeData.cfg.markerW}
             />
           )}
 
