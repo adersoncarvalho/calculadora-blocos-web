@@ -861,14 +861,14 @@ mprintf("K=%.2f | alfa=%.3f | T=%.3f | MF=%.1f deg | MG=%.1f dB\\n", K, alfa, T,
                               block
                             />
 
-                            <div style={subLabel}>6.2 Margem de Ganho (MG ≥ 6 dB)</div>
+                            <div style={subLabel}>6.2 Margem de Ganho (MG ≥ 6 dB) — leitura direta no 2º Bode</div>
                             {hasFiniteMg && m.w180 !== null && m.magAtW180 !== null && m.gainMarginDb !== null && magL180Db !== null ? (
                               <>
                                 <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                                  Onde a fase cruza <MathView math="-180^\circ" inline /> (<MathView math={`\\omega_{180} = ${fmtPt(m.w180, 2)}\\text{ rad/s}`} inline />, ou <MathView math={`f_{180} = ${fmtPt(m.w180 / (2 * Math.PI), 3)}\\text{ Hz}`} inline />), lê-se <MathView math={`|L(j\\omega_{180})| = ${fmtPt(m.magAtW180, 4)}`} inline /> (<MathView math={`${fmtPt(magL180Db, 1)}\\text{ dB}`} inline />):
+                                  No <strong>2º Bode abaixo</strong> (<code>show_margins(L)</code>), olhe onde a fase cruza <MathView math="-180^\circ" inline /> (linha vermelha) e leia a barra vermelha até <MathView math="0\text{ dB}" inline />:
                                 </div>
                                 <MathView
-                                  math={`MG = -20\\log_{10}|L(j\\omega_{180})| = -20\\log_{10}(${fmtPt(m.magAtW180, 4)}) = -(${fmtPt(magL180Db, 1)}\\text{ dB}) = ${fmtPt(m.gainMarginDb, 1)}\\text{ dB}`}
+                                  math={`\\omega_{180} = ${fmtPt(m.w180, 2)}\\text{ rad/s} \\;\\bigl(f_{180} = ${fmtPt(m.w180 / (2 * Math.PI), 2)}\\text{ Hz}\\bigr), \\quad |L(j\\omega_{180})|_{\\text{dB}} = ${fmtPt(magL180Db, 1)}\\text{ dB} \\;\\Rightarrow\\; MG = ${fmtPt(m.gainMarginDb, 1)}\\text{ dB}`}
                                   block
                                 />
                               </>
