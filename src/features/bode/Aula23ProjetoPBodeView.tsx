@@ -796,35 +796,145 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                       })()}
 
                       {/* PASSO 6 */}
-                      {design.gainK !== null && (
-                        <div style={{ ...stepBox, borderLeftColor: '#10b981' }}>
-                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 6 — Verificação de Margem de Ganho (MG) e Erro Estacionário</div>
+                      {design.gainK !== null && (() => {
+                        const fmtPt = (n: number, dec: number) => n.toFixed(dec).replace('.', '{,}');
+                        const w180 = design.margins?.w180 ?? null;
+                        const magL180 = design.margins?.magAtW180 ?? null;
+                        const mgDb = design.margins?.gainMarginDb ?? null;
+                        const mgLin = design.margins?.gainMarginLinear ?? null;
+                        const hasFiniteMg = w180 !== null && magL180 !== null && mgDb !== null && Number.isFinite(mgDb);
+                        const magG180 = hasFiniteMg && design.gainK > 0 ? magL180 / design.gainK : null;
+                        const magG180Db = magG180 !== null && magG180 > 0 ? 20 * Math.log10(magG180) : null;
+                        const magL180Db = hasFiniteMg ? -mgDb : null;
+                        const f180 = w180 !== null ? w180 / (2 * Math.PI) : null;
+                        const kPlantStatic = bodeK1.valid ? Math.abs(bodeK1.bodeGainK) : null;
+                        const plantAtW180Latex = w180 !== null
+                          ? plantLatex
+                              .split(/(\\[a-zA-Z]+)/g)
+                              .map((part, i) => {
+                                if (i % 2 === 1) return part;
+                                const jw = `j${fmtPt(w180, 2)}`;
+                                return part
+                                  .replace(/\bs(?=\^)/g, `(${jw})`)
+                                  .replace(/\bs(?=\()/g, `(${jw})`)
+                                  .replace(/\bs\b/g, jw);
+                              })
+                              .join('')
+                          : '';
+                        return (
+                          <div style={{ ...stepBox, borderLeftColor: '#10b981' }}>
+                            <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 6 — Verificação de Margem de Ganho (MG) e Erro Estacionário</div>
 
-                          <div style={subLabel}>6.1 Margem de Ganho (MG ≥ 6 dB)</div>
-                          <MathView
-                            math={
-                              design.margins?.gainMarginDb !== null && Number.isFinite(design.margins?.gainMarginDb)
-                                ? `\\omega_{180} = ${design.margins?.w180?.toFixed(2)}\\text{ rad/s}, \\quad MG = -20\\log_{10}|L(j\\omega_{180})| = ${design.margins?.gainMarginDb?.toFixed(1)}\\text{ dB}`
-                                : `\\text{Fase nunca atinge } -180^\\circ \\;\\Rightarrow\\; MG = \\infty`
-                            }
-                            block
-                          />
-
-                          {design.steadyStateError !== null && design.kErrorConst !== null && (
-                            <>
-                              <div style={subLabel}>6.2 Constante e Erro Estacionário</div>
+                            <div style={subLabel}>6.1 Margem de Ganho (MG ≥ 6 dB)</div>
+                            {hasFiniteMg && magG180 !== null && magG180Db !== null && magL180Db !== null && f180 !== null ? (
+                              <>
+                                <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                                  <strong>1) Frequência de cruzamento de fase (<MathView math="\omega_{180}" inline />):</strong> é a frequência onde a curva de fase do Bode cruza <MathView math="-180^\circ" inline /> (como <MathView math="K > 0" inline /> não altera a fase, <MathView math="\angle L(j\omega_{180}) = \angle G(j\omega_{180}) = -180^\circ" inline />):
+                                </div>
+                                <MathView
+                                  math={`\\angle L(j\\omega_{180}) = -180^\\circ \\;\\Rightarrow\\; \\omega_{180} = ${fmtPt(w180, 2)}\\text{ rad/s} \\qquad \\left(f_{180} = \\dfrac{\\omega_{180}}{2\\pi} = ${fmtPt(f180, 3)}\\text{ Hz no Scilab}\\right)`}
+                                  block
+                                />
+                                <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                                  <strong>2) Módulo de <MathView math="G(s)" inline /> e de <MathView math="L(s) = K\cdot G(s)" inline /> em <MathView math={`s = j${fmtPt(w180, 2)}`} inline />:</strong>
+                                </div>
+                                <MathView
+                                  math={`G(j${fmtPt(w180, 2)}) = ${plantAtW180Latex} \\;\\Rightarrow\\; |G(j${fmtPt(w180, 2)})| = ${fmtPt(magG180, 6)} \\;\\bigl(${fmtPt(magG180Db, 2)}\\text{ dB}\\bigr)`}
+                                  block
+                                />
+                                <MathView
+                                  math={`|L(j\\omega_{180})| = K \\cdot |G(j\\omega_{180})| = ${fmtPt(design.gainK, 2)} \\cdot ${fmtPt(magG180, 6)} = ${fmtPt(magL180, 4)} \\;\\Rightarrow\\; |L(j\\omega_{180})|_{\\text{dB}} = 20\\log_{10}(${fmtPt(magL180, 4)}) = ${fmtPt(magL180Db, 1)}\\text{ dB}`}
+                                  block
+                                />
+                                <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                                  <strong>3) Margem de Ganho (distância até 0 dB em <MathView math="\omega_{180}" inline />):</strong>
+                                </div>
+                                <MathView
+                                  math={`MG = -20\\log_{10}|L(j\\omega_{180})| = -20\\log_{10}(${fmtPt(magL180, 4)}) = -(${fmtPt(magL180Db, 1)}\\text{ dB}) = ${fmtPt(mgDb, 1)}\\text{ dB}${mgLin !== null && Number.isFinite(mgLin) ? ` \\quad \\left(\\text{linear: } \\dfrac{1}{${fmtPt(magL180, 4)}} = ${fmtPt(mgLin, 2)}\\right)` : ''}`}
+                                  block
+                                />
+                                <div style={{ fontSize: '0.78rem', color: mgDb >= 6 ? '#34d399' : '#f87171', fontWeight: 600 }}>
+                                  {mgDb >= 6
+                                    ? `MG = ${mgDb.toFixed(1).replace('.', ',')} dB ≥ 6 dB → folga de ganho adequada (barra vermelha no 2º Bode).`
+                                    : `MG = ${mgDb.toFixed(1).replace('.', ',')} dB < 6 dB → margem de ganho apertada (abaixo da recomendação de 6 dB).`}
+                                </div>
+                              </>
+                            ) : (
                               <MathView
-                                math={
-                                  design.systemType === 0
-                                    ? `K_{\\text{pos}} = ${design.kErrorConst.toFixed(2)} \\;\\Rightarrow\\; e_{\\text{degrau}} = \\dfrac{1}{1 + ${design.kErrorConst.toFixed(2)}} = ${design.steadyStateError.toFixed(3)}`
-                                    : `K_{\\text{vel}} = ${design.kErrorConst.toFixed(2)} \\;\\Rightarrow\\; e_{\\text{rampa}} = \\dfrac{1}{${design.kErrorConst.toFixed(2)}} = ${design.steadyStateError.toFixed(3)}`
-                                }
+                                math={`\\text{A fase nunca cruza } -180^\\circ \\;\\Rightarrow\\; MG = \\infty \\;(\\ge 6\\text{ dB})`}
                                 block
                               />
-                            </>
-                          )}
-                        </div>
-                      )}
+                            )}
+
+                            {design.steadyStateError !== null && design.kErrorConst !== null && (
+                              <>
+                                <div style={subLabel}>6.2 Constante e Erro Estacionário (Teorema do Valor Final — Planta Tipo {design.systemType})</div>
+                                <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                                  {design.systemType === 0 ? (
+                                    <>
+                                      Como <MathView math="G(s)" inline /> é <strong>Tipo 0</strong> (sem integrador na origem), calcula-se a constante de posição <MathView math="K_{\text{pos}} = \lim_{s \to 0} L(s) = K \cdot \lim_{s \to 0} G(s)" inline />:
+                                    </>
+                                  ) : design.systemType === 1 ? (
+                                    <>
+                                      Como <MathView math="G(s)" inline /> é <strong>Tipo 1</strong> (1 integrador <MathView math="1/s" inline />), o erro ao degrau é nulo (<MathView math="e_{\text{degrau}} = 0" inline />) e calcula-se a constante de velocidade <MathView math="K_{\text{vel}} = \lim_{s \to 0} s\,L(s) = K \cdot \lim_{s \to 0} s\,G(s)" inline />:
+                                    </>
+                                  ) : (
+                                    <>
+                                      Como <MathView math="G(s)" inline /> é <strong>Tipo {design.systemType}</strong>, <MathView math="e_{\text{degrau}} = e_{\text{rampa}} = 0" inline /> e calcula-se <MathView math={`K_{\\text{acel}} = \\lim_{s \\to 0} s^{${design.systemType}} L(s) = K \\cdot \\lim_{s \\to 0} s^{${design.systemType}} G(s)`} inline />:
+                                    </>
+                                  )}
+                                </div>
+                                {design.systemType === 0 ? (
+                                  <>
+                                    <MathView
+                                      math={
+                                        kPlantStatic !== null
+                                          ? `K_{\\text{pos}} = \\lim_{s \\to 0} K\\,G(s) = K \\cdot G(0) = ${fmtPt(design.gainK, 2)} \\cdot ${fmtPt(kPlantStatic, 4)} = ${fmtPt(design.kErrorConst, 2)}`
+                                          : `K_{\\text{pos}} = \\lim_{s \\to 0} K\\,G(s) = ${fmtPt(design.kErrorConst, 2)}`
+                                      }
+                                      block
+                                    />
+                                    <MathView
+                                      math={`e_{\\text{degrau}} = \\dfrac{1}{1 + K_{\\text{pos}}} = \\dfrac{1}{1 + ${fmtPt(design.kErrorConst, 2)}} = ${fmtPt(design.steadyStateError, 3)} \\;\\bigl(${fmtPt(design.steadyStateError * 100, 1)}\\%\\bigr)`}
+                                      block
+                                    />
+                                  </>
+                                ) : design.systemType === 1 ? (
+                                  <>
+                                    <MathView
+                                      math={
+                                        kPlantStatic !== null
+                                          ? `K_{\\text{vel}} = \\lim_{s \\to 0} s\\,K\\,G(s) = K \\cdot \\lim_{s \\to 0} s\\,G(s) = ${fmtPt(design.gainK, 2)} \\cdot ${fmtPt(kPlantStatic, 4)} = ${fmtPt(design.kErrorConst, 2)}`
+                                          : `K_{\\text{vel}} = \\lim_{s \\to 0} s\\,K\\,G(s) = ${fmtPt(design.kErrorConst, 2)}`
+                                      }
+                                      block
+                                    />
+                                    <MathView
+                                      math={`e_{\\text{degrau}} = 0, \\qquad e_{\\text{rampa}} = \\dfrac{1}{K_{\\text{vel}}} = \\dfrac{1}{${fmtPt(design.kErrorConst, 2)}} = ${fmtPt(design.steadyStateError, 3)}`}
+                                      block
+                                    />
+                                  </>
+                                ) : (
+                                  <>
+                                    <MathView
+                                      math={
+                                        kPlantStatic !== null
+                                          ? `K_{\\text{acel}} = \\lim_{s \\to 0} s^{${design.systemType}} K\\,G(s) = ${fmtPt(design.gainK, 2)} \\cdot ${fmtPt(kPlantStatic, 4)} = ${fmtPt(design.kErrorConst, 2)}`
+                                          : `K_{\\text{acel}} = \\lim_{s \\to 0} s^{${design.systemType}} K\\,G(s) = ${fmtPt(design.kErrorConst, 2)}`
+                                      }
+                                      block
+                                    />
+                                    <MathView
+                                      math={`e_{\\text{degrau}} = e_{\\text{rampa}} = 0, \\qquad e_{\\text{parábola}} = \\dfrac{1}{K_{\\text{acel}}} = \\dfrac{1}{${fmtPt(design.kErrorConst, 2)}} = ${fmtPt(design.steadyStateError, 3)}`}
+                                      block
+                                    />
+                                  </>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {/* PASSO BÔNUS (OPCIONAL — NÃO COBRADO NA P3) */}
                       {design.gainK !== null && (

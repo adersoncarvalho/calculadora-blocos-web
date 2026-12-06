@@ -822,27 +822,48 @@ mprintf("K=%.2f | alfa=%.3f | T=%.3f | MF=%.1f deg | MG=%.1f dB\\n", K, alfa, T,
                       )}
 
                       {/* PASSO 6 */}
-                      {design.compensatedMargins && (
-                        <div style={{ ...stepBox, borderLeftColor: '#10b981' }}>
-                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 6 — Verificação de Margens (MF e MG) e Degrau</div>
+                      {design.compensatedMargins && (() => {
+                        const fmtPt = (n: number, dec: number) => n.toFixed(dec).replace('.', '{,}');
+                        const m = design.compensatedMargins;
+                        const hasFiniteMg = m.w180 !== null && m.magAtW180 !== null && m.gainMarginDb !== null && Number.isFinite(m.gainMarginDb);
+                        const magL180Db = hasFiniteMg && m.gainMarginDb !== null ? -m.gainMarginDb : null;
+                        return (
+                          <div style={{ ...stepBox, borderLeftColor: '#10b981' }}>
+                            <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Passo 6 — Verificação de Margens (MF e MG) e Degrau</div>
 
-                          <div style={subLabel}>6.1 Margem de Fase e Frequência de Cruzamento Compensadas</div>
-                          <MathView
-                            math={`\\omega_c = ${design.compensatedMargins.wc?.toFixed(2) ?? '—'}\\text{ rad/s}, \\qquad MF = ${design.compensatedMargins.phaseMarginDeg?.toFixed(1) ?? '—'}^\\circ`}
-                            block
-                          />
+                            <div style={subLabel}>6.1 Margem de Fase e Frequência de Cruzamento Compensadas</div>
+                            <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                              No Bode compensado <MathView math="L(s) = G_c(s)\cdot K\cdot G(s)" inline />, encontra-se <MathView math="\omega_c" inline /> onde <MathView math="|L(j\omega_c)|_{\text{dB}} = 0\text{ dB}" inline /> e calcula-se <MathView math="MF = 180^\circ + \angle L(j\omega_c)" inline />:
+                            </div>
+                            <MathView
+                              math={
+                                m.wc !== null && m.phaseAtWc !== null && m.phaseMarginDeg !== null
+                                  ? `\\omega_c = ${fmtPt(m.wc, 2)}\\text{ rad/s} \\;\\bigl(f_c = ${fmtPt(m.wc / (2 * Math.PI), 3)}\\text{ Hz}\\bigr), \\quad MF = 180^\\circ + (${fmtPt(m.phaseAtWc, 1)}^\\circ) = ${fmtPt(m.phaseMarginDeg, 1)}^\\circ`
+                                  : `\\omega_c = \\text{—}, \\qquad MF = \\text{—}`
+                              }
+                              block
+                            />
 
-                          <div style={subLabel}>6.2 Margem de Ganho (MG ≥ 6 dB)</div>
-                          <MathView
-                            math={
-                              design.compensatedMargins.gainMarginDb !== null && Number.isFinite(design.compensatedMargins.gainMarginDb)
-                                ? `\\omega_{180} = ${design.compensatedMargins.w180?.toFixed(2)}\\text{ rad/s}, \\qquad MG = ${design.compensatedMargins.gainMarginDb.toFixed(1)}\\text{ dB}`
-                                : `MG = \\infty`
-                            }
-                            block
-                          />
-                        </div>
-                      )}
+                            <div style={subLabel}>6.2 Margem de Ganho (MG ≥ 6 dB)</div>
+                            {hasFiniteMg && m.w180 !== null && m.magAtW180 !== null && m.gainMarginDb !== null && magL180Db !== null ? (
+                              <>
+                                <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                                  Onde a fase cruza <MathView math="-180^\circ" inline /> (<MathView math={`\\omega_{180} = ${fmtPt(m.w180, 2)}\\text{ rad/s}`} inline />, ou <MathView math={`f_{180} = ${fmtPt(m.w180 / (2 * Math.PI), 3)}\\text{ Hz}`} inline />), lê-se <MathView math={`|L(j\\omega_{180})| = ${fmtPt(m.magAtW180, 4)}`} inline /> (<MathView math={`${fmtPt(magL180Db, 1)}\\text{ dB}`} inline />):
+                                </div>
+                                <MathView
+                                  math={`MG = -20\\log_{10}|L(j\\omega_{180})| = -20\\log_{10}(${fmtPt(m.magAtW180, 4)}) = -(${fmtPt(magL180Db, 1)}\\text{ dB}) = ${fmtPt(m.gainMarginDb, 1)}\\text{ dB}`}
+                                  block
+                                />
+                              </>
+                            ) : (
+                              <MathView
+                                math={`\\text{A fase nunca cruza } -180^\\circ \\;\\Rightarrow\\; MG = \\infty \\;(\\ge 6\\text{ dB})`}
+                                block
+                              />
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {/* PASSO BÔNUS (OPCIONAL — NÃO COBRADO NA P3) */}
                       {design.T !== null && design.alpha !== null && design.kOverAlpha !== null && (
