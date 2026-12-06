@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { MathView } from '@/components/MathView';
+import { BodeChartSvg } from './BodeChartSvg';
+import { analyzeBodeSystem, evaluateBodeAt } from './bodeEngine';
 import { SolvedAlgebraicExercise } from './p3AlgebraicStepsData';
 
 interface SingleAlgebraicExerciseViewProps {
@@ -19,6 +21,19 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
 }) => {
   const [showSteps, setShowSteps] = useState<boolean>(true);
   const [showGabarito, setShowGabarito] = useState<boolean>(true);
+
+  const bodeData = useMemo(() => {
+    const cfg = exercise.bodeConfig;
+    if (!cfg) return null;
+    const wMin = cfg.wMin ?? 0.1;
+    const wMax = cfg.wMax ?? 100;
+    const plant = analyzeBodeSystem(cfg.plantExpr, wMin, wMax, 280);
+    const pointAtMarker = plant.valid ? evaluateBodeAt(cfg.plantExpr, cfg.markerW) : null;
+    const comp = cfg.compensatedExpr
+      ? analyzeBodeSystem(cfg.compensatedExpr, wMin, wMax, 280)
+      : null;
+    return { cfg, wMin, wMax, plant, pointAtMarker, comp };
+  }, [exercise.bodeConfig]);
 
   return (
     <article
@@ -150,9 +165,9 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
         </section>
       )}
 
-      {/* Passo a Passo Algébrico Completo */}
+      {/* Passo a Passo Algébrico Completo (com 1º Bode K=1 antes do Passo 2 e 2º Bode Compensado no final) */}
       {showSteps && (
-        <section style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <section style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div
             style={{
               fontSize: '0.73rem',
@@ -166,38 +181,114 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
           </div>
 
           {exercise.steps.map((st, idx) => (
-            <div
-              key={idx}
-              style={{
-                padding: '12px 14px',
-                borderRadius: '6px',
-                borderLeft: '3px solid var(--primary)',
-                background: 'var(--code-bg)',
-                borderTop: '1px solid var(--card-border)',
-                borderRight: '1px solid var(--card-border)',
-                borderBottom: '1px solid var(--card-border)'
-              }}
-            >
-              <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text)' }}>{st.stepTitle}</div>
-              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.55 }}>
-                {st.explanation}
+            <React.Fragment key={idx}>
+              {/* 1º BODE (Planta com K = 1) exatamente acima do passo de leitura */}
+              {bodeData && bodeData.plant.valid && idx === bodeData.cfg.insertBeforeStepIndex && (
+                <BodeChartSvg
+                  title={
+                    <span>
+                      1º Bode — Planta Pura (<MathView math="K = 1" inline />): leia aqui{' '}
+                      {bodeData.pointAtMarker && (
+                        <>
+                          <MathView
+                            math={`|G(j${bodeData.cfg.markerW.toFixed(2).replace('.', '{,}')})| = ${bodeData.pointAtMarker.magDb.toFixed(2).replace('.', '{,}')}\\text{ dB}`}
+                            inline
+                          />{' '}
+                          e{' '}
+                          <MathView
+                            math={`\\angle G(j${bodeData.cfg.markerW.toFixed(2).replace('.', '{,}')}) = ${bodeData.pointAtMarker.phaseDeg.toFixed(1).replace('.', '{,}')}^\\circ`}
+                            inline
+                          />{' '}
+                        </>
+                      )}
+                      para usar no próximo passo
+                    </span>
+                  }
+                  series={[
+                    {
+                      id: `${exercise.id}-k1`,
+                      label: bodeData.cfg.plantLabel ?? 'G(s) (K = 1)',
+                      color: '#0284c7',
+                      points: bodeData.plant.points
+                    }
+                  ]}
+                  wMin={bodeData.wMin}
+                  wMax={bodeData.wMax}
+                  markers={[
+                    {
+                      w: bodeData.cfg.markerW,
+                      label: bodeData.cfg.markerLabel,
+                      color: '#d97706'
+                    }
+                  ]}
+                  highlightW={bodeData.cfg.markerW}
+                />
+              )}
+
+              <div
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: '6px',
+                  borderLeft: '3px solid var(--primary)',
+                  background: 'var(--code-bg)',
+                  borderTop: '1px solid var(--card-border)',
+                  borderRight: '1px solid var(--card-border)',
+                  borderBottom: '1px solid var(--card-border)'
+                }}
+              >
+                <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text)' }}>{st.stepTitle}</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.55 }}>
+                  {st.explanation}
+                </div>
+                {st.latex && (
+                  <div style={{ marginTop: '8px', overflowX: 'auto' }}>
+                    <MathView math={st.latex} block />
+                  </div>
+                )}
+                {st.equations && st.equations.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '8px' }}>
+                    {st.equations.map((eq, eqIdx) => (
+                      <div key={eqIdx} style={{ overflowX: 'auto' }}>
+                        <MathView math={eq} block />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-              {st.latex && (
-                <div style={{ marginTop: '8px', overflowX: 'auto' }}>
-                  <MathView math={st.latex} block />
-                </div>
-              )}
-              {st.equations && st.equations.length > 0 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '8px' }}>
-                  {st.equations.map((eq, eqIdx) => (
-                    <div key={eqIdx} style={{ overflowX: 'auto' }}>
-                      <MathView math={eq} block />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            </React.Fragment>
           ))}
+
+          {/* 2º BODE — Malha Compensada (Antes × Depois) no final do exercício */}
+          {bodeData && bodeData.plant.valid && bodeData.comp && bodeData.comp.valid && (
+            <BodeChartSvg
+              title="2º Bode — Comparação Final (Planta K = 1 vs Malha Compensada)"
+              series={[
+                {
+                  id: `${exercise.id}-before`,
+                  label: bodeData.cfg.plantLabel ?? 'Antes: G(s) (K = 1)',
+                  color: '#64748b',
+                  dashed: true,
+                  points: bodeData.plant.points
+                },
+                {
+                  id: `${exercise.id}-after`,
+                  label: bodeData.cfg.compensatedLabel ?? 'Depois: L(s) = C(s)·G(s)',
+                  color: '#10b981',
+                  points: bodeData.comp.points
+                }
+              ]}
+              wMin={bodeData.wMin}
+              wMax={bodeData.wMax}
+              markers={[
+                {
+                  w: bodeData.cfg.markerW,
+                  label: bodeData.cfg.markerLabel,
+                  color: '#d97706'
+                }
+              ]}
+              highlightW={bodeData.cfg.markerW}
+            />
+          )}
 
           <div
             style={{

@@ -13,11 +13,28 @@ export interface AlgebraicStepItem {
   equations?: string[];
 }
 
+export interface ExerciseBodeConfig {
+  /** Expressão da planta pura (K = 1) para o 1º Bode (leitura do Passo 2) */
+  plantExpr: string;
+  plantLabel?: string;
+  /** Frequência de leitura destacada no 1º Bode (ex.: ωc,des ou ωc) */
+  markerW: number;
+  markerLabel: string;
+  /** Índice do passo (0-based) acima do qual o 1º Bode será inserido */
+  insertBeforeStepIndex: number;
+  /** Expressão opcional da malha compensada L(s) = C(s)G(s) para o 2º Bode ao final */
+  compensatedExpr?: string;
+  compensatedLabel?: string;
+  wMin?: number;
+  wMax?: number;
+}
+
 export interface SolvedAlgebraicExercise {
   id: string;
   title: string;
   statementLatex: string;
   scilabVerifiedNote: string;
+  bodeConfig?: ExerciseBodeConfig;
   steps: AlgebraicStepItem[];
 }
 
@@ -27,6 +44,13 @@ export const AULA21_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
     title: 'Aula 21 · Atividade (Slide 19) — Planta A',
     statementLatex: 'G_A(s) = \\dfrac{20}{(s+1)(s+10)} = \\dfrac{2}{(1+s)\\left(1+\\dfrac{s}{10}\\right)}, \\qquad r(t) = \\operatorname{sen}(5t)',
     scilabVerifiedNote: 'Scilab 2027: |G_A(j5)| = 0,3508 (−9,10 dB), ∠G_A(j5) = −105,26°.',
+    bodeConfig: {
+      plantExpr: '20/((s+1)*(s+10))',
+      plantLabel: 'G_A(s) = 20 / [(s+1)(s+10)]',
+      markerW: 5,
+      markerLabel: 'ω = 5 rad/s',
+      insertBeforeStepIndex: 1
+    },
     steps: [
       {
         stepTitle: 'Passo 1 — Tipo do Sistema e Ganho DC (Kp)',
@@ -68,6 +92,13 @@ export const AULA21_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
     title: 'Aula 21 · Atividade (Slide 19) — Planta B (Instável em MF)',
     statementLatex: 'G_B(s) = \\dfrac{100}{s(s^2 + s + 25)}, \\qquad r(t) = \\operatorname{sen}(5t)',
     scilabVerifiedNote: 'Scilab 2027: |G_B(j5)| = 4,0000 (+12,04 dB), ∠G_B(j5) = −180,00°, polo MF em Re = +1,074 (instável).',
+    bodeConfig: {
+      plantExpr: '100/(s*(s^2+s+25))',
+      plantLabel: 'G_B(s) = 100 / [s(s² + s + 25)]',
+      markerW: 5,
+      markerLabel: 'ω = 5 rad/s',
+      insertBeforeStepIndex: 2
+    },
     steps: [
       {
         stepTitle: 'Passo 1 — Tipo e Constante de Velocidade (Kv)',
@@ -112,6 +143,13 @@ export const AULA22_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
     title: 'Aula 22 · Exemplo 1 (Slide 11) — K crítico por Nyquist',
     statementLatex: 'L(s) = \\dfrac{K}{(s+1)(s+2)(s+5)} = \\dfrac{K}{s^3 + 8s^2 + 17s + 10}, \\qquad P = 0',
     scilabVerifiedNote: 'Scilab 2027: ω₁₈₀ = √17 = 4,123 rad/s, K_crít = 126.',
+    bodeConfig: {
+      plantExpr: '1/((s+1)*(s+2)*(s+5))',
+      plantLabel: 'G(s) = 1 / [(s+1)(s+2)(s+5)] (K = 1)',
+      markerW: 4.123,
+      markerLabel: 'ω₁₈₀ = 4,12',
+      insertBeforeStepIndex: 1
+    },
     steps: [
       {
         stepTitle: 'Passo 1 — Substituir s = jω e separar Parte Real e Imaginária',
@@ -140,6 +178,15 @@ export const AULA22_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   },
   {
     id: 'a22-tarefa-mf45',
+    bodeConfig: {
+      plantExpr: '1/(s*(s+2)*(s+10))',
+      plantLabel: 'G(s) = 1 / [s(s+2)(s+10)] (K = 1)',
+      markerW: 1.483,
+      markerLabel: 'ωc = 1,48',
+      insertBeforeStepIndex: 1,
+      compensatedExpr: '37.33/(s*(s+2)*(s+10))',
+      compensatedLabel: 'L(s) = 37,33·G(s) (MF = 45°)'
+    },
     title: 'Aula 22 · Tarefa (Slide 17) — Achar K exato para MF = 45°',
     statementLatex: 'L(s) = \\dfrac{K}{s(s+2)(s+10)}, \\qquad \\text{Condição: } MF = 45^\\circ',
     scilabVerifiedNote: 'Scilab 2027: ωc = 1,483 rad/s, K = 37,33 (MG = 16,17 dB em ω₁₈₀ = 4,472 rad/s).',
@@ -176,6 +223,15 @@ export const AULA22_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
 export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   {
     id: 'a23-ex1',
+    bodeConfig: {
+      plantExpr: '1/(s*(s+2)*(s+5))',
+      plantLabel: 'G(s) = 1 / [s(s+2)(s+5)] (K = 1)',
+      markerW: 0.969,
+      markerLabel: 'ωc = 0,97',
+      insertBeforeStepIndex: 2,
+      compensatedExpr: '10.97/(s*(s+2)*(s+5))',
+      compensatedLabel: 'L(s) = 10,97·G(s) (MF = 53,2°)'
+    },
     title: 'Aula 23 · Exercício 1 (Slide 27/29)',
     statementLatex: 'G(s) = \\dfrac{1}{s(s+2)(s+5)}, \\qquad M_p \\le 15\\%',
     scilabVerifiedNote: 'Scilab 2027: ζ = 0,517, MF = 53,17°, ωc = 0,969 rad/s, K = 10,97, MG = 16,09 dB, Mp = 14,7%, ts = 5,77 s.',
@@ -237,6 +293,15 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   },
   {
     id: 'a23-ex2',
+    bodeConfig: {
+      plantExpr: '1/(s*(s+2)*(s+8))',
+      plantLabel: 'G(s) = 1 / [s(s+2)(s+8)] (K = 1)',
+      markerW: 0.925,
+      markerLabel: 'ωc = 0,93',
+      insertBeforeStepIndex: 1,
+      compensatedExpr: '16.44/(s*(s+2)*(s+8))',
+      compensatedLabel: 'L(s) = 16,44·G(s) (MF = 58,6°)'
+    },
     title: 'Aula 23 · Exercício 2 (Slide 27/30)',
     statementLatex: 'G(s) = \\dfrac{1}{s(s+2)(s+8)}, \\qquad M_p \\le 10\\%',
     scilabVerifiedNote: 'Scilab 2027: ζ = 0,591, MF = 58,59°, ωc = 0,925 rad/s, K = 16,44, MG = 19,76 dB (ω₁₈₀ = 4,00), Mp = 9,3%, ts = 4,35 s.',
@@ -285,6 +350,15 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   },
   {
     id: 'a23-ex3',
+    bodeConfig: {
+      plantExpr: '(10*(s+0.909))/(s*(s+1)*(s+4)*(s+10))',
+      plantLabel: '[(s+0,909)/s]·G(s) (Kc = 1)',
+      markerW: 1.759,
+      markerLabel: 'ωc = 1,76',
+      insertBeforeStepIndex: 2,
+      compensatedExpr: '(79.7*(s+0.909))/(s*(s+1)*(s+4)*(s+10))',
+      compensatedLabel: 'L_PI(s) = 7,97·[(s+0,909)/s]·G(s) (MF = 58,6°)'
+    },
     title: 'Aula 23 · Exercício 3 (Slide 28/31) — Planta Tipo 0 com PI',
     statementLatex: 'G(s) = \\dfrac{10}{(s+1)(s+4)(s+10)}, \\qquad M_p \\le 10\\%,\\; e_P \\le 2\\%',
     scilabVerifiedNote: 'Scilab 2027: PI com zi = 0,909 → ωc = 1,759 rad/s, Kc = 7,97, MG = 17,21 dB, Mp = 8,9%, ts = 2,14 s.',
@@ -328,6 +402,15 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
 export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   {
     id: 'a24-ex1',
+    bodeConfig: {
+      plantExpr: '1/(s*(s+2)*(s+5))',
+      plantLabel: 'G(s) = 1 / [s(s+2)(s+5)] (K = 1)',
+      markerW: 1.498,
+      markerLabel: 'ωc,des = 1,50',
+      insertBeforeStepIndex: 1,
+      compensatedExpr: '(34.1*(s+2.01))/((s+4.11)*s*(s+2)*(s+5))',
+      compensatedLabel: 'L(s) = 34,1·[(s+2,01)/(s+4,11)]·G(s) (MF = 53,2°)'
+    },
     title: 'Aula 24 · Exercício 1 (Slide 25/27)',
     statementLatex: 'G(s) = \\dfrac{1}{s(s+2)(s+5)}, \\qquad M_p \\le 15\\%,\\; t_s \\le 4\\text{ s},\\; e_{\\text{rampa}} \\le 0{,}6',
     scilabVerifiedNote: 'Scilab 2027: C(s) = 34,1(s+2,01)/(s+4,11), MF = 53,2°, MG = 14,8 dB, Mp = 14,8%, ts = 3,70 s.',
@@ -389,6 +472,15 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   },
   {
     id: 'a24-ex2',
+    bodeConfig: {
+      plantExpr: '1/(s*(s+2)*(s+8))',
+      plantLabel: 'G(s) = 1 / [s(s+2)(s+8)] (K = 1)',
+      markerW: 1.628,
+      markerLabel: 'ωc,des = 1,63',
+      insertBeforeStepIndex: 1,
+      compensatedExpr: '(54.8*(s+1.57))/((s+3.23)*s*(s+2)*(s+8))',
+      compensatedLabel: 'L(s) = 54,8·[(s+1,57)/(s+3,23)]·G(s) (Item b, MF = 58,6°)'
+    },
     title: 'Aula 24 · Exercício 2 (Slide 25/28)',
     statementLatex: 'G(s) = \\dfrac{1}{s(s+2)(s+8)}, \\qquad M_p \\le 10\\%,\\; t_s \\le 3\\text{ s}',
     scilabVerifiedNote: 'Scilab 2027: ωc,des = 1,628, φdef = 19,25°, Kmáx = 32,4, Kc = 24,3. Item (b): C(s) = 54,8(s+1,57)/(s+3,23).',
@@ -433,6 +525,15 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   },
   {
     id: 'a24-ex3',
+    bodeConfig: {
+      plantExpr: '10/((s+1)*(s+4)*(s+10))',
+      plantLabel: 'G(s) = 10 / [(s+1)(s+4)(s+10)] (K = 1)',
+      markerW: 2.442,
+      markerLabel: 'ωc,des = 2,44',
+      insertBeforeStepIndex: 1,
+      compensatedExpr: '1960/((s+1)*(s+4)*(s+10))',
+      compensatedLabel: 'Só P (K = 196): MF = −23° (Instável!)'
+    },
     title: 'Aula 24 · Exercício 3 (Slide 26/29) — Triagem antes de Calcular',
     statementLatex: 'G(s) = \\dfrac{10}{(s+1)(s+4)(s+10)}, \\qquad M_p \\le 10\\%,\\; t_s \\le 2\\text{ s},\\; e_P \\le 2\\%',
     scilabVerifiedNote: 'Scilab 2027: ωc,des = 2,442, φdef = −8,54° < 0 (sobra fase → atraso de fase).',
