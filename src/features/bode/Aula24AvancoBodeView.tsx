@@ -1005,18 +1005,38 @@ mprintf("K=%.2f | alfa=%.3f | T=%.3f | MF=%.1f deg | MG=%.1f dB\\n", K, alfa, T,
                 );
               })()}
 
-              {stepComparison && (
-                <InteractiveTimeChart
-                  title={`Degrau em Malha Fechada (Avanço: Mp = ${stepComparison.mpC.toFixed(1)}%)`}
-                  xValues={stepComparison.t}
-                  inputType="step"
-                  height={330}
-                  series={[
-                    { id: 'r', label: 'Referência', values: stepComparison.r, color: '#94a3b8', dashed: true, strokeWidth: 1.3 },
-                    { id: 'p', label: `Só P (K = ${design.chosenK.toFixed(1)})`, values: stepComparison.yP, color: '#d97706', dashed: true, strokeWidth: 1.7 },
-                    { id: 'c', label: 'Com Avanço C(s)', values: stepComparison.yC, color: '#0d9488', strokeWidth: 2.3 }
-                  ]}
-                />
+              {bodeKG && bodeComp && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '14px' }}>
+                  <BodeChartSvg
+                    title={
+                      <span>
+                        Bode Comparativo — Sobreposição (Antes × Depois): <MathView math={`G(s) = ${plantLatex}`} inline />
+                      </span>
+                    }
+                    freqUnit="rad/s"
+                    series={[
+                      { id: 'kg', label: `K·G(s) (só P, K = ${design.chosenK.toFixed(1)})`, color: '#94a3b8', dashed: true, strokeWidth: 1.6, points: bodeKG.points },
+                      { id: 'comp', label: 'C(s)·G(s) (Avanço)', color: '#0d9488', points: bodeComp.points }
+                    ]}
+                    wMin={0.1}
+                    wMax={100}
+                    markers={[{ w: design.wcDes, label: `ωc = ${design.wcDes.toFixed(2)}`, color: '#d97706' }]}
+                  />
+
+                  {stepComparison && (
+                    <InteractiveTimeChart
+                      title={`Degrau em Malha Fechada (Avanço: Mp = ${stepComparison.mpC.toFixed(1)}%)`}
+                      xValues={stepComparison.t}
+                      inputType="step"
+                      height={330}
+                      series={[
+                        { id: 'r', label: 'Referência', values: stepComparison.r, color: '#94a3b8', dashed: true, strokeWidth: 1.3 },
+                        { id: 'p', label: `Só P (K = ${design.chosenK.toFixed(1)})`, values: stepComparison.yP, color: '#d97706', dashed: true, strokeWidth: 1.7 },
+                        { id: 'c', label: 'Com Avanço C(s)', values: stepComparison.yC, color: '#0d9488', strokeWidth: 2.3 }
+                      ]}
+                    />
+                  )}
+                </div>
               )}
 
               {design.alpha !== null && (

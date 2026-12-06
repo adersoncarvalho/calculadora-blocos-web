@@ -996,18 +996,42 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                 );
               })()}
 
-              {stepSim && (
-                <InteractiveTimeChart
-                  title={`Degrau em Malha Fechada (Mp sim = ${stepSim.mpSim.toFixed(1)}%, final = ${stepSim.yFinal.toFixed(3)})`}
-                  xValues={stepSim.t}
-                  inputType="step"
-                  height={330}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '14px' }}>
+                <BodeChartSvg
+                  title={
+                    <span>
+                      Bode Comparativo — Sobreposição (<MathView math="K = 1" inline /> vs{' '}
+                      <MathView math={`L = ${design.gainK?.toFixed(1) ?? '1'}\\cdot G`} inline />)
+                    </span>
+                  }
+                  freqUnit="rad/s"
                   series={[
-                    { id: 'ref', label: 'Referência r(t) = 1', values: stepSim.r, color: '#94a3b8', dashed: true, strokeWidth: 1.4 },
-                    { id: 'y', label: `Saída y(t) com K = ${design.gainK?.toFixed(1)}`, values: stepSim.y, color: '#0d9488', strokeWidth: 2.3 }
+                    { id: 'k1', label: 'G(s) com K = 1', color: '#94a3b8', dashed: true, strokeWidth: 1.6, points: bodeK1.points },
+                    ...(bodeComp
+                      ? [{ id: 'kc', label: `L(s) = ${design.gainK?.toFixed(1)}·G(s)`, color: '#0d9488', points: bodeComp.points }]
+                      : [])
+                  ]}
+                  wMin={0.1}
+                  wMax={100}
+                  markers={[
+                    ...(design.wc ? [{ w: design.wc, label: `ωc = ${design.wc.toFixed(2)}`, color: '#0284c7' }] : []),
+                    ...(design.wcDes ? [{ w: design.wcDes, label: `ωc,des = ${design.wcDes.toFixed(2)}`, color: '#d97706' }] : [])
                   ]}
                 />
-              )}
+
+                {stepSim && (
+                  <InteractiveTimeChart
+                    title={`Degrau em Malha Fechada (Mp sim = ${stepSim.mpSim.toFixed(1)}%, final = ${stepSim.yFinal.toFixed(3)})`}
+                    xValues={stepSim.t}
+                    inputType="step"
+                    height={330}
+                    series={[
+                      { id: 'ref', label: 'Referência r(t) = 1', values: stepSim.r, color: '#94a3b8', dashed: true, strokeWidth: 1.4 },
+                      { id: 'y', label: `Saída y(t) com K = ${design.gainK?.toFixed(1)}`, values: stepSim.y, color: '#0d9488', strokeWidth: 2.3 }
+                    ]}
+                  />
+                )}
+              </div>
 
               <section style={cardStyle}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
