@@ -774,13 +774,23 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                               math={`K = 10^{K_{\\text{dB}}/20} = 10^{${design.gainDb.toFixed(2)}/20} = ${design.gainK.toFixed(2)}`}
                               block
                             />
-                            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                              <em>Conferência algébrica (apenas para confirmar o mesmo valor):</em>{' '}
-                              <MathView
-                                math={`K = \\dfrac{1}{|G(j\\omega_c)|} = \\dfrac{1}{${magLin.toFixed(5)}} = ${design.gainK.toFixed(2)}`}
-                                inline
-                              />
+                            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                              <em>Conferência algébrica (substituindo <MathView math={`s = j${design.wc.toFixed(3).replace('.', '{,}')}`} inline /> em <MathView math="G(s)" inline />):</em>
                             </div>
+                            <MathView
+                              math={`G(j${design.wc.toFixed(3).replace('.', '{,}')}) = ${plantLatex
+                                .split(/(\\[a-zA-Z]+)/g)
+                                .map((part, i) => {
+                                  if (i % 2 === 1) return part;
+                                  const jw = `j${design.wc!.toFixed(3).replace('.', '{,}')}`;
+                                  return part
+                                    .replace(/\bs(?=\^)/g, `(${jw})`)
+                                    .replace(/\bs(?=\()/g, `(${jw})`)
+                                    .replace(/\bs\b/g, jw);
+                                })
+                                .join('')} \\;\\Rightarrow\\; |G| = ${magLin.toFixed(5)} \\;\\Rightarrow\\; K = \\dfrac{1}{${magLin.toFixed(5)}} = ${design.gainK.toFixed(2)}`}
+                              block
+                            />
                           </div>
                         );
                       })()}
