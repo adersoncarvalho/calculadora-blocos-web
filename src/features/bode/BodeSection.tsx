@@ -9,6 +9,7 @@ import { BodeChartSvg, BodeSeries } from './BodeChartSvg';
 import { AULA21_ALGEBRAIC_EXERCISES } from './p3AlgebraicStepsData';
 import { P3SidebarItem, P3SidebarWorkspace } from './P3SidebarWorkspace';
 import { SingleAlgebraicExerciseView } from './SingleAlgebraicExerciseView';
+import { useUrlSyncedParam } from './bodeUrlState';
 import {
   analyzeBodeSystem,
   buildCalculatorTrapPhasePoints,
@@ -38,8 +39,13 @@ const SIDEBAR_ITEMS_21: P3SidebarItem[] = [
 ];
 
 export const BodeSection: React.FC = () => {
-  const [subTab, setSubTab] = useState<BodeSubTab>('teoria');
-  const [activeSideId, setActiveSideId] = useState<SidebarItem21>('laboratorio');
+  const [subTab, setSubTab] = useUrlSyncedParam<BodeSubTab>('sub', 'teoria', ['teoria', 'pratica']);
+  const [activeSideId, setActiveSideId] = useUrlSyncedParam<SidebarItem21>('item', 'laboratorio', [
+    'laboratorio',
+    'pratica-scilab',
+    'a21-planta-a',
+    'a21-planta-b'
+  ]);
 
   // Estados da aba Teoria
   const [convDb, setConvDb] = useState<string>('-11.1');

@@ -10,6 +10,7 @@ import { BodeChartSvg } from './BodeChartSvg';
 import { AULA23_ALGEBRAIC_EXERCISES } from './p3AlgebraicStepsData';
 import { P3SidebarItem, P3SidebarWorkspace } from './P3SidebarWorkspace';
 import { SingleAlgebraicExerciseView } from './SingleAlgebraicExerciseView';
+import { useUrlSyncedParam } from './bodeUrlState';
 import { analyzeBodeSystem } from './bodeEngine';
 import { designPByBode } from './frequencyDesignEngine';
 
@@ -77,8 +78,13 @@ const TIPO0_TABLE = [
 ];
 
 export const Aula23ProjetoPBodeView: React.FC = () => {
-  const [subTab, setSubTab] = useState<SubTab23>('teoria');
-  const [activeSideId, setActiveSideId] = useState<SidebarItem23>('projetista');
+  const [subTab, setSubTab] = useUrlSyncedParam<SubTab23>('sub', 'teoria', ['teoria', 'pratica']);
+  const [activeSideId, setActiveSideId] = useUrlSyncedParam<SidebarItem23>('item', 'projetista', [
+    'projetista',
+    'a23-ex1',
+    'a23-ex2',
+    'a23-ex3'
+  ]);
   const [plantExpr, setPlantExpr] = useState<string>('1/(s*(s+4)*(s+10))');
   const [mpPercent, setMpPercent] = useState<number>(10);
   const [tsStr, setTsStr] = useState<string>('');

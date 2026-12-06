@@ -7,6 +7,7 @@ import { PolarNyquistSvg, PolarMarkerPoint } from './PolarNyquistSvg';
 import { AULA22_ALGEBRAIC_EXERCISES } from './p3AlgebraicStepsData';
 import { P3SidebarItem, P3SidebarWorkspace } from './P3SidebarWorkspace';
 import { SingleAlgebraicExerciseView } from './SingleAlgebraicExerciseView';
+import { useUrlSyncedParam } from './bodeUrlState';
 import { analyzeBodeSystem, evaluateBodeAt } from './bodeEngine';
 import { computePolarPoints, computeStabilityMargins } from './frequencyDesignEngine';
 
@@ -54,8 +55,13 @@ const ATIVIDADE2_FTS = [
 const TAREFA_K_VALUES = [12, 24, 48, 120];
 
 export const Aula22PolarNyquistView: React.FC = () => {
-  const [subTab, setSubTab] = useState<SubTab22>('polar');
-  const [activeSideId, setActiveSideId] = useState<SidebarItem22>('nyquist');
+  const [subTab, setSubTab] = useUrlSyncedParam<SubTab22>('sub', 'polar', ['polar', 'pratica']);
+  const [activeSideId, setActiveSideId] = useUrlSyncedParam<SidebarItem22>('item', 'nyquist', [
+    'nyquist',
+    'margens',
+    'a22-ex1',
+    'a22-ex2'
+  ]);
   const [selectedAtiv2, setSelectedAtiv2] = useState<string>('g1');
   const [nyquistEx1K, setNyquistEx1K] = useState<number>(100);
   const [nyquistEx2K, setNyquistEx2K] = useState<number>(2.0);

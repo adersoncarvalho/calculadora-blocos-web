@@ -34,6 +34,8 @@ export const FrequencyResponseHub: React.FC = () => {
       params.set('view', 'controllers');
       params.set('tab', 'bode');
       params.set('aula', id);
+      params.delete('sub');
+      params.delete('item');
       window.history.replaceState(null, '', `/?${params.toString()}`);
     }
   };

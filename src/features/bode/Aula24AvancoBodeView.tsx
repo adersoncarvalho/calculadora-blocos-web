@@ -10,6 +10,7 @@ import { BodeChartSvg } from './BodeChartSvg';
 import { AULA24_ALGEBRAIC_EXERCISES } from './p3AlgebraicStepsData';
 import { P3SidebarItem, P3SidebarWorkspace } from './P3SidebarWorkspace';
 import { SingleAlgebraicExerciseView } from './SingleAlgebraicExerciseView';
+import { useUrlSyncedParam } from './bodeUrlState';
 import { analyzeBodeSystem } from './bodeEngine';
 import { designLeadByBodeDirect } from './frequencyDesignEngine';
 
@@ -84,8 +85,13 @@ const KNEE_TABLE = [
 ];
 
 export const Aula24AvancoBodeView: React.FC = () => {
-  const [subTab, setSubTab] = useState<SubTab24>('teoria');
-  const [activeSideId, setActiveSideId] = useState<SidebarItem24>('projetista');
+  const [subTab, setSubTab] = useUrlSyncedParam<SubTab24>('sub', 'teoria', ['teoria', 'pratica']);
+  const [activeSideId, setActiveSideId] = useUrlSyncedParam<SidebarItem24>('item', 'projetista', [
+    'projetista',
+    'a24-ex1',
+    'a24-ex2',
+    'a24-ex3'
+  ]);
   const [plantExpr, setPlantExpr] = useState<string>('1/(s*(s+4)*(s+10))');
   const [mpPercent, setMpPercent] = useState<number>(10);
   const [tsMax, setTsMax] = useState<number>(2);
