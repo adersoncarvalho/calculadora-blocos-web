@@ -228,30 +228,100 @@ show_margins(L);`;
       {/* SUB-ABA 1: TEORIA E FÓRMULAS */}
       {subTab === 'teoria' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* Estrutura do Compensador de Avanço */}
           <section style={cardStyle}>
             <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
-              Slides 4 a 10 • Estrutura do Compensador e Fórmulas Diretas de α e T
+              Estrutura do Compensador de Avanço de Fase
             </div>
-            <div style={{ padding: '10px 14px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', margin: '10px 0' }}>
-              <MathView math="G_c(s) = \dfrac{Ts + 1}{\alpha Ts + 1} = \dfrac{1}{\alpha}\,\dfrac{s + z_c}{s + p_c}, \qquad 0 < \alpha < 1, \qquad z_c = \dfrac{1}{T}, \qquad p_c = \dfrac{1}{\alpha T}" block />
+            <div style={{ padding: '10px 14px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', marginTop: '8px', overflowX: 'auto' }}>
+              <MathView math="C(s) = K\,G_c(s) = K\,\dfrac{Ts + 1}{\alpha Ts + 1} = \dfrac{K}{\alpha}\,\dfrac{s + z_c}{s + p_c}, \qquad 0 < \alpha < 1, \qquad z_c = \dfrac{1}{T}, \qquad p_c = \dfrac{1}{\alpha T}" block />
             </div>
+          </section>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
-              <div style={{ padding: '10px 12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)' }}>
-                <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--primary)', marginBottom: '4px' }}>Os 3 Ganhos no Ponto ωc,des (Passo 3)</div>
-                <MathView math="K_{\max} = \dfrac{\cos\varphi_{\text{def}}}{|G(j\omega_{c,\text{des}})|}" block />
-                <MathView math="\alpha_c = \dfrac{1 - \operatorname{sen}\varphi_{\text{def}}}{1 + \operatorname{sen}\varphi_{\text{def}}}, \quad K_c = \dfrac{\sqrt{\alpha_c}}{|G(j\omega_{c,\text{des}})|}" block />
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Escolha <MathView math="K = \max(K_c, K_{\text{erro}})" inline />, respeitando a regra prática <MathView math="K \le 0{,}9\,K_{\max}" inline />.
+          {/* Roteiro Completo em 7 Passos Individuais (Passo 0 a Passo 6) */}
+          <section style={cardStyle}>
+            <div style={{ fontSize: '0.73rem', fontWeight: 800, color: 'var(--primary)', textTransform: 'uppercase' }}>
+              Roteiro do Professor — Método Analítico Direto (Passos 0 a 6)
+            </div>
+            <h3 style={{ margin: '3px 0 14px 0', fontSize: '1.04rem', color: 'var(--text)' }}>
+              Sequência Completa de Projeto: Passo 0 até Passo 6
+            </h3>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {/* PASSO 0 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 0 — Triagem do Tipo da Planta</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.55 }}>
+                  Verifique se <MathView math="G(s)" inline /> possui polo na origem (integrador):
+                  <ul style={{ margin: '6px 0 0 0', paddingLeft: '18px' }}>
+                    <li><strong>Tipo 1 ou superior:</strong> erro ao degrau nulo → pode aplicar diretamente as fórmulas de <MathView math="MF_{\text{des}}" inline /> e <MathView math="\omega_{c,\text{des}}" inline />.</li>
+                    <li><strong>Tipo 0:</strong> só use a fórmula da MF se o requisito de erro ao degrau for pequeno (<MathView math="e_P \le 2\%" inline />) ou após tornar a malha Tipo 1 com um integrador/PI.</li>
+                  </ul>
                 </div>
               </div>
 
-              <div style={{ padding: '10px 12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)' }}>
-                <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--primary)', marginBottom: '4px' }}>Fórmulas Diretas de α e T (Passos 4 e 5)</div>
-                <MathView math="M_m = \dfrac{1}{K\,|G(j\omega_{c,\text{des}})|}, \qquad \varphi_m = \varphi_{\text{def}}" block />
-                <MathView math="\alpha = \dfrac{M_m\cos\varphi_m - 1}{M_m^2 - M_m\cos\varphi_m}, \qquad T = \dfrac{M_m - \cos\varphi_m}{\omega_{c,\text{des}}\operatorname{sen}\varphi_m}" block />
-                <div style={{ fontSize: '0.78rem', color: '#d97706', fontWeight: 600, marginTop: '4px' }}>
-                  Viabilidade: <MathView math="M_m\cos\varphi_m > 1 \;\Longleftrightarrow\; K < K_{\max}" inline />.
+              {/* PASSO 1 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 1 — Especificações na Frequência (<MathView math="\zeta,\; MF_{\text{des}},\; \omega_n,\; \omega_{c,\text{des}}" inline />)</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', marginBottom: '8px' }}>
+                  Converta os requisitos temporais (<MathView math="M_p" inline /> e <MathView math="t_s" inline />) em metas no diagrama de Bode e anote o ganho mínimo exigido pelo erro estacionário (<MathView math="K_{\text{erro}}" inline />):
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <MathView math="\zeta = \dfrac{-\ln(M_p)}{\sqrt{\pi^2 + \ln^2(M_p)}}, \qquad MF_{\text{des}} = \arctan\!\left(\dfrac{2\zeta}{\sqrt{\sqrt{1+4\zeta^4}-2\zeta^2}}\right)" block />
+                  <MathView math="\omega_n = \dfrac{4}{\zeta\,t_s}, \qquad \omega_{c,\text{des}} = \omega_n\sqrt{\sqrt{1+4\zeta^4}-2\zeta^2}" block />
+                </div>
+              </div>
+
+              {/* PASSO 2 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 2 — Duas Leituras no Bode com <MathView math="K = 1" inline /> e Deficiência de Fase (<MathView math="\varphi_{\text{def}}" inline />)</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', marginBottom: '8px' }}>
+                  No 1º Bode da planta pura (<MathView math="K = 1" inline />), leia <MathView math="|G(j\omega_{c,\text{des}})|" inline /> (linear e dB) e <MathView math="\angle G(j\omega_{c,\text{des}})" inline /> na frequência <MathView math="\omega_{c,\text{des}}" inline />, e calcule quanto de fase falta:
+                </div>
+                <MathView math="\varphi_{\text{def}} = MF_{\text{des}} - \bigl[180^\circ + \angle G(j\omega_{c,\text{des}})\bigr]" block />
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+                  • Se <MathView math="\varphi_{\text{def}} > 0" inline />: <strong>falta fase</strong> → siga para o Avanço de Fase (Passo 3). &nbsp;• Se <MathView math="\varphi_{\text{def}} \le 0" inline />: <strong>sobra fase</strong> → não é avanço (use P ou Atraso de Fase).
+                </div>
+              </div>
+
+              {/* PASSO 3 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 3 — Escolha do Ganho <MathView math="K" inline /> (Os 3 Ganhos: <MathView math="K_{\max},\; K_c,\; K_{\text{erro}}" inline />)</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', marginBottom: '8px' }}>
+                  Antes de calcular o compensador, compare o teto absoluto (<MathView math="K_{\max}" inline />), o ganho do avanço centrado (<MathView math="K_c" inline />) e o ganho exigido pelo erro estacionário (<MathView math="K_{\text{erro}}" inline />):
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <MathView math="K_{\max} = \dfrac{\cos\varphi_{\text{def}}}{|G(j\omega_{c,\text{des}})|}, \qquad \alpha_c = \dfrac{1 - \operatorname{sen}\varphi_{\text{def}}}{1 + \operatorname{sen}\varphi_{\text{def}}}, \qquad K_c = \dfrac{\sqrt{\alpha_c}}{|G(j\omega_{c,\text{des}})|}" block />
+                  <MathView math="K = \max(K_c,\; K_{\text{erro}}) \qquad \text{(regra prática: } K \le 0{,}9\,K_{\max}\text{)}" block />
+                </div>
+              </div>
+
+              {/* PASSO 4 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 4 — Módulo Imposto (<MathView math="M_m" inline />), Fase (<MathView math="\varphi_m" inline />) e Viabilidade</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', marginBottom: '8px' }}>
+                  Calcule o módulo que o compensador <MathView math="G_c(j\omega_{c,\text{des}})" inline /> precisa fornecer para fechar <MathView math="|K\,G_c\,G| = 1" inline /> e confirme a condição de viabilidade:
+                </div>
+                <MathView math="M_m = \dfrac{1}{K\,|G(j\omega_{c,\text{des}})|}, \qquad \varphi_m = \varphi_{\text{def}}, \qquad M_m\cos\varphi_m > 1 \;\Longleftrightarrow\; K < K_{\max}" block />
+              </div>
+
+              {/* PASSO 5 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 5 — Fórmulas Diretas de <MathView math="\alpha,\; T,\; z_c,\; p_c" inline /> e Montagem de <MathView math="C(s)" inline /></div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', marginBottom: '8px' }}>
+                  Substitua <MathView math="M_m" inline /> e <MathView math="\varphi_m" inline /> diretamente nas duas fórmulas analíticas para obter o zero, o polo e o controlador final:
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <MathView math="\alpha = \dfrac{M_m\cos\varphi_m - 1}{M_m^2 - M_m\cos\varphi_m}, \qquad T = \dfrac{M_m - \cos\varphi_m}{\omega_{c,\text{des}}\operatorname{sen}\varphi_m}" block />
+                  <MathView math="z_c = \dfrac{1}{T}, \qquad p_c = \dfrac{1}{\alpha T}, \qquad C(s) = \dfrac{K}{\alpha}\,\dfrac{s + z_c}{s + p_c}" block />
+                </div>
+              </div>
+
+              {/* PASSO 6 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid #10b981', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#34d399' }}>Passo 6 — Verificação Final (Bode Compensado, Degrau e Esforço)</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.55 }}>
+                  Com <MathView math="L(s) = C(s)G(s)" inline />, confirme: (1) <MathView math="MF = MF_{\text{des}}" inline /> em <MathView math="\omega_{c,\text{des}}" inline />; (2) <MathView math="MG \ge 6\text{ dB}" inline />; (3) erro estacionário atendido; (4) resposta ao degrau em malha fechada (<MathView math="M_p" inline /> e <MathView math="t_s(2\%)" inline />); e (5) esforço inicial <MathView math="u(0^+) = \dfrac{K}{\alpha}\Delta e" inline />.
                 </div>
               </div>
             </div>
