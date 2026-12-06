@@ -1000,7 +1000,8 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                 <BodeChartSvg
                   title={
                     <span>
-                      Bode Comparativo — Sobreposição (<MathView math="K = 1" inline /> vs{' '}
+                      Bode do Sistema Final — Sobreposição (Slide 20:{' '}
+                      <MathView math="G\;(K = 1)" inline /> vs{' '}
                       <MathView math={`L = ${design.gainK?.toFixed(1) ?? '1'}\\cdot G`} inline />)
                     </span>
                   }
@@ -1013,8 +1014,27 @@ mprintf("wc = %.3f rad/s | K = %.3f | MF = %.2f deg | MG = %.2f dB\\n", wc, K, M
                   ]}
                   wMin={0.1}
                   wMax={100}
+                  scilabMargins={{
+                    wc: design.wc,
+                    w180: design.margins?.w180 ?? null,
+                    mfDeg: design.margins?.phaseMarginDeg ?? design.mfDesDeg,
+                    mgDb: design.margins?.gainMarginDb ?? null,
+                    magAtW180Db:
+                      design.margins?.gainMarginDb !== null &&
+                      design.margins?.gainMarginDb !== undefined &&
+                      Number.isFinite(design.margins.gainMarginDb)
+                        ? -design.margins.gainMarginDb
+                        : null,
+                    phaseAtWcDeg:
+                      design.margins?.phaseMarginDeg !== null &&
+                      design.margins?.phaseMarginDeg !== undefined &&
+                      Number.isFinite(design.margins.phaseMarginDeg)
+                        ? -180 + design.margins.phaseMarginDeg
+                        : -180 + design.mfDesDeg
+                  }}
                   markers={[
-                    ...(design.wc ? [{ w: design.wc, label: `ωc = ${design.wc.toFixed(2)}`, color: '#0284c7' }] : []),
+                    ...(design.wc ? [{ w: design.wc, label: `ωc = ${design.wc.toFixed(2)}`, color: '#3b82f6' }] : []),
+                    ...(design.margins?.w180 ? [{ w: design.margins.w180, label: `ω180 = ${design.margins.w180.toFixed(2)}`, color: '#ef4444' }] : []),
                     ...(design.wcDes ? [{ w: design.wcDes, label: `ωc,des = ${design.wcDes.toFixed(2)}`, color: '#d97706' }] : [])
                   ]}
                 />
