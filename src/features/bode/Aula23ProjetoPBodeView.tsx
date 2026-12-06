@@ -299,20 +299,87 @@ show_margins(L);`;
             </div>
           </section>
 
-          {/* Procedimento em 6 passos + Deficiência de fase */}
+          {/* Roteiro Completo em 7 Passos Individuais (Passo 0 a Passo 6) — mesmo padrão visual da Aula 24 */}
           <section style={cardStyle}>
-            <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
-              Slides 14 e 16 • Procedimento em 6 Passos e Decisão de Controlador
+            <div style={{ fontSize: '0.73rem', fontWeight: 800, color: 'var(--primary)', textTransform: 'uppercase' }}>
+              Roteiro do Professor — Projeto do Controlador P pelo Bode (Passos 0 a 6)
             </div>
-            <ol start={0} style={{ margin: '8px 0 0 0', paddingLeft: '20px', fontSize: '0.83rem', lineHeight: 1.7 }}>
-              <li><strong>Triagem (Tipo):</strong> planta Tipo 1 segue direto; Tipo 0 verifica se <MathView math="e_P \le 2\%" inline />, caso contrário projeta PI com <MathView math="z_i = \dfrac{|s_{\text{lenta}}|}{1{,}1}" inline /> primeiro.</li>
-              <li><strong>Especificação de fase:</strong> <MathView math="M_p \to \zeta \to MF_{\text{des}}" inline /> pela fórmula exata.</li>
-              <li><strong>Bode com K = 1:</strong> traçar módulo e fase de <MathView math="G(j\omega)" inline />.</li>
-              <li><strong>Frequência de cruzamento:</strong> achar <MathView math="\omega_c" inline /> onde <MathView math="\angle G(j\omega_c) = -180^\circ + MF_{\text{des}}" inline />.</li>
-              <li><strong>Decidir se o P basta:</strong> só <MathView math="M_p" inline /> → <MathView math="\varphi_{\text{def}} = 0" inline /> (P basta); com <MathView math="t_s" inline /> → calcular <MathView math="\omega_{c,\text{des}}" inline /> e <MathView math="\varphi_{\text{def}} = MF_{\text{des}} - [180^\circ + \angle G(j\omega_{c,\text{des}})]" inline />. Se <MathView math="\varphi_{\text{def}} \le 0" inline /> o P basta; se <MathView math="\varphi_{\text{def}} > 0" inline />, usar <strong>Avanço de Fase</strong>.</li>
-              <li><strong>Ganho K:</strong> <MathView math="K = \dfrac{1}{|G(j\omega_c)|}" inline /> (subir a curva de módulo até cruzar 0 dB em <MathView math="\omega_c" inline />).</li>
-              <li><strong>Verificação:</strong> conferir <MathView math="MG \ge 6\text{ dB}" inline />, erro estacionário, degrau simulado e esforço com Amp-Op (<MathView math="u(0^+) = K\Delta e \le 12\text{ V}" inline />).</li>
-            </ol>
+            <h3 style={{ margin: '3px 0 14px 0', fontSize: '1.04rem', color: 'var(--text)' }}>
+              Sequência Completa de Projeto: Passo 0 até Passo 6
+            </h3>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {/* PASSO 0 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 0 — Triagem do Tipo da Planta</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.55 }}>
+                  Verifique se <MathView math="G(s)" inline /> possui polo na origem (integrador):
+                  <ul style={{ margin: '6px 0 0 0', paddingLeft: '18px' }}>
+                    <li><strong>Tipo 1 ou superior:</strong> erro ao degrau nulo → segue direto com o procedimento da Margem de Fase.</li>
+                    <li><strong>Tipo 0:</strong> só use a fórmula da MF se <MathView math="e_P \le 2\%" inline />; caso contrário, projete primeiro um <strong>PI</strong> com o zero cancelando o polo lento (<MathView math="z_i = \dfrac{|s_{\text{lenta}}|}{1{,}1}" inline />).</li>
+                  </ul>
+                </div>
+              </div>
+
+              {/* PASSO 1 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 1 — Especificação de Fase (<MathView math="M_p \to \zeta \to MF_{\text{des}}" inline />)</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', marginBottom: '8px' }}>
+                  Converta o sobressinal máximo <MathView math="M_p" inline /> em coeficiente de amortecimento <MathView math="\zeta" inline /> e Margem de Fase desejada <MathView math="MF_{\text{des}}" inline />:
+                </div>
+                <MathView math="\zeta = \dfrac{-\ln(M_p)}{\sqrt{\pi^2 + \ln^2(M_p)}}, \qquad MF_{\text{des}} = \arctan\!\left(\dfrac{2\zeta}{\sqrt{\sqrt{1+4\zeta^4}-2\zeta^2}}\right)" block />
+              </div>
+
+              {/* PASSO 2 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 2 — Diagrama de Bode com <MathView math="K = 1" inline /> e Fase Alvo</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', marginBottom: '8px' }}>
+                  Trace o 1º Bode da planta pura <MathView math="G(j\omega)" inline /> (com <MathView math="K = 1" inline />) e defina a fase alvo correspondente à margem desejada:
+                </div>
+                <MathView math="\angle G(j\omega_c) = -180^\circ + MF_{\text{des}}" block />
+              </div>
+
+              {/* PASSO 3 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 3 — Frequência de Cruzamento (<MathView math="\omega_c" inline />)</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.55 }}>
+                  Leia no gráfico de fase do Bode (com <MathView math="K = 1" inline />) a frequência <MathView math="\omega_c" inline /> onde a curva de fase cruza <MathView math="-180^\circ + MF_{\text{des}}" inline />.
+                </div>
+              </div>
+
+              {/* PASSO 4 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 4 — Decisão: o Controlador P Basta? (<MathView math="\varphi_{\text{def}}" inline />)</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', marginBottom: '8px', lineHeight: 1.55 }}>
+                  • <strong>Caminho (a) — Só <MathView math="M_p" inline />:</strong> se o cruzamento <MathView math="\omega_c" inline /> existe, <MathView math="\varphi_{\text{def}} = 0^\circ" inline /> → <strong>o P basta</strong>.<br />
+                  • <strong>Caminho (b) — Com <MathView math="t_s" inline />:</strong> calcule <MathView math="\omega_{c,\text{des}}" inline /> e a deficiência de fase:
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <MathView math="\omega_n = \dfrac{4}{\zeta\,t_s}, \qquad \omega_{c,\text{des}} = \omega_n\sqrt{\sqrt{1+4\zeta^4}-2\zeta^2}" block />
+                  <MathView math="\varphi_{\text{def}} = MF_{\text{des}} - \bigl[180^\circ + \angle G(j\omega_{c,\text{des}})\bigr]" block />
+                </div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+                  Se <MathView math="\varphi_{\text{def}} \le 0^\circ" inline />: <strong>o P basta</strong> (siga para o Passo 5). Se <MathView math="\varphi_{\text{def}} > 0^\circ" inline />: falta fase → usar <strong>Avanço de Fase (Aula 24)</strong>.
+                </div>
+              </div>
+
+              {/* PASSO 5 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid var(--primary)', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text)' }}>Passo 5 — Cálculo do Ganho Proporcional (<MathView math="K" inline />)</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', marginBottom: '8px' }}>
+                  Suba a curva de módulo até cruzar <MathView math="0\text{ dB}" inline /> exatamente em <MathView math="\omega_c" inline />:
+                </div>
+                <MathView math="K = \dfrac{1}{|G(j\omega_c)|} \;\;\Longleftrightarrow\;\; K_{\text{dB}} = -|G(j\omega_c)|_{\text{dB}}" block />
+              </div>
+
+              {/* PASSO 6 */}
+              <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', borderLeft: '3px solid #10b981', borderTop: '1px solid var(--card-border)', borderRight: '1px solid var(--card-border)', borderBottom: '1px solid var(--card-border)', overflowX: 'auto' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#34d399' }}>Passo 6 — Verificação Final (Margens, Erro, Degrau e Esforço)</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.55 }}>
+                  Com <MathView math="L(s) = K\,G(s)" inline />, confira: (1) <MathView math="MF = MF_{\text{des}}" inline /> em <MathView math="\omega_c" inline />; (2) <MathView math="MG \ge 6\text{ dB}" inline /> em <MathView math="\omega_{180}" inline />; (3) erro estacionário (<MathView math="K_{\text{vel}}" inline /> e <MathView math="e_{\text{rampa}}" inline />); (4) resposta ao degrau (<MathView math="M_p" inline /> e <MathView math="t_s(2\%)" inline />); e (5) esforço inicial <MathView math="u(0^+) = K\Delta e \le 12\text{ V}" inline />.
+                </div>
+              </div>
+            </div>
           </section>
         </div>
       )}
