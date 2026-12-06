@@ -87,9 +87,10 @@ export const AULA21_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       },
       {
         stepTitle: 'Passo 4 — Saída Senoidal em Regime Permanente',
-        explanation: 'Aplicando y_ss(t) = X·|G(jω)|·sen(ωt + ∠G(jω)) com X = 1:',
+        theoryNote: 'Em sistemas lineares estáveis, uma entrada senoidal X·sen(ωt) produz em regime permanente uma saída de mesma frequência ω, multiplicada pelo módulo |G(jω)| e defasada de ∠G(jω).',
+        explanation: 'Aplicando a fórmula da resposta senoidal em regime permanente (com X = 1 e ω = 5 rad/s):',
         equations: [
-          'y_{ss}(t) = 0{,}351\\operatorname{sen}(5t - 105{,}3^\\circ)'
+          'y_{ss}(t) = X\\,|G_A(j\\omega)|\\,\\operatorname{sen}\\bigl(\\omega t + \\angle G_A(j\\omega)\\bigr) = 1 \\cdot 0{,}3508\\,\\operatorname{sen}(5t - 105{,}26^\\circ) = 0{,}351\\operatorname{sen}(5t - 105{,}3^\\circ)'
         ]
       }
     ]
@@ -117,10 +118,11 @@ export const AULA21_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       },
       {
         stepTitle: 'Passo 2 — Identificação do Par Complexo (ωn e ζ)',
+        theoryNote: 'Comparar o termo quadrático com s² + 2ζωn s + ωn² revela se há pico ressonante (ocorre sempre que ζ < 0,707).',
         explanation: 'Comparando s² + s + 25 com a forma canônica s² + 2ζωn s + ωn²:',
         equations: [
-          '\\omega_n = \\sqrt{25} = 5\\text{ rad/s}',
-          '2\\zeta\\omega_n = 1 \\;\\Rightarrow\\; \\zeta = \\dfrac{1}{2 \\cdot 5} = 0{,}10'
+          '\\omega_n^2 = 25 \\;\\Rightarrow\\; \\omega_n = \\sqrt{25} = 5\\text{ rad/s}',
+          '2\\zeta\\omega_n = 1 \\;\\Rightarrow\\; \\zeta = \\dfrac{1}{2\\omega_n} = \\dfrac{1}{2 \\cdot 5} = 0{,}10'
         ]
       },
       {
@@ -282,20 +284,23 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       {
         stepTitle: 'Passo 4 — Decisão (Caminho a no item a; Caminho b no item b)',
         theoryNote: 'No item (a) só há requisito de Mp, então φdef = 0° e o P basta. No item (b), ao exigir rapidez (ts), comparamos a fase disponível em ωc,des com MFdes: se φdef > 0 falta fase (Avanço); se φdef ≤ 0 sobra fase (P basta).',
-        explanation: 'Calculando ωn = 4/(ζ·ts), ωc,des = 0,775·ωn e φdef = MFdes − [180° + ∠G(jωc,des)]:',
+        explanation: 'Fórmulas da frequência natural ωn, da frequência de cruzamento desejada ωc,des e da deficiência de fase φdef, seguidas das substituições para ts ≤ 4 s e ts ≤ 8 s:',
         equations: [
           '\\text{Item (a) — Só } M_p:\\; \\varphi_{\\text{def}} = 0^\\circ \\;(\\text{P basta})',
-          't_s \\le 4\\text{ s}:\\; \\omega_n = \\dfrac{4}{0{,}517 \\cdot 4} = 1{,}934 \\;\\Rightarrow\\; \\omega_{c,\\text{des}} = 1{,}50\\text{ rad/s} \\;\\Rightarrow\\; \\varphi_{\\text{def}} = +16{,}7^\\circ > 0 \\;(\\text{usar Avanço})',
-          't_s \\le 8\\text{ s}:\\; \\omega_n = \\dfrac{4}{0{,}517 \\cdot 8} = 0{,}967 \\;\\Rightarrow\\; \\omega_{c,\\text{des}} = 0{,}75\\text{ rad/s} \\;\\Rightarrow\\; \\varphi_{\\text{def}} = -7{,}8^\\circ \\le 0 \\;(\\text{P basta})'
+          't_s \\le 4\\text{ s}:\\; \\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{0{,}517 \\cdot 4} = 1{,}934\\text{ rad/s}',
+          '\\omega_{c,\\text{des}} = \\omega_n\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2} = 1{,}934 \\cdot 0{,}775 = 1{,}50\\text{ rad/s}',
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j\\omega_{c,\\text{des}})\\bigr] = 53{,}2^\\circ - (180^\\circ - 143{,}5^\\circ) = +16{,}7^\\circ > 0 \\;(\\text{usar Avanço})',
+          't_s \\le 8\\text{ s}:\\; \\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{0{,}517 \\cdot 8} = 0{,}967\\text{ rad/s} \\;\\Rightarrow\\; \\omega_{c,\\text{des}} = 0{,}967 \\cdot 0{,}775 = 0{,}75\\text{ rad/s}',
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j0{,}75)\\bigr] = 53{,}2^\\circ - (180^\\circ - 119{,}0^\\circ) = -7{,}8^\\circ \\le 0 \\;(\\text{P basta})'
         ]
       },
       {
         stepTitle: 'Passo 5 — Cálculo do Ganho Proporcional (K)',
         theoryNote: 'O ganho K desloca verticalmente a curva de módulo no Bode até que |K·G(jωc)| = 1 (0 dB) exatamente na frequência ωc encontrada no Passo 3.',
-        explanation: 'Calculando K = 1/|G(j0,969)|:',
+        explanation: 'Fórmula da condição de módulo K = 1/|G(jωc)|, substituição de ωc = 0,969 rad/s e conversão para dB:',
         equations: [
-          'K = \\omega_c\\sqrt{2^2 + \\omega_c^2}\\,\\sqrt{5^2 + \\omega_c^2} = 0{,}969 \\cdot 2{,}222 \\cdot 5{,}093 = 10{,}97',
-          'K_{\\text{dB}} = 20\\log_{10}(10{,}97) = +20{,}8\\text{ dB}'
+          'K = \\dfrac{1}{|G(j\\omega_c)|} = \\omega_c\\sqrt{2^2 + \\omega_c^2}\\,\\sqrt{5^2 + \\omega_c^2} = 0{,}969 \\cdot 2{,}222 \\cdot 5{,}093 = 10{,}97',
+          'K_{\\text{dB}} = 20\\log_{10}(K) = 20\\log_{10}(10{,}97) = +20{,}8\\text{ dB}'
         ]
       },
       {
@@ -334,43 +339,45 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       {
         stepTitle: 'Passo 1 — Especificação de Fase (Mp → ζ → MFdes)',
         theoryNote: 'Traduzimos Mp ≤ 10% em amortecimento ζ e na Margem de Fase alvo MFdes.',
-        explanation: 'Para Mp = 10% = 0,10:',
+        explanation: 'Fórmulas do coeficiente de amortecimento ζ e da Margem de Fase desejada MFdes, seguidas da substituição de Mp = 0,10:',
         equations: [
-          '\\zeta = \\dfrac{-\\ln(0{,}10)}{\\sqrt{\\pi^2 + \\ln^2(0{,}10)}} = 0{,}591',
-          'MF_{\\text{des}} = \\arctan\\!\\left(\\dfrac{2(0{,}591)}{0{,}722}\\right) = 58{,}6^\\circ'
+          '\\zeta = \\dfrac{-\\ln(M_p)}{\\sqrt{\\pi^2 + \\ln^2(M_p)}} = \\dfrac{-\\ln(0{,}10)}{\\sqrt{\\pi^2 + \\ln^2(0{,}10)}} = 0{,}591',
+          'MF_{\\text{des}} = \\arctan\\!\\left(\\dfrac{2\\zeta}{\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2}}\\right) = \\arctan\\!\\left(\\dfrac{2(0{,}591)}{0{,}722}\\right) = 58{,}6^\\circ'
         ]
       },
       {
         stepTitle: 'Passo 2 — Fase Alvo no Bode com K = 1',
         theoryNote: 'Definimos qual ângulo de fase precisamos localizar no 1º Bode (K = 1) para garantir MF = 58,6°.',
-        explanation: 'Fase necessária em ωc:',
+        explanation: 'Fórmula da fase alvo e substituição de MFdes = 58,6°:',
         equations: [
-          '\\angle G(j\\omega_c) = -180^\\circ + 58{,}6^\\circ = -121{,}4^\\circ'
+          '\\angle G(j\\omega_c) = -180^\\circ + MF_{\\text{des}} = -180^\\circ + 58{,}6^\\circ = -121{,}4^\\circ'
         ]
       },
       {
         stepTitle: 'Passo 3 — Frequência de Cruzamento (ωc)',
         theoryNote: 'Lemos a frequência ωc onde a planta pura (K = 1) atinge −121,4°.',
-        explanation: 'Igualando −90° − arctan(ωc/2) − arctan(ωc/8) = −121,4°:',
+        explanation: 'Equação de fase dos polos de G(s) e resolução para ωc:',
         equations: [
-          '\\arctan\\!\\left(\\dfrac{\\omega_c}{2}\\right) + \\arctan\\!\\left(\\dfrac{\\omega_c}{8}\\right) = 31{,}4^\\circ \\;\\Rightarrow\\; \\omega_c = 0{,}925\\text{ rad/s}'
+          '-90^\\circ - \\arctan\\!\\left(\\dfrac{\\omega_c}{2}\\right) - \\arctan\\!\\left(\\dfrac{\\omega_c}{8}\\right) = -121{,}4^\\circ \\;\\Rightarrow\\; \\arctan\\!\\left(\\dfrac{\\omega_c}{2}\\right) + \\arctan\\!\\left(\\dfrac{\\omega_c}{8}\\right) = 31{,}4^\\circ \\;\\Rightarrow\\; \\omega_c = 0{,}925\\text{ rad/s}'
         ]
       },
       {
         stepTitle: 'Passo 4 — Decisão: P Basta? (Item b: ts ≤ 6 s vs ts ≤ 3 s)',
         theoryNote: 'No item (a) (só Mp), φdef = 0° e P basta. No item (b), calculamos φdef em ωc,des para decidir se P atende a rapidez ou se falta fase (Avanço).',
-        explanation: 'Com ωn = 4/(0,591·ts) e ωc,des = 0,722·ωn:',
+        explanation: 'Fórmulas de ωn, ωc,des e φdef com substituições para ts ≤ 6 s e ts ≤ 3 s:',
         equations: [
-          't_s \\le 6\\text{ s}:\\; \\omega_{c,\\text{des}} = 0{,}81 \\;\\Rightarrow\\; \\varphi_{\\text{def}} = -3{,}4^\\circ \\le 0\\;(\\text{P basta})',
-          't_s \\le 3\\text{ s}:\\; \\omega_{c,\\text{des}} = 1{,}63 \\;\\Rightarrow\\; \\varphi_{\\text{def}} = +19{,}2^\\circ > 0\\;(\\text{usar Avanço})'
+          't_s \\le 6\\text{ s}:\\; \\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{0{,}591 \\cdot 6} = 1{,}128\\text{ rad/s} \\;\\Rightarrow\\; \\omega_{c,\\text{des}} = \\omega_n\\cdot 0{,}722 = 0{,}814\\text{ rad/s}',
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j0{,}814)\\bigr] = 58{,}6^\\circ - (180^\\circ - 118{,}0^\\circ) = -3{,}4^\\circ \\le 0\\;(\\text{P basta})',
+          't_s \\le 3\\text{ s}:\\; \\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{0{,}591 \\cdot 3} = 2{,}256\\text{ rad/s} \\;\\Rightarrow\\; \\omega_{c,\\text{des}} = \\omega_n\\cdot 0{,}722 = 1{,}628\\text{ rad/s}',
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j1{,}628)\\bigr] = 58{,}6^\\circ - (180^\\circ - 140{,}6^\\circ) = +19{,}2^\\circ > 0\\;(\\text{usar Avanço})'
         ]
       },
       {
         stepTitle: 'Passo 5 — Cálculo do Ganho Proporcional (K) para o Item (a)',
         theoryNote: 'Elevamos a curva de módulo até cruzar 0 dB em ωc = 0,925 rad/s.',
-        explanation: 'Calculando K = 1/|G(j0,925)|:',
+        explanation: 'Fórmula K = 1/|G(jωc)| e substituição de ωc = 0,925 rad/s:',
         equations: [
-          'K = 0{,}925\\sqrt{4 + 0{,}925^2}\\,\\sqrt{64 + 0{,}925^2} = 16{,}44\\;(+24{,}3\\text{ dB})'
+          'K = \\dfrac{1}{|G(j\\omega_c)|} = \\omega_c\\sqrt{2^2 + \\omega_c^2}\\,\\sqrt{8^2 + \\omega_c^2} = 0{,}925\\sqrt{4 + 0{,}925^2}\\,\\sqrt{64 + 0{,}925^2} = 16{,}44\\;(+24{,}3\\text{ dB})'
         ]
       },
       {
@@ -412,9 +419,10 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       {
         stepTitle: 'Passo 1 — Especificação de Fase (Mp ≤ 10% → ζ → MFdes)',
         theoryNote: 'Agora que G_PI(s) é Tipo 1 (erro ao degrau nulo), a relação exata de 2ª ordem para MFdes passa a ser válida.',
-        explanation: 'Para Mp = 10% = 0,10:',
+        explanation: 'Fórmulas de ζ e MFdes com substituição de Mp = 0,10:',
         equations: [
-          '\\zeta = 0{,}591, \\qquad MF_{\\text{des}} = 58{,}6^\\circ'
+          '\\zeta = \\dfrac{-\\ln(M_p)}{\\sqrt{\\pi^2 + \\ln^2(M_p)}} = \\dfrac{-\\ln(0{,}10)}{\\sqrt{\\pi^2 + \\ln^2(0{,}10)}} = 0{,}591',
+          'MF_{\\text{des}} = \\arctan\\!\\left(\\dfrac{2\\zeta}{\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2}}\\right) = \\arctan\\!\\left(\\dfrac{2(0{,}591)}{0{,}722}\\right) = 58{,}6^\\circ'
         ]
       },
       {
@@ -486,59 +494,59 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       {
         stepTitle: 'Passo 1 — Especificações na Frequência (ζ, MFdes, ωn e ωc,des)',
         theoryNote: 'Traduzimos Mp ≤ 15% e ts ≤ 4 s em metas de frequência (MFdes e ωc,des) que vão guiar a leitura no 1º Bode.',
-        explanation: 'Separando cada fórmula e sua substituição numérica:',
+        explanation: 'Fórmula literal, substituição e resultado para cada grandeza de especificação:',
         equations: [
-          '\\zeta = \\dfrac{-\\ln(0{,}15)}{\\sqrt{\\pi^2 + \\ln^2(0{,}15)}} = 0{,}517',
-          'MF_{\\text{des}} = \\arctan\\!\\left(\\dfrac{2(0{,}517)}{0{,}775}\\right) = 53{,}2^\\circ',
+          '\\zeta = \\dfrac{-\\ln(M_p)}{\\sqrt{\\pi^2 + \\ln^2(M_p)}} = \\dfrac{-\\ln(0{,}15)}{\\sqrt{\\pi^2 + \\ln^2(0{,}15)}} = 0{,}517',
+          'MF_{\\text{des}} = \\arctan\\!\\left(\\dfrac{2\\zeta}{\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2}}\\right) = \\arctan\\!\\left(\\dfrac{2(0{,}517)}{0{,}775}\\right) = 53{,}2^\\circ',
           '\\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{0{,}517 \\cdot 4} = 1{,}934\\text{ rad/s}',
-          '\\omega_{c,\\text{des}} = \\omega_n\\cdot 0{,}775 = 1{,}498\\text{ rad/s}'
+          '\\omega_{c,\\text{des}} = \\omega_n\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2} = 1{,}934 \\cdot 0{,}775 = 1{,}498\\text{ rad/s}'
         ]
       },
       {
         stepTitle: 'Passo 2 — Leituras no Bode (K = 1) e Deficiência de Fase (φdef)',
         theoryNote: 'Lemos |G| e ∠G em ωc,des no 1º Bode acima para saber se falta fase (φdef > 0 → Avanço) ou sobra fase (φdef ≤ 0 → P ou Atraso).',
-        explanation: 'Avaliando G(j1,498):',
+        explanation: 'Fórmulas do módulo, fase e deficiência de fase avaliadas em ωc,des = 1,498 rad/s:',
         equations: [
-          '|G(j1{,}498)| = \\dfrac{1}{1{,}498\\sqrt{4 + 1{,}498^2}\\,\\sqrt{25 + 1{,}498^2}} = 0{,}0512\\;(-25{,}82\\text{ dB})',
-          '\\angle G(j1{,}498) = -90^\\circ - \\arctan(0{,}749) - \\arctan(0{,}300) = -143{,}5^\\circ',
-          '\\varphi_{\\text{def}} = 53{,}2^\\circ - \\bigl[180^\\circ + (-143{,}5^\\circ)\\bigr] = +16{,}7^\\circ > 0 \\;(\\text{Avanço de Fase})'
+          '|G(j\\omega_{c,\\text{des}})| = \\dfrac{1}{\\omega_{c,\\text{des}}\\sqrt{2^2 + \\omega_{c,\\text{des}}^2}\\,\\sqrt{5^2 + \\omega_{c,\\text{des}}^2}} = \\dfrac{1}{1{,}498\\sqrt{4 + 1{,}498^2}\\,\\sqrt{25 + 1{,}498^2}} = 0{,}0512\\;(-25{,}82\\text{ dB})',
+          '\\angle G(j\\omega_{c,\\text{des}}) = -90^\\circ - \\arctan\\!\\left(\\dfrac{\\omega_{c,\\text{des}}}{2}\\right) - \\arctan\\!\\left(\\dfrac{\\omega_{c,\\text{des}}}{5}\\right) = -90^\\circ - \\arctan(0{,}749) - \\arctan(0{,}300) = -143{,}5^\\circ',
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j\\omega_{c,\\text{des}})\\bigr] = 53{,}2^\\circ - \\bigl[180^\\circ + (-143{,}5^\\circ)\\bigr] = +16{,}7^\\circ > 0 \\;(\\text{Avanço de Fase})'
         ]
       },
       {
         stepTitle: 'Passo 3 — Os Três Ganhos (Kmáx, Kc e Kerro)',
         theoryNote: 'Antes de calcular α e T, comparamos o ganho do erro (Kerro) com o teto absoluto Kmáx e o limite prático 0,9·Kmáx para saber se UM único avanço resolve sem explodir o esforço de controle.',
-        explanation: 'Verificando se Kerro ≤ 0,9·Kmáx (e testando o item c):',
+        explanation: 'Fórmulas dos três ganhos (teto Kmáx, centrado Kc e ganho do erro Kerro) e suas substituições:',
         equations: [
-          'K_{\\max} = \\dfrac{\\cos(16{,}7^\\circ)}{0{,}0512} = 18{,}7 \\;\\Rightarrow\\; 0{,}9\\,K_{\\max} = 16{,}8',
-          '\\alpha_c = \\dfrac{1 - \\operatorname{sen}(16{,}7^\\circ)}{1 + \\operatorname{sen}(16{,}7^\\circ)} = 0{,}554 \\;\\Rightarrow\\; K_c = \\dfrac{\\sqrt{0{,}554}}{0{,}0512} = 14{,}5',
-          'K_{\\text{erro}} = \\dfrac{10}{0{,}6} = 16{,}67 \\;\\Rightarrow\\; K = \\max(14{,}5;\\,16{,}67) = 16{,}67 \\le 16{,}8\\;\\checkmark'
+          'K_{\\max} = \\dfrac{\\cos\\varphi_{\\text{def}}}{|G(j\\omega_{c,\\text{des}})|} = \\dfrac{\\cos(16{,}7^\\circ)}{0{,}0512} = 18{,}7 \\;\\Rightarrow\\; 0{,}9\\,K_{\\max} = 16{,}8',
+          '\\alpha_c = \\dfrac{1 - \\operatorname{sen}\\varphi_{\\text{def}}}{1 + \\operatorname{sen}\\varphi_{\\text{def}}} = \\dfrac{1 - \\operatorname{sen}(16{,}7^\\circ)}{1 + \\operatorname{sen}(16{,}7^\\circ)} = 0{,}554 \\;\\Rightarrow\\; K_c = \\dfrac{\\sqrt{\\alpha_c}}{|G(j\\omega_{c,\\text{des}})|} = \\dfrac{\\sqrt{0{,}554}}{0{,}0512} = 14{,}5',
+          'K_{\\text{erro}} = \\dfrac{2 \\cdot 5}{e_{\\text{rampa}}} = \\dfrac{10}{0{,}6} = 16{,}67 \\;\\Rightarrow\\; K = \\max(K_c;\\,K_{\\text{erro}}) = \\max(14{,}5;\\,16{,}67) = 16{,}67 \\le 16{,}8\\;\\checkmark'
         ]
       },
       {
         stepTitle: 'Passo 4 — Módulo Imposto (Mm) e Viabilidade',
         theoryNote: 'Calculamos o ganho Mm que o compensador precisa entregar em ωc,des para fechar |K·Gc·G| = 1 e confirmamos Mm·cos(φm) > 1 (garante 0 < α < 1).',
-        explanation: 'Calculando Mm e conferindo Mm·cos(φm) > 1:',
+        explanation: 'Fórmula de Mm e teste de viabilidade Mm·cos(φm) > 1:',
         equations: [
           'M_m = \\dfrac{1}{K\\,|G(j\\omega_{c,\\text{des}})|} = \\dfrac{1}{16{,}67 \\cdot 0{,}0512} = 1{,}172',
-          'M_m\\cos(16{,}7^\\circ) = 1{,}172 \\cdot 0{,}9578 = 1{,}123 > 1\\;\\checkmark'
+          'M_m\\cos\\varphi_m = 1{,}172 \\cdot \\cos(16{,}7^\\circ) = 1{,}172 \\cdot 0{,}9578 = 1{,}123 > 1\\;\\checkmark'
         ]
       },
       {
         stepTitle: 'Passo 5 — Fórmulas Diretas de α, T, zc, pc e C(s)',
         theoryNote: 'Com Mm e φm = φdef viáveis, aplicamos as duas fórmulas analíticas diretas da Aula 24 para encontrar α e T sem tentativa e erro.',
-        explanation: 'Aplicando as duas fórmulas diretas:',
+        explanation: 'Fórmulas diretas de α, T, zero zc, polo pc e controlador final C(s):',
         equations: [
-          '\\alpha = \\dfrac{1{,}123 - 1}{1{,}172^2 - 1{,}123} = \\dfrac{0{,}123}{0{,}251} = 0{,}489',
-          'T = \\dfrac{1{,}172 - 0{,}9578}{1{,}498 \\cdot 0{,}2874} = 0{,}498\\text{ s}',
-          'z_c = \\dfrac{1}{0{,}498} = 2{,}01, \\quad p_c = \\dfrac{1}{0{,}489 \\cdot 0{,}498} = 4{,}11, \\quad C(s) = 34{,}1\\,\\dfrac{s + 2{,}01}{s + 4{,}11}'
+          '\\alpha = \\dfrac{M_m\\cos\\varphi_m - 1}{M_m^2 - M_m\\cos\\varphi_m} = \\dfrac{1{,}123 - 1}{1{,}172^2 - 1{,}123} = \\dfrac{0{,}123}{0{,}251} = 0{,}489',
+          'T = \\dfrac{M_m - \\cos\\varphi_m}{\\omega_{c,\\text{des}}\\operatorname{sen}\\varphi_m} = \\dfrac{1{,}172 - 0{,}9578}{1{,}498 \\cdot 0{,}2874} = 0{,}498\\text{ s}',
+          'z_c = \\dfrac{1}{T} = \\dfrac{1}{0{,}498} = 2{,}01, \\quad p_c = \\dfrac{1}{\\alpha T} = \\dfrac{1}{0{,}489 \\cdot 0{,}498} = 4{,}11, \\quad C(s) = \\dfrac{K}{\\alpha}\\,\\dfrac{s + z_c}{s + p_c} = 34{,}1\\,\\dfrac{s + 2{,}01}{s + 4{,}11}'
         ]
       },
       {
         stepTitle: 'Passo 6 — Verificação Final, Circuito (R = 100 kΩ, R₃ = 10 kΩ) e Item (c)',
         theoryNote: 'Conferimos MF, MG, resposta ao degrau, dimensionamos o circuito com 2 Amp-Ops e mostramos por que e_rampa ≤ 0,5 (item c) é inviável com um único avanço (Kerro > Kmáx).',
-        explanation: 'Verificação, capacitores/resistor e teste do item (c):',
+        explanation: 'Fórmulas dos componentes do circuito (C₁ = T/R, C₂ = αT/R, R₄ = K·R₃) e teste do item (c):',
         equations: [
-          'C_1 = \\dfrac{0{,}498}{100\\times 10^3} = 4{,}98\\,\\mu\\text{F}, \\qquad C_2 = \\dfrac{0{,}489 \\cdot 0{,}498}{100\\times 10^3} = 2{,}44\\,\\mu\\text{F}, \\qquad R_4 = 16{,}67 \\cdot 10\\text{ k}\\Omega = 167\\text{ k}\\Omega',
+          'C_1 = \\dfrac{T}{R} = \\dfrac{0{,}498}{100\\times 10^3} = 4{,}98\\,\\mu\\text{F}, \\qquad C_2 = \\dfrac{\\alpha T}{R} = \\dfrac{0{,}489 \\cdot 0{,}498}{100\\times 10^3} = 2{,}44\\,\\mu\\text{F}, \\qquad R_4 = K\\,R_3 = 16{,}67 \\cdot 10\\text{ k}\\Omega = 167\\text{ k}\\Omega',
           '\\text{Item (c): } e_{\\text{rampa}} \\le 0{,}5 \\Rightarrow K_{\\text{erro}} = \\dfrac{10}{0{,}5} = 20 > K_{\\max} = 18{,}7 \\;(\\text{inviável: avanço-atraso})'
         ]
       }
@@ -569,38 +577,40 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       {
         stepTitle: 'Passo 1 — Especificações na Frequência (ζ, MFdes, ωn e ωc,des)',
         theoryNote: 'Convertemos Mp ≤ 10% e ts ≤ 3 s nas metas de frequência que são comuns aos quatro itens (a, b, c, d).',
-        explanation: 'De Mp = 10% e ts = 3 s:',
+        explanation: 'Fórmula literal, substituição numérica e resultado de ζ, MFdes, ωn e ωc,des:',
         equations: [
-          '\\zeta = 0{,}591, \\qquad MF_{\\text{des}} = 58{,}6^\\circ',
-          '\\omega_n = \\dfrac{4}{0{,}591 \\cdot 3} = 2{,}256\\text{ rad/s}',
-          '\\omega_{c,\\text{des}} = 2{,}256 \\cdot 0{,}722 = 1{,}628\\text{ rad/s}'
+          '\\zeta = \\dfrac{-\\ln(M_p)}{\\sqrt{\\pi^2 + \\ln^2(M_p)}} = \\dfrac{-\\ln(0{,}10)}{\\sqrt{\\pi^2 + \\ln^2(0{,}10)}} = 0{,}591',
+          'MF_{\\text{des}} = \\arctan\\!\\left(\\dfrac{2\\zeta}{\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2}}\\right) = \\arctan\\!\\left(\\dfrac{2(0{,}591)}{0{,}722}\\right) = 58{,}6^\\circ',
+          '\\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{0{,}591 \\cdot 3} = 2{,}256\\text{ rad/s}',
+          '\\omega_{c,\\text{des}} = \\omega_n\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2} = 2{,}256 \\cdot 0{,}722 = 1{,}628\\text{ rad/s}'
         ]
       },
       {
         stepTitle: 'Passo 2 — Leituras no Bode (K = 1) e Deficiência de Fase (φdef)',
         theoryNote: 'Lemos |G| e ∠G em ωc,des = 1,628 rad/s no 1º Bode acima para confirmar que falta fase (φdef > 0).',
-        explanation: 'Avaliando G(j1,628):',
+        explanation: 'Fórmulas do módulo, fase e deficiência de fase em ωc,des = 1,628 rad/s:',
         equations: [
-          '|G(j1{,}628)| = 0{,}0292\\;(-30{,}70\\text{ dB})',
-          '\\angle G(j1{,}628) = -140{,}7^\\circ',
-          '\\varphi_{\\text{def}} = 58{,}6^\\circ - (180^\\circ - 140{,}7^\\circ) = +19{,}3^\\circ > 0 \\;(\\text{Avanço de Fase})'
+          '|G(j\\omega_{c,\\text{des}})| = \\dfrac{1}{\\omega_{c,\\text{des}}\\sqrt{2^2 + \\omega_{c,\\text{des}}^2}\\,\\sqrt{8^2 + \\omega_{c,\\text{des}}^2}} = 0{,}0292\\;(-30{,}70\\text{ dB})',
+          '\\angle G(j\\omega_{c,\\text{des}}) = -90^\\circ - \\arctan\\!\\left(\\dfrac{1{,}628}{2}\\right) - \\arctan\\!\\left(\\dfrac{1{,}628}{8}\\right) = -140{,}7^\\circ',
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j\\omega_{c,\\text{des}})\\bigr] = 58{,}6^\\circ - (180^\\circ - 140{,}7^\\circ) = +19{,}3^\\circ > 0 \\;(\\text{Avanço de Fase})'
         ]
       },
       {
         stepTitle: 'Passo 3 — Os Três Ganhos (Kmáx, 0,9·Kmáx, Kc e Kerro nos 4 cenários)',
         theoryNote: 'Comparamos o ganho pedido pelo erro em cada cenário (a, b, c, d) com Kc = 24,3, 0,9·Kmáx = 29,1 e o teto Kmáx = 32,4.',
-        explanation: 'Limites de ganho e triagem dos 4 itens:',
+        explanation: 'Fórmulas de Kmáx, αc e Kc seguidas da triagem dos 4 cenários:',
         equations: [
-          'K_{\\max} = \\dfrac{\\cos(19{,}3^\\circ)}{0{,}0292} = 32{,}4 \\;\\Rightarrow\\; 0{,}9\\,K_{\\max} = 29{,}1, \\qquad K_c = \\dfrac{\\sqrt{0{,}504}}{0{,}0292} = 24{,}3',
+          'K_{\\max} = \\dfrac{\\cos\\varphi_{\\text{def}}}{|G(j\\omega_{c,\\text{des}})|} = \\dfrac{\\cos(19{,}3^\\circ)}{0{,}0292} = 32{,}4 \\;\\Rightarrow\\; 0{,}9\\,K_{\\max} = 29{,}1',
+          '\\alpha_c = \\dfrac{1 - \\operatorname{sen}\\varphi_{\\text{def}}}{1 + \\operatorname{sen}\\varphi_{\\text{def}}} = 0{,}504 \\;\\Rightarrow\\; K_c = \\dfrac{\\sqrt{\\alpha_c}}{|G(j\\omega_{c,\\text{des}})|} = \\dfrac{\\sqrt{0{,}504}}{0{,}0292} = 24{,}3',
           '\\text{(a) } K = 24{,}3 \\;\\checkmark, \\quad \\text{(b) } K = 26{,}7 \\le 29{,}1\\;\\checkmark, \\quad \\text{(c) } K = 32{,}0 = 0{,}99 K_{\\max}\\;(\\text{alerta!}), \\quad \\text{(d) } K = 40 > 32{,}4\\;(\\text{inviável})'
         ]
       },
       {
         stepTitle: 'Passo 4 — Módulo Imposto (Mm) e Viabilidade (Item b: e ≤ 0,6)',
         theoryNote: 'Para o item (b) (K = 26,7), calculamos Mm e confirmamos Mm·cos(φm) > 1. No item (d) (K = 40), Mm·cos(φm) < 1, confirmando a inviabilidade.',
-        explanation: 'Para K = 26,7 (item b):',
+        explanation: 'Fórmula de Mm e teste Mm·cos(φm) > 1 para K = 26,7 (item b):',
         equations: [
-          'M_m = \\dfrac{1}{26{,}7 \\cdot 0{,}0292} = 1{,}283, \\qquad M_m\\cos(19{,}3^\\circ) = 1{,}211 > 1\\;\\checkmark'
+          'M_m = \\dfrac{1}{K\\,|G(j\\omega_{c,\\text{des}})|} = \\dfrac{1}{26{,}7 \\cdot 0{,}0292} = 1{,}283, \\qquad M_m\\cos\\varphi_m = 1{,}283 \\cdot \\cos(19{,}3^\\circ) = 1{,}211 > 1\\;\\checkmark'
         ]
       },
       {
@@ -651,18 +661,22 @@ export const AULA24_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
       {
         stepTitle: 'Passo 1 — Especificações na Frequência (ζ, MFdes, ωn e ωc,des)',
         theoryNote: 'Traduzimos Mp ≤ 10% e ts ≤ 2 s em MFdes e ωc,des para saber em qual frequência ler o 1º Bode.',
-        explanation: 'De Mp = 10% e ts = 2 s:',
+        explanation: 'Fórmula literal, substituição numérica e resultado de ζ, MFdes, ωn e ωc,des:',
         equations: [
-          '\\zeta = 0{,}591, \\qquad MF_{\\text{des}} = 58{,}6^\\circ, \\qquad \\omega_n = \\dfrac{4}{0{,}591 \\cdot 2} = 3{,}383\\text{ rad/s}, \\qquad \\omega_{c,\\text{des}} = 2{,}442\\text{ rad/s}'
+          '\\zeta = \\dfrac{-\\ln(M_p)}{\\sqrt{\\pi^2 + \\ln^2(M_p)}} = \\dfrac{-\\ln(0{,}10)}{\\sqrt{\\pi^2 + \\ln^2(0{,}10)}} = 0{,}591',
+          'MF_{\\text{des}} = \\arctan\\!\\left(\\dfrac{2\\zeta}{\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2}}\\right) = \\arctan\\!\\left(\\dfrac{2(0{,}591)}{0{,}722}\\right) = 58{,}6^\\circ',
+          '\\omega_n = \\dfrac{4}{\\zeta\\,t_s} = \\dfrac{4}{0{,}591 \\cdot 2} = 3{,}383\\text{ rad/s}',
+          '\\omega_{c,\\text{des}} = \\omega_n\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2} = 3{,}383 \\cdot 0{,}722 = 2{,}442\\text{ rad/s}'
         ]
       },
       {
         stepTitle: 'Passo 2 — Leitura no Bode (K = 1) em ωc,des = 2,44 rad/s e φdef',
         theoryNote: 'Este é o passo decisivo: ao ler ∠G(j2,44) no 1º Bode acima, descobrimos o sinal de φdef ANTES de sair aplicando fórmulas de avanço.',
-        explanation: 'Calculando módulo e fase com K = 1:',
+        explanation: 'Fórmulas do módulo, fase e deficiência de fase avaliadas em ωc,des = 2,442 rad/s:',
         equations: [
-          '|G(j2{,}44)| = 0{,}0785\\;(-22{,}1\\text{ dB}), \\qquad \\angle G(j2{,}44) = -112{,}9^\\circ',
-          '\\varphi_{\\text{def}} = 58{,}6^\\circ - (180^\\circ - 112{,}9^\\circ) = -8{,}5^\\circ < 0 \\;(\\text{SOBRA FASE!})'
+          '|G(j\\omega_{c,\\text{des}})| = \\dfrac{10}{\\sqrt{1^2 + 2{,}442^2}\\,\\sqrt{4^2 + 2{,}442^2}\\,\\sqrt{10^2 + 2{,}442^2}} = 0{,}0785\\;(-22{,}1\\text{ dB})',
+          '\\angle G(j\\omega_{c,\\text{des}}) = -\\arctan(2{,}442) - \\arctan\\!\\left(\\dfrac{2{,}442}{4}\\right) - \\arctan\\!\\left(\\dfrac{2{,}442}{10}\\right) = -112{,}9^\\circ',
+          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G(j\\omega_{c,\\text{des}})\\bigr] = 58{,}6^\\circ - (180^\\circ - 112{,}9^\\circ) = -8{,}5^\\circ < 0 \\;(\\text{SOBRA FASE!})'
         ]
       },
       {
