@@ -52,6 +52,105 @@ const ATIVIDADE2_FTS = [
   }
 ];
 
+const ATIVIDADE3_FTS = [
+  {
+    id: 'a3-g1',
+    name: 'G₁(s)',
+    expr: '10/(s+2)',
+    latex: 'G_1(s) = \\dfrac{10}{s+2} = \\dfrac{5}{1 + 0{,}5s}',
+    desafio: 'Centro e raio do semicírculo?',
+    resposta: 'Semicírculo no 4º quadrante com centro em (2,5 ; 0) e raio R = 2,5.',
+    porque:
+      'Toda planta de 1ª ordem na forma K/(1 + sT) desenha um semicírculo no 4º quadrante que vai de (K, 0) até (0, 0). Aqui K = 10/2 = 5, logo o diâmetro vai de Re = 0 até Re = 5 → centro em K/2 = 2,5 e raio R = K/2 = 2,5. No ponto de frequência de corte ω = 2 rad/s, G₁(j2) = 10/(2 + j2) = 2,5 − j2,5 (ponto mais baixo do semicírculo, fase −45°).',
+    previsao: 'Início (ω → 0⁺): (5, 0) em 0° (Tipo 0, Kp = 5). Chegada (ω → ∞): origem (0, 0) por baixo em −90° (n − m = 1). Ponto notável: ω = 2 rad/s → 2,5 − j2,5.',
+    wMin: 0.01,
+    wMax: 200,
+    showUnitCircle: false,
+    markerFreqs: [0.001, 2, 10],
+    scilabCode: `s = poly(0, 's');\nG1 = syslin('c', 10/(s+2));\nscf(1); clf(); nyquist(G1, 0.01, 200);`
+  },
+  {
+    id: 'a3-g2',
+    name: 'G₂(s)',
+    expr: '100/(s*(s+10))',
+    latex: 'G_2(s) = \\dfrac{100}{s(s+10)} = \\dfrac{10}{s(1 + 0{,}1s)}',
+    desafio: 'Onde fica a assíntota vertical?',
+    resposta: 'Assíntota vertical em Re = −1 (à esquerda do eixo imaginário).',
+    porque:
+      'Para s = jω, G₂(jω) = 100/[jω(10 + jω)] = 100/(−ω² + j10ω). Multiplicando pelo conjugado, a parte real é Re = −100/(ω² + 100). Quando ω → 0⁺, Re → −100/100 = −1 e Im → −∞. Pela fórmula do slide para Tipo 1: Re = Kv·(ΣTz − ΣTp) = 10·(0 − 0,1) = −1.',
+    previsao: 'Início (ω → 0⁺): vem de (−1, −∞) ao longo da assíntota vertical Re = −1 (Tipo 1, −90°). Chegada (ω → ∞): origem (0, 0) pela esquerda em −180° (n − m = 2). Ponto notável: ω = 10 rad/s → −0,5 − j0,5.',
+    wMin: 0.5,
+    wMax: 200,
+    showUnitCircle: false,
+    markerFreqs: [1, 10, 30],
+    scilabCode: `s = poly(0, 's');\nG2 = syslin('c', 100/(s*(s+10)));\nscf(2); clf(); nyquist(G2, 0.5, 200);`
+  },
+  {
+    id: 'a3-g3',
+    name: 'G₃(s)',
+    expr: '25/(s^2+2*s+25)',
+    latex: 'G_3(s) = \\dfrac{25}{s^2 + 2s + 25}',
+    desafio: 'Onde cruza o eixo imaginário?',
+    resposta: 'Cruza o eixo imaginário negativo em Im = −2,5 (ponto 0 − j2,5), na frequência ω = ωn = 5 rad/s.',
+    porque:
+      'Comparando s² + 2s + 25 com s² + 2ζωn·s + ωn², temos ωn = 5 rad/s e 2ζ(5) = 2 ⇒ ζ = 0,2. Para s = jω, o denominador é (25 − ω²) + j2ω. O cruzamento no eixo imaginário ocorre quando a parte real zera (25 − ω² = 0 ⇒ ω = 5 rad/s): G₃(j5) = 25/(j10) = −j2,5. Pela fórmula do slide: Im = −1/(2ζ) = −1/(2·0,2) = −2,5.',
+    previsao: 'Início (ω → 0⁺): (1, 0) em 0° (Tipo 0, Kp = 1). Cruzamento do eixo Im: (0, −2,5) em ω = 5 rad/s (−90°). Chegada (ω → ∞): origem (0, 0) pela esquerda em −180° (n − m = 2).',
+    wMin: 0.01,
+    wMax: 100,
+    showUnitCircle: false,
+    markerFreqs: [0.001, 5, 10],
+    scilabCode: `s = poly(0, 's');\nG3 = syslin('c', 25/(s^2 + 2*s + 25));\nscf(3); clf(); nyquist(G3, 0.01, 100);`
+  },
+  {
+    id: 'a3-g4',
+    name: 'G₄(s)',
+    expr: '25/(s^2+8*s+25)',
+    latex: 'G_4(s) = \\dfrac{25}{s^2 + 8s + 25}',
+    desafio: 'E agora? Compare com G₃',
+    resposta: 'Cruza o eixo imaginário na mesma frequência (ω = 5 rad/s), mas muito mais perto da origem: em Im = −0,625 (4× menor que G₃).',
+    porque:
+      'Aqui ωn = 5 rad/s continua igual, mas 2ζ(5) = 8 ⇒ ζ = 0,8 (4× mais amortecido que G₃, que tinha ζ = 0,2). Em ω = 5 rad/s: G₄(j5) = 25/(j40) = −j0,625 = −1/(2·0,8). Como o amortecimento ζ é alto (ζ > 0,707), não há pico de ressonância e a curva fica toda encolhida dentro do círculo de raio 1, bem menor que o laço grande de G₃.',
+    previsao: 'Início (ω → 0⁺): (1, 0) em 0° (mesmo Kp = 1 de G₃). Cruzamento do eixo Im: (0, −0,625) em ω = 5 rad/s. Chegada (ω → ∞): origem (0, 0) por −180°.',
+    wMin: 0.01,
+    wMax: 100,
+    showUnitCircle: false,
+    markerFreqs: [0.001, 5, 10],
+    scilabCode: `s = poly(0, 's');\nG4 = syslin('c', 25/(s^2 + 8*s + 25));\nscf(4); clf(); nyquist(G4, 0.01, 100);`
+  },
+  {
+    id: 'a3-g5',
+    name: 'G₅(s)',
+    expr: '10*(s+1)/(s*(s+10))',
+    latex: 'G_5(s) = \\dfrac{10(s+1)}{s(s+10)} = \\dfrac{1 + s}{s(1 + 0{,}1s)}',
+    desafio: 'A assíntota fica à esquerda ou à direita?',
+    resposta: 'Fica à DIREITA do eixo imaginário, em Re = +0,9.',
+    porque:
+      'Na forma de constantes de tempo, Kv = 1, Tz = 1 s (zero em −1) e Tp = 0,1 s (polo em −10). Pela fórmula da assíntota vertical de sistemas Tipo 1: Re = Kv·(ΣTz − ΣTp) = 1·(1 − 0,1) = +0,9 > 0. Como o zero (s = −1) é mais lento (mais perto da origem) que o polo (s = −10), ele puxa a curva para o semiplano direito antes de chegar à origem!',
+    previsao: 'Início (ω → 0⁺): vem de (+0,9 ; −∞) ao longo da assíntota vertical à direita Re = +0,9 (Tipo 1, −90°). Chegada (ω → ∞): origem (0, 0) por baixo em −90° (n − m = 2 − 1 = 1).',
+    wMin: 0.15,
+    wMax: 200,
+    showUnitCircle: false,
+    markerFreqs: [0.5, 1, 10],
+    scilabCode: `s = poly(0, 's');\nG5 = syslin('c', 10*(s+1)/(s*(s+10)));\nscf(5); clf(); nyquist(G5, 0.15, 200);`
+  },
+  {
+    id: 'a3-g6',
+    name: 'G₆(s)',
+    expr: '(1-s)/(1+s)',
+    latex: 'G_6(s) = \\dfrac{1 - s}{1 + s}',
+    desafio: 'Por que a curva é um semicírculo de raio 1?',
+    resposta: 'Porque é um filtro passa-tudo: |G₆(jω)| = 1 para TODA frequência ω, enquanto a fase varia de 0° até −180°.',
+    porque:
+      'Substituindo s = jω: |G₆(jω)| = |1 − jω| / |1 + jω| = √(1 + ω²) / √(1 + ω²) = 1 (distância constante igual a 1 da origem!). Já a fase é ∠G₆(jω) = −atan(ω) − atan(ω) = −2·atan(ω): começa em 0° no ponto (1, 0), passa por −90° no ponto (0, −1) em ω = 1 rad/s e termina em −180° no ponto (−1, 0) quando ω → ∞ — percorrendo exatamente o semicírculo inferior de raio 1 centrado na origem.',
+    previsao: 'Início (ω = 0): (+1, 0) em 0°. Ponto médio (ω = 1 rad/s): (0, −1) em −90°. Chegada (ω → ∞): (−1, 0) em −180° (n − m = 0, não vai à origem!).',
+    wMin: 0.01,
+    wMax: 200,
+    showUnitCircle: true,
+    markerFreqs: [0.001, 1, 100],
+    scilabCode: `s = poly(0, 's');\nG6 = syslin('c', (1-s)/(1+s));\nscf(6); clf(); nyquist(G6, 0.01, 200);`
+  }
+];
+
 const TAREFA_K_VALUES = [12, 24, 48, 120];
 
 export const Aula22PolarNyquistView: React.FC = () => {
@@ -63,6 +162,7 @@ export const Aula22PolarNyquistView: React.FC = () => {
     'a22-ex2'
   ]);
   const [selectedAtiv2, setSelectedAtiv2] = useState<string>('g1');
+  const [selectedAtiv3, setSelectedAtiv3] = useState<string>('a3-g1');
   const [nyquistEx1K, setNyquistEx1K] = useState<number>(100);
   const [nyquistEx2K, setNyquistEx2K] = useState<number>(2.0);
   const [margensK, setMargensK] = useState<number>(24);
@@ -98,6 +198,30 @@ export const Aula22PolarNyquistView: React.FC = () => {
   // --- Polar: Atividade 2 ---
   const ativ2Item = ATIVIDADE2_FTS.find(x => x.id === selectedAtiv2) || ATIVIDADE2_FTS[0];
   const ativ2Pts = useMemo(() => computePolarPoints(ativ2Item.expr, 0.15, 100, 300), [ativ2Item]);
+
+  // --- Polar: Atividade 3 (Slide 13 — G1 a G6) ---
+  const ativ3Item = ATIVIDADE3_FTS.find(x => x.id === selectedAtiv3) || ATIVIDADE3_FTS[0];
+  const ativ3Pts = useMemo(
+    () => computePolarPoints(ativ3Item.expr, ativ3Item.wMin, ativ3Item.wMax, 320),
+    [ativ3Item]
+  );
+  const ativ3Markers: PolarMarkerPoint[] = useMemo(() => {
+    return ativ3Item.markerFreqs
+      .map(w => {
+        const ev = evaluateBodeAt(ativ3Item.expr, w);
+        if (!ev) return null;
+        const rad = (ev.phaseDeg * Math.PI) / 180;
+        return {
+          w,
+          re: ev.magLinear * Math.cos(rad),
+          im: ev.magLinear * Math.sin(rad),
+          label: w < 0.01 ? 'ω=0' : `ω=${w}`,
+          color: w === 5 || w === 2 || w === 1 ? '#d97706' : '#0284c7',
+          drawVector: w === 5 || w === 2 || w === 1
+        };
+      })
+      .filter(Boolean) as PolarMarkerPoint[];
+  }, [ativ3Item]);
 
   // --- Nyquist Exemplo 1: L = K/[(s+1)(s+2)(s+5)], Kcrit = 126 ---
   const ex1Expr = `${nyquistEx1K}/((s+1)*(s+2)*(s+5))`;
@@ -285,6 +409,129 @@ export const Aula22PolarNyquistView: React.FC = () => {
                 <MathView math={ativ2Item.latex} block />
                 <p style={{ margin: '10px 0 0 0', color: 'var(--text)' }}>{ativ2Item.info}</p>
               </div>
+            </div>
+          </section>
+
+          {/* Atividade 3: para casa (Slide 13 — G1 a G6) */}
+          <section style={cardStyle}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+              <div>
+                <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
+                  Slide 13 • Atividade 3: Para Casa (Gráfico Polar de G₁ a G₆)
+                </div>
+                <h3 style={{ margin: '3px 0 0 0', fontSize: '1.02rem' }}>
+                  Previsão (Início, Chegada, Pontos Notáveis) e Resposta de Cada Desafio
+                </h3>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {ATIVIDADE3_FTS.map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedAtiv3(item.id)}
+                    style={{
+                      padding: '5px 11px',
+                      borderRadius: '4px',
+                      fontSize: '0.8rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      background: selectedAtiv3 === item.id ? 'var(--primary)' : 'var(--code-bg)',
+                      color: selectedAtiv3 === item.id ? '#fff' : 'var(--text)',
+                      border: '1px solid var(--card-border)'
+                    }}
+                  >
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '14px', alignItems: 'start' }}>
+              <PolarNyquistSvg
+                title={<MathView math={ativ3Item.latex} inline />}
+                points={ativ3Pts}
+                markedPoints={ativ3Markers}
+                showUnitCircle={ativ3Item.showUnitCircle}
+                showCriticalPoint={false}
+              />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div style={{ padding: '12px 14px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)', fontSize: '0.84rem', lineHeight: 1.55 }}>
+                  <MathView math={ativ3Item.latex} block />
+                  <div style={{ marginTop: '10px', padding: '8px 10px', borderRadius: '5px', background: 'rgba(14,165,233,0.08)', borderLeft: '3px solid var(--primary)' }}>
+                    <div style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--primary)', textTransform: 'uppercase' }}>
+                      Desafio: {ativ3Item.desafio}
+                    </div>
+                    <div style={{ marginTop: '4px', fontWeight: 700, color: 'var(--text)' }}>
+                      {ativ3Item.resposta}
+                    </div>
+                  </div>
+                  <p style={{ margin: '10px 0 0 0', color: 'var(--text)' }}>
+                    <strong>Por quê?</strong> {ativ3Item.porque}
+                  </p>
+                  <p style={{ margin: '8px 0 0 0', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+                    <strong>Previsão (início / chegada / pontos notáveis):</strong> {ativ3Item.previsao}
+                  </p>
+                </div>
+
+                <div style={{ padding: '10px 12px', background: 'var(--code-bg)', borderRadius: '6px', border: '1px solid var(--card-border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <span style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                      Conferência no Scilab ({ativ3Item.name})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => copyCode(ativ3Item.id, ativ3Item.scilabCode)}
+                      style={{
+                        padding: '3px 8px',
+                        fontSize: '0.73rem',
+                        borderRadius: '4px',
+                        border: '1px solid var(--card-border)',
+                        background: 'var(--card-bg)',
+                        color: 'var(--text)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {copiedId === ativ3Item.id ? 'Copiado!' : 'Copiar Scilab'}
+                    </button>
+                  </div>
+                  <pre style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text)', overflowX: 'auto' }}>{ativ3Item.scilabCode}</pre>
+                </div>
+              </div>
+            </div>
+
+            {/* Tabela resumo clicável de todos os 6 desafios */}
+            <div style={{ marginTop: '14px', overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
+                <thead>
+                  <tr style={{ background: 'var(--code-bg)', textAlign: 'left' }}>
+                    <th style={{ padding: '7px 10px', borderBottom: '1px solid var(--card-border)' }}>FT</th>
+                    <th style={{ padding: '7px 10px', borderBottom: '1px solid var(--card-border)' }}>Desafio (Slide 13)</th>
+                    <th style={{ padding: '7px 10px', borderBottom: '1px solid var(--card-border)' }}>Resposta Direta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ATIVIDADE3_FTS.map(item => (
+                    <tr
+                      key={item.id}
+                      onClick={() => setSelectedAtiv3(item.id)}
+                      style={{
+                        cursor: 'pointer',
+                        background: selectedAtiv3 === item.id ? 'rgba(14,165,233,0.1)' : 'transparent'
+                      }}
+                    >
+                      <td style={{ padding: '7px 10px', borderBottom: '1px solid var(--card-border)', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                        {item.name}
+                      </td>
+                      <td style={{ padding: '7px 10px', borderBottom: '1px solid var(--card-border)' }}>
+                        {item.desafio}
+                      </td>
+                      <td style={{ padding: '7px 10px', borderBottom: '1px solid var(--card-border)', color: 'var(--text-muted)' }}>
+                        {item.resposta}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         </div>
