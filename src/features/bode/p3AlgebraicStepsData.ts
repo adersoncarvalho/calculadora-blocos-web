@@ -15,6 +15,16 @@ export interface AlgebraicStepItem {
   status?: 'used' | 'skipped';
   latex?: string;
   equations?: string[];
+  /** Gráfico de Bode opcional exibido diretamente dentro deste passo/item */
+  stepBode?: {
+    title: string;
+    expr: string;
+    label: string;
+    markerW: number;
+    markerLabel: string;
+    wMin?: number;
+    wMax?: number;
+  };
 }
 
 export interface ExerciseBodeConfig {
@@ -481,7 +491,16 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
           '\\text{Tipo da planta: Tipo 0 (sem polo na origem)} \\;\\Rightarrow\\; G(0) = \\dfrac{10}{1 \\cdot 4 \\cdot 10} = 0{,}25',
           '\\text{Só P } (MF = 58{,}6^\\circ \\Rightarrow \\angle G = -121{,}4^\\circ):\\quad \\omega_c = 2{,}82\\text{ rad/s},\\quad |G(j2{,}82)| = -23{,}64\\text{ dB} \\;\\Rightarrow\\; K_P = 15{,}21',
           'K_{\\text{pos}} = K_P \\cdot G(0) = 15{,}21 \\cdot 0{,}25 = 3{,}80 \\;\\Rightarrow\\; e_P = \\dfrac{1}{1 + 3{,}80} = 0{,}208 = 20{,}8\\% > 2\\% \\;(\\text{P não serve!})'
-        ]
+        ],
+        stepBode: {
+          title: 'Bode do Item (a) — Malha com Controlador P: L_P(s) = 15,21·G(s) (ωc = 2,82 rad/s, MF = 58,6°)',
+          expr: '152.12/((s+1)*(s+4)*(s+10))',
+          label: 'L_P(s) = 15,21·G(s) (Só P)',
+          markerW: 2.82,
+          markerLabel: 'ωc = 2,82 (P)',
+          wMin: 0.1,
+          wMax: 100
+        }
       },
       {
         stepTitle: 'Item (b) — Projeto do Controlador PI (zi, ωc, Kc e MG)',
@@ -490,7 +509,16 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         equations: [
           'z_i = \\dfrac{1}{1{,}1} = 0{,}909\\text{ rad/s}, \\qquad \\omega_c = 1{,}76\\text{ rad/s}, \\qquad K_c = 7{,}97',
           'C(s) = 7{,}97\\,\\dfrac{s + 0{,}909}{s}, \\qquad MG = 17{,}2\\text{ dB}\\;(\\omega_{180} = 6{,}42\\text{ rad/s}) > 6\\text{ dB}\\;\\checkmark'
-        ]
+        ],
+        stepBode: {
+          title: 'Bode do Item (b) — Malha com Controlador PI: L_PI(s) = 7,97·[(s+0,909)/s]·G(s) (ωc = 1,76 rad/s, MF = 58,6°, MG = 17,2 dB)',
+          expr: '(79.7*(s+0.909))/(s*(s+1)*(s+4)*(s+10))',
+          label: 'L_PI(s) = 7,97·[(s+0,909)/s]·G(s)',
+          markerW: 1.76,
+          markerLabel: 'ωc = 1,76 (PI)',
+          wMin: 0.1,
+          wMax: 100
+        }
       },
       {
         stepTitle: 'Item (c) — Simulação ao Degrau com PI e Comparação com o P',

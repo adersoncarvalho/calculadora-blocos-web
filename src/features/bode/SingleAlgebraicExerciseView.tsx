@@ -372,6 +372,29 @@ export const SingleAlgebraicExerciseView: React.FC<SingleAlgebraicExerciseViewPr
                     ))}
                   </div>
                 )}
+                {st.stepBode && (() => {
+                  const sb = st.stepBode;
+                  const res = analyzeBodeSystem(sb.expr, sb.wMin ?? 0.1, sb.wMax ?? 100, 260);
+                  if (!res.valid) return null;
+                  return (
+                    <div style={{ marginTop: '10px' }}>
+                      <BodeChartSvg
+                        title={sb.title}
+                        series={[
+                          {
+                            id: `${exercise.id}-stepbode-${idx}`,
+                            label: sb.label,
+                            color: '#10b981',
+                            points: res.points
+                          }
+                        ]}
+                        wMin={sb.wMin ?? 0.1}
+                        wMax={sb.wMax ?? 100}
+                        markers={[{ w: sb.markerW, label: sb.markerLabel }]}
+                      />
+                    </div>
+                  );
+                })()}
               </div>
             </React.Fragment>
           ))}
