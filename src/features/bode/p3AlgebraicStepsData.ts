@@ -20,6 +20,9 @@ export interface AlgebraicStepItem {
     title: string;
     expr: string;
     label: string;
+    /** Curva base opcional (K = 1, antes do ganho) para mostrar o deslocamento até 0 dB */
+    baseExpr?: string;
+    baseLabel?: string;
     markerW: number;
     markerLabel: string;
     wMin?: number;
@@ -430,9 +433,11 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
           '\\omega_c = 2{,}82\\text{ rad/s}, \\qquad |G(j2{,}82)|_{\\text{dB}} = -23{,}64\\text{ dB} \\;\\Rightarrow\\; K_P = 10^{23{,}64/20} = 15{,}21'
         ],
         stepBode: {
-          title: 'Bode do Item (a) — Só Controlador P: L_P(s) = 15,21·G(s) (ωc = 2,82 rad/s, MF = 58,6°)',
+          title: 'Bode do Item (a) — Antes (G(s) em −23,64 dB) vs Depois com P (L_P(s) = 15,21·G(s) em 0 dB)',
+          baseExpr: '10/((s+1)*(s+4)*(s+10))',
+          baseLabel: 'G(s) pura (K = 1) — −23,64 dB',
           expr: '152.12/((s+1)*(s+4)*(s+10))',
-          label: 'L_P(s) = 15,21·G(s) (Só P)',
+          label: 'L_P(s) = 15,21·G(s) — 0 dB',
           markerW: 2.82,
           markerLabel: 'ωc = 2,82 (P)',
           wMin: 0.1,
@@ -467,9 +472,11 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
           'MG = 17{,}2\\text{ dB}\\;(\\omega_{180} = 6{,}42\\text{ rad/s}) > 6\\text{ dB}\\;\\checkmark'
         ],
         stepBode: {
-          title: 'Bode do Item (b) — Malha com PI: L_PI(s) = 7,97·[(s+0,909)/s]·G(s) (ωc = 1,76 rad/s, MF = 58,6°, MG = 17,2 dB)',
+          title: 'Bode do Item (b) — Antes (G_PI em −18,03 dB) vs Depois com PI (L_PI = 7,97·G_PI em 0 dB)',
+          baseExpr: '(10*(s+0.909))/(s*(s+1)*(s+4)*(s+10))',
+          baseLabel: 'G_PI(s) (Kc = 1) — −18,03 dB',
           expr: '(79.7*(s+0.909))/(s*(s+1)*(s+4)*(s+10))',
-          label: 'L_PI(s) = 7,97·[(s+0,909)/s]·G(s)',
+          label: 'L_PI(s) = 7,97·G_PI(s) — 0 dB',
           markerW: 1.76,
           markerLabel: 'ωc = 1,76 (PI)',
           wMin: 0.1,
