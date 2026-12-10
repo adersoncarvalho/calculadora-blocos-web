@@ -472,6 +472,17 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
           'MG = 17{,}2\\text{ dB}\\;(\\omega_{180} = 6{,}42\\text{ rad/s}) > 6\\text{ dB}\\;\\checkmark, \\qquad M_p = 8{,}9\\%,\\; t_s = 2{,}14\\text{ s},\\; e_P = 0',
           'R_2 = \\dfrac{1}{z_i\\,C} = \\dfrac{1}{0{,}909 \\cdot 10\\times 10^{-6}} = 110\\text{ k}\\Omega, \\qquad R_1 = \\dfrac{R_2}{K_c} = \\dfrac{110\\text{ k}\\Omega}{7{,}97} = 13{,}8\\text{ k}\\Omega'
         ]
+      },
+      {
+        stepTitle: 'Resumo Direto das Respostas — Itens (a), (b), (c) e (d)',
+        theoryNote: 'Gabarito organizado exatamente na ordem das letras (a), (b), (c) e (d) pedidas no slide do exercício.',
+        explanation: 'Respostas finais de cada item:',
+        equations: [
+          '\\text{(a) Tipo 0 } (G(0)=0{,}25).\\;\\text{Só P } (MF=58{,}6^\\circ):\\; \\omega_c = 2{,}82\\text{ rad/s},\\; K_P = 15{,}21 \\Rightarrow K_{\\text{pos}} = 3{,}80 \\Rightarrow e_P = \\dfrac{1}{1+3{,}80} = 20{,}8\\% > 2\\%\\;(\\text{P não serve!})',
+          '\\text{(b) PI: } z_i = 0{,}909\\text{ rad/s},\\quad \\omega_c = 1{,}76\\text{ rad/s},\\quad K_c = 7{,}97,\\quad MG = 17{,}2\\text{ dB}\\;(> 6\\text{ dB}\\;\\checkmark)',
+          '\\text{(c) Degrau com PI: } M_p = 8{,}9\\% \\le 10\\%\\;\\checkmark,\\quad t_s = 2{,}14\\text{ s},\\quad e_{ss} = 0\\%\\;(\\text{zera os } 20{,}8\\% \\text{ do item a!})',
+          '\\text{(d) Circuito PI com Amp-Op } (C = 10\\,\\mu\\text{F}):\\quad R_2 = 110\\text{ k}\\Omega,\\quad R_1 = 13{,}8\\text{ k}\\Omega'
+        ]
       }
     ]
   }
