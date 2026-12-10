@@ -177,11 +177,11 @@ export const ACTIVITY_PLANTS: ActivityPlantItem[] = [
     wMin: 0.1,
     wMax: 100,
     answers: {
-      tipo: 'Tipo 0 — patamar horizontal (0 dB/déc) em baixa frequência e fase partindo de 0°.',
-      constante: 'Kp = 2 (patamar M₀ ≈ +6,0 dB → 10^(6/20) = 2,0). Em malha fechada unitária, e_degrau = 1/(1+2) = 0,333.',
-      parComplexo: 'Não há par complexo. A curva cai suavemente (−20 dB/déc após ω = 1 e −40 dB/déc após ω = 10) sem pico de ressonância (2 polos reais em −1 e −10).',
-      saidaSen5t: 'Em ω = 5 rad/s: |G_A(j5)| ≈ −9,1 dB (0,351) e ∠G_A(j5) ≈ −105,3° → y_ss(t) = 0,351·sen(5t − 105,3°).',
-      alertaEstabilidade: 'Estável em malha aberta e em malha fechada unitária (polos MF em −5,5 ± j1,32).'
+      tipo: 'Tipo 0. Por quê? No diagrama de Bode em baixa frequência (ω → 0,1 rad/s), o módulo forma um patamar horizontal (inclinação de 0 dB/déc) e a fase parte de 0°. Como cada integrador (1/s) adiciona −20 dB/déc na inclinação inicial e −90° na fase inicial, ausência de inclinação e fase partindo de 0° provam que não há polos na origem (N = 0).',
+      constante: 'Kp = 2 (planta Tipo 0 usa constante de posição Kp). Por quê? Como não há integrador, o patamar horizontal em baixa frequência vale M₀ = 20·log₁₀(Kp). Lendo no gráfico em ω = 0,1 rad/s, o patamar está em +6,0 dB → Kp = 10^(6,02/20) = 2,0. Pela equação: Kp = lim(s→0) 20/[(s+1)(s+10)] = 20/10 = 2. Em malha fechada unitária, o erro ao degrau é e_ss = 1/(1 + Kp) = 1/3 ≈ 0,333.',
+      parComplexo: 'Não há par complexo. Por quê? Um par de polos complexos subamortecidos (ζ < 0,707) cria um pico de ressonância no módulo e uma queda abrupta de 180° na fase em torno de ωn. Na Planta A, a curva de módulo cai suavemente (0 → −20 dB/déc após ω = 1 rad/s e → −40 dB/déc após ω = 10 rad/s) sem nenhum pico, e a fase desce gradualmente ao longo de mais de duas décadas (0° → −180°). Isso é a assinatura clássica de 2 polos reais distintos em s = −1 e s = −10.',
+      saidaSen5t: 'y_ss(t) = 0,351·sen(5t − 105,3°). Por quê? Para entrada senoidal r(t) = X·sen(ωt), a saída em regime permanente de uma planta linear estável é y_ss(t) = X·|G(jω)|·sen(ωt + ∠G(jω)). Na linha tracejada ω = 5 rad/s do gráfico: módulo ≈ −9,1 dB → ganho linear |G_A(j5)| = 10^(−9,10/20) = 0,3508; fase ∠G_A(j5) = −atan(5/1) − atan(5/10) = −78,69° − 26,57° = −105,26°.',
+      alertaEstabilidade: 'Estável em malha aberta (polos em −1 e −10) e em malha fechada unitária: 1 + G_A(s) = 0 ⇒ (s+1)(s+10) + 20 = s² + 11s + 30 = (s+5)(s+6) = 0, logo os polos de malha fechada são reais negativos em s = −5 e s = −6.'
     },
     scilabCode: `// Conferência da Planta A (Aula 21 - Slide 19)
 s = poly(0, 's');
@@ -205,11 +205,11 @@ fase = atan(imag(Gw), real(Gw))*180/%pi`
     wMin: 0.1,
     wMax: 100,
     answers: {
-      tipo: 'Tipo 1 — inclinação inicial de −20 dB/déc e fase partindo de −90° (um integrador 1/s).',
-      constante: 'Kv = 4 (em ω = 1 rad/s a reta de baixa freq. passa em +12 dB = 20·log(4), cruzando 0 dB em ω = 4 rad/s).',
-      parComplexo: 'Sim! Pico pronunciado em ω ≈ 5 rad/s com queda brusca de fase (−90° → −270°): par complexo com ωn = 5 rad/s e amortecimento muito baixo (ζ = 0,1).',
-      saidaSen5t: 'Em ω = 5 rad/s: |G_B(j5)| ≈ +12,0 dB (×4,0) e ∠G_B(j5) = −180° → ganho de 4× com inversão de fase. Obs.: por ter polo em s = 0, a resposta ao seno em malha aberta mantém deslocamento constante (termo de 1/s).',
-      alertaEstabilidade: 'ATENÇÃO (Slide 14): A malha fechada unitária de G_B é INSTÁVEL (1 + G_B = s³ + s² + 25s + 100 = 0 viola Routh: 1·25 < 1·100; em ∠ = −180° o módulo é +12 dB > 0 dB). Por isso a fórmula e_rampa = 1/Kv NÃO vale em malha fechada!'
+      tipo: 'Tipo 1. Por quê? Em baixa frequência (ω = 0,1 a 1 rad/s), o módulo cai a −20 dB/déc (vai de +32 dB em ω = 0,1 para +12 dB em ω = 1) e a fase parte exatamente de −90°. Essa combinação (−20 dB/déc e −90° iniciais) é a assinatura de exatamente 1 polo na origem (um integrador 1/s, N = 1).',
+      constante: 'Kv = 4 (planta Tipo 1 usa constante de velocidade Kv). Por quê? Na reta assintótica de baixa frequência de um sistema Tipo 1, |G(jω)| ≈ Kv/ω. Em ω = 1 rad/s, o valor da reta é 20·log₁₀(Kv) = +12,0 dB → Kv = 10^(12,04/20) = 4,0 (e a reta cruza 0 dB em ω = Kv = 4 rad/s). Pela equação: Kv = lim(s→0) s·G_B(s) = 100/25 = 4.',
+      parComplexo: 'Sim, há par complexo com ζ muito baixo (ζ = 0,1). Por quê? Em ω = 5 rad/s o módulo apresenta um pico pronunciado de ressonância (o ganho sobe antes de cair a −60 dB/déc) e a fase despenca de forma quase vertical em 180° (de −90° para −270°). Quanto menor o amortecimento ζ, maior o pico e mais íngreme a queda de fase. Pela equação: s² + s + 25 = s² + 2ζωn·s + ωn² ⇒ ωn = 5 rad/s e 2ζ(5) = 1 ⇒ ζ = 0,1.',
+      saidaSen5t: 'Em ω = 5 rad/s: |G_B(j5)| = +12,04 dB (ganho linear 4,0) e ∠G_B(j5) = −180° → componente senoidal 4·sen(5t − 180°) = −4·sen(5t). Por quê? Substituindo s = j5: G_B(j5) = 100 / [j5·(−25 + j5 + 25)] = 100 / (j5·j5) = 100 / (−25) = −4, ou seja, módulo 4 (+12,04 dB) e fase −180° (inversão de sinal). Obs.: por ter integrador 1/s, a resposta em malha aberta ao seno também carrega um deslocamento DC constante.',
+      alertaEstabilidade: 'ATENÇÃO (Slide 14): A malha fechada unitária de G_B é INSTÁVEL! Por quê? Em 1 + G_B(s) = 0 ⇒ s³ + s² + 25s + 100 = 0, o critério de Routh falha (1·25 < 1·100) e os polos de malha fechada ficam em +1,074 ± j5,533 (semiplano direito) e −3,148. No próprio Bode já dá para ver: quando a fase cruza −180° (ω = 5 rad/s), o módulo ainda é +12 dB (> 0 dB), dando margem de ganho negativa (−12 dB). Por isso a fórmula e_rampa = 1/Kv NÃO vale em malha fechada!'
     },
     scilabCode: `// Conferência da Planta B (Aula 21 - Slide 19)
 s = poly(0, 's');
