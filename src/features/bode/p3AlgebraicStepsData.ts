@@ -474,14 +474,39 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         ]
       },
       {
-        stepTitle: 'Resumo Direto das Respostas — Itens (a), (b), (c) e (d)',
-        theoryNote: 'Gabarito organizado exatamente na ordem das letras (a), (b), (c) e (d) pedidas no slide do exercício.',
-        explanation: 'Respostas finais de cada item:',
+        stepTitle: 'Item (a) — Tipo da Planta, Projeto do P e Erro ao Degrau',
+        theoryNote: 'Primeiro verificamos se um controlador puramente proporcional (P) atende às especificações. Como a planta é Tipo 0, o erro ao degrau fica em 20,8% (muito acima dos 2% pedidos) — logo o P não serve.',
+        explanation: 'Cálculo do P pela MF (58,6°) e erro ao degrau:',
         equations: [
-          '\\text{(a) Tipo 0 } (G(0)=0{,}25).\\;\\text{Só P } (MF=58{,}6^\\circ):\\; \\omega_c = 2{,}82\\text{ rad/s},\\; K_P = 15{,}21 \\Rightarrow K_{\\text{pos}} = 3{,}80 \\Rightarrow e_P = \\dfrac{1}{1+3{,}80} = 20{,}8\\% > 2\\%\\;(\\text{P não serve!})',
-          '\\text{(b) PI: } z_i = 0{,}909\\text{ rad/s},\\quad \\omega_c = 1{,}76\\text{ rad/s},\\quad K_c = 7{,}97,\\quad MG = 17{,}2\\text{ dB}\\;(> 6\\text{ dB}\\;\\checkmark)',
-          '\\text{(c) Degrau com PI: } M_p = 8{,}9\\% \\le 10\\%\\;\\checkmark,\\quad t_s = 2{,}14\\text{ s},\\quad e_{ss} = 0\\%\\;(\\text{zera os } 20{,}8\\% \\text{ do item a!})',
-          '\\text{(d) Circuito PI com Amp-Op } (C = 10\\,\\mu\\text{F}):\\quad R_2 = 110\\text{ k}\\Omega,\\quad R_1 = 13{,}8\\text{ k}\\Omega'
+          '\\text{Tipo da planta: Tipo 0 (sem polo na origem)} \\;\\Rightarrow\\; G(0) = \\dfrac{10}{1 \\cdot 4 \\cdot 10} = 0{,}25',
+          '\\text{Só P } (MF = 58{,}6^\\circ \\Rightarrow \\angle G = -121{,}4^\\circ):\\quad \\omega_c = 2{,}82\\text{ rad/s},\\quad |G(j2{,}82)| = -23{,}64\\text{ dB} \\;\\Rightarrow\\; K_P = 15{,}21',
+          'K_{\\text{pos}} = K_P \\cdot G(0) = 15{,}21 \\cdot 0{,}25 = 3{,}80 \\;\\Rightarrow\\; e_P = \\dfrac{1}{1 + 3{,}80} = 0{,}208 = 20{,}8\\% > 2\\% \\;(\\text{P não serve!})'
+        ]
+      },
+      {
+        stepTitle: 'Item (b) — Projeto do Controlador PI (zi, ωc, Kc e MG)',
+        theoryNote: 'Usamos o PI com zero próximo ao polo lento (zi = |s_lenta|/1,1 = 0,909 rad/s) para zerar o erro e aplicamos o procedimento da MF em G_PI(s).',
+        explanation: 'Parâmetros finais do controlador PI:',
+        equations: [
+          'z_i = \\dfrac{1}{1{,}1} = 0{,}909\\text{ rad/s}, \\qquad \\omega_c = 1{,}76\\text{ rad/s}, \\qquad K_c = 7{,}97',
+          'C(s) = 7{,}97\\,\\dfrac{s + 0{,}909}{s}, \\qquad MG = 17{,}2\\text{ dB}\\;(\\omega_{180} = 6{,}42\\text{ rad/s}) > 6\\text{ dB}\\;\\checkmark'
+        ]
+      },
+      {
+        stepTitle: 'Item (c) — Simulação ao Degrau com PI e Comparação com o P',
+        theoryNote: 'O PI zera completamente o erro estacionário (de 20,8% para 0%) mantendo o sobressinal abaixo do limite de 10%.',
+        explanation: 'Desempenho ao degrau com PI:',
+        equations: [
+          'M_p = 8{,}9\\% \\le 10\\%\\;\\checkmark, \\qquad t_s = 2{,}14\\text{ s}, \\qquad e_{ss} = 0\\% \\;(\\text{contra } 20{,}8\\% \\text{ do P no item a})'
+        ]
+      },
+      {
+        stepTitle: 'Item (d) — Circuito PI com Amp-Op (C = 10 µF)',
+        theoryNote: 'No PI com amp-op inversor, zi = 1/(R2·C) e Kc = R2/R1. Como C = 10 µF foi dado, calculamos R2 primeiro e depois R1.',
+        explanation: 'Dimensionamento de R₂ e R₁:',
+        equations: [
+          'R_2 = \\dfrac{1}{z_i\\,C} = \\dfrac{1}{0{,}909 \\cdot 10\\times 10^{-6}} = 110\\text{ k}\\Omega',
+          'R_1 = \\dfrac{R_2}{K_c} = \\dfrac{110\\text{ k}\\Omega}{7{,}97} = 13{,}8\\text{ k}\\Omega'
         ]
       }
     ]
