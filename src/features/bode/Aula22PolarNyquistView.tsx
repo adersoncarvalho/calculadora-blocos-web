@@ -63,6 +63,11 @@ const ATIVIDADE3_FTS = [
     porque:
       'Toda planta de 1ª ordem na forma K/(1 + sT) desenha um semicírculo no 4º quadrante que vai de (K, 0) até (0, 0). Aqui K = 10/2 = 5, logo o diâmetro vai de Re = 0 até Re = 5 → centro em K/2 = 2,5 e raio R = K/2 = 2,5. No ponto de frequência de corte ω = 2 rad/s, G₁(j2) = 10/(2 + j2) = 2,5 − j2,5 (ponto mais baixo do semicírculo, fase −45°).',
     previsao: 'Início (ω → 0⁺): (5, 0) em 0° (Tipo 0, Kp = 5). Chegada (ω → ∞): origem (0, 0) por baixo em −90° (n − m = 1). Ponto notável: ω = 2 rad/s → 2,5 − j2,5.',
+    passos: [
+      '1. Polos (valores de s): iguale o denominador a zero → s + 2 = 0 ⇒ s = −2 (1 polo real em −2; nenhum polo na origem ⇒ Tipo 0).',
+      '2. Novo G(s) (forma de Bode / constantes de tempo): coloque o 2 em evidência no denominador → (s + 2) = 2(1 + s/2) = 2(1 + 0,5s). Dividindo o 10 de cima por 2: G₁(s) = 5 / (1 + 0,5s) ⇒ ganho DC K = 5 e constante de tempo T = 0,5 s.',
+      '3. Substituindo s = jω: para ω = 0 → G₁(j0) = 10/2 = 5 (início). Para ω = 2 → G₁(j2) = 10/(2 + j2) = 10(2 − j2)/(4 + 4) = 2,5 − j2,5. Diâmetro de 0 a 5 ⇒ centro (2,5 ; 0) e raio R = 2,5.'
+    ],
     wMin: 0.01,
     wMax: 200,
     showUnitCircle: false,
@@ -79,6 +84,11 @@ const ATIVIDADE3_FTS = [
     porque:
       'Para s = jω, G₂(jω) = 100/[jω(10 + jω)] = 100/(−ω² + j10ω). Multiplicando pelo conjugado, a parte real é Re = −100/(ω² + 100). Quando ω → 0⁺, Re → −100/100 = −1 e Im → −∞. Pela fórmula do slide para Tipo 1: Re = Kv·(ΣTz − ΣTp) = 10·(0 − 0,1) = −1.',
     previsao: 'Início (ω → 0⁺): vem de (−1, −∞) ao longo da assíntota vertical Re = −1 (Tipo 1, −90°). Chegada (ω → ∞): origem (0, 0) pela esquerda em −180° (n − m = 2). Ponto notável: ω = 10 rad/s → −0,5 − j0,5.',
+    passos: [
+      '1. Polos (valores de s): iguale cada fator do denominador a zero → s = 0 (1 polo na origem ⇒ Tipo 1) e s + 10 = 0 ⇒ s = −10.',
+      '2. Novo G(s) (forma de constantes de tempo): coloque o 10 em evidência em (s + 10) = 10(1 + 0,1s). Dividindo 100 por 10: G₂(s) = 10 / [s(1 + 0,1s)] ⇒ Kv = 10 e Tp = 0,1 s.',
+      '3. Substituindo s = jω: G₂(jω) = 100/[jω(10 + jω)] = 100/(−ω² + j10ω). Multiplicando pelo conjugado (−ω² − j10ω): Re = −100ω²/(ω⁴ + 100ω²) = −100/(ω² + 100). Para ω → 0⁺, Re → −100/100 = −1 (assíntota vertical em Re = −1).'
+    ],
     wMin: 0.5,
     wMax: 200,
     showUnitCircle: false,
@@ -95,6 +105,11 @@ const ATIVIDADE3_FTS = [
     porque:
       'Comparando s² + 2s + 25 com s² + 2ζωn·s + ωn², temos ωn = 5 rad/s e 2ζ(5) = 2 ⇒ ζ = 0,2. Para s = jω, o denominador é (25 − ω²) + j2ω. O cruzamento no eixo imaginário ocorre quando a parte real zera (25 − ω² = 0 ⇒ ω = 5 rad/s): G₃(j5) = 25/(j10) = −j2,5. Pela fórmula do slide: Im = −1/(2ζ) = −1/(2·0,2) = −2,5.',
     previsao: 'Início (ω → 0⁺): (1, 0) em 0° (Tipo 0, Kp = 1). Cruzamento do eixo Im: (0, −2,5) em ω = 5 rad/s (−90°). Chegada (ω → ∞): origem (0, 0) pela esquerda em −180° (n − m = 2).',
+    passos: [
+      '1. Polos (valores de s): resolva s² + 2s + 25 = 0 por Bhaskara → Δ = 2² − 4·1·25 = −96 ⇒ s = (−2 ± j√96)/2 = −1 ± j4,899 (par complexo conjugado).',
+      '2. Novo G(s) (forma padrão de 2ª ordem): coloque o 25 em evidência no denominador → G₃(s) = 1 / (1 + 2s/25 + s²/25). Comparando com s² + 2ζωn·s + ωn²: ωn = √25 = 5 rad/s e 2ζ(5) = 2 ⇒ ζ = 0,2.',
+      '3. Substituindo s = jω: G₃(jω) = 25 / [(25 − ω²) + j2ω]. A parte real zera quando 25 − ω² = 0 ⇒ ω = 5 rad/s. Nesse ponto: G₃(j5) = 25/(j10) = −j2,5 (cruza o eixo imaginário em −2,5).'
+    ],
     wMin: 0.01,
     wMax: 100,
     showUnitCircle: false,
@@ -111,6 +126,11 @@ const ATIVIDADE3_FTS = [
     porque:
       'Aqui ωn = 5 rad/s continua igual, mas 2ζ(5) = 8 ⇒ ζ = 0,8 (4× mais amortecido que G₃, que tinha ζ = 0,2). Em ω = 5 rad/s: G₄(j5) = 25/(j40) = −j0,625 = −1/(2·0,8). Como o amortecimento ζ é alto (ζ > 0,707), não há pico de ressonância e a curva fica toda encolhida dentro do círculo de raio 1, bem menor que o laço grande de G₃.',
     previsao: 'Início (ω → 0⁺): (1, 0) em 0° (mesmo Kp = 1 de G₃). Cruzamento do eixo Im: (0, −0,625) em ω = 5 rad/s. Chegada (ω → ∞): origem (0, 0) por −180°.',
+    passos: [
+      '1. Polos (valores de s): resolva s² + 8s + 25 = 0 por Bhaskara → Δ = 8² − 4·1·25 = 64 − 100 = −36 ⇒ s = (−8 ± j6)/2 = −4 ± j3 (par complexo bem mais amortecido que G₃).',
+      '2. Novo G(s) (forma padrão): G₄(s) = 1 / (1 + 8s/25 + s²/25). Comparando com s² + 2ζωn·s + ωn²: ωn = 5 rad/s e 2ζ(5) = 8 ⇒ ζ = 0,8 (4× maior que o ζ = 0,2 de G₃).',
+      '3. Substituindo s = j5 (onde 25 − ω² = 0): G₄(j5) = 25/(j8·5) = 25/(j40) = −j0,625. Por ter ζ 4× maior, cruza o eixo imaginário 4× mais perto da origem (−0,625 vs −2,5).'
+    ],
     wMin: 0.01,
     wMax: 100,
     showUnitCircle: false,
@@ -127,6 +147,11 @@ const ATIVIDADE3_FTS = [
     porque:
       'Na forma de constantes de tempo, Kv = 1, Tz = 1 s (zero em −1) e Tp = 0,1 s (polo em −10). Pela fórmula da assíntota vertical de sistemas Tipo 1: Re = Kv·(ΣTz − ΣTp) = 1·(1 − 0,1) = +0,9 > 0. Como o zero (s = −1) é mais lento (mais perto da origem) que o polo (s = −10), ele puxa a curva para o semiplano direito antes de chegar à origem!',
     previsao: 'Início (ω → 0⁺): vem de (+0,9 ; −∞) ao longo da assíntota vertical à direita Re = +0,9 (Tipo 1, −90°). Chegada (ω → ∞): origem (0, 0) por baixo em −90° (n − m = 2 − 1 = 1).',
+    passos: [
+      '1. Zeros e Polos (valores de s): zero no numerador s + 1 = 0 ⇒ z = −1; polos no denominador s = 0 (Tipo 1) e s + 10 = 0 ⇒ p = −10.',
+      '2. Novo G(s) (forma de constantes de tempo): coloque o 10 em evidência em (s + 10) = 10(1 + 0,1s) e corte com o 10 de cima → G₅(s) = 1·(1 + s) / [s(1 + 0,1s)] ⇒ Kv = 1, Tz = 1 s e Tp = 0,1 s.',
+      '3. Assíntota vertical (ω → 0⁺): Re = Kv·(Tz − Tp) = 1·(1 − 0,1) = +0,9 > 0. Como o sinal é positivo, a assíntota fica à DIREITA do eixo imaginário.'
+    ],
     wMin: 0.15,
     wMax: 200,
     showUnitCircle: false,
@@ -143,6 +168,11 @@ const ATIVIDADE3_FTS = [
     porque:
       'Substituindo s = jω: |G₆(jω)| = |1 − jω| / |1 + jω| = √(1 + ω²) / √(1 + ω²) = 1 (distância constante igual a 1 da origem!). Já a fase é ∠G₆(jω) = −atan(ω) − atan(ω) = −2·atan(ω): começa em 0° no ponto (1, 0), passa por −90° no ponto (0, −1) em ω = 1 rad/s e termina em −180° no ponto (−1, 0) quando ω → ∞ — percorrendo exatamente o semicírculo inferior de raio 1 centrado na origem.',
     previsao: 'Início (ω = 0): (+1, 0) em 0°. Ponto médio (ω = 1 rad/s): (0, −1) em −90°. Chegada (ω → ∞): (−1, 0) em −180° (n − m = 0, não vai à origem!).',
+    passos: [
+      '1. Zeros e Polos (valores de s): zero em 1 − s = 0 ⇒ z = +1 (no semiplano direito — fase não mínima!); polo em 1 + s = 0 ⇒ p = −1 (espelhado no semiplano esquerdo).',
+      '2. Novo G(s): já está na forma de constantes de tempo G₆(s) = (1 − s)/(1 + s), com ganho DC K = 1.',
+      '3. Substituindo s = jω: módulo |G₆(jω)| = |1 − jω|/|1 + jω| = √(1 + ω²)/√(1 + ω²) = 1 (constante = raio 1!). Fase ∠G₆(jω) = −atan(ω) − atan(ω) = −2·atan(ω), indo de 0° em ω = 0 até −180° em ω → ∞.'
+    ],
     wMin: 0.01,
     wMax: 200,
     showUnitCircle: true,
@@ -468,6 +498,16 @@ export const Aula22PolarNyquistView: React.FC = () => {
                   <p style={{ margin: '10px 0 0 0', color: 'var(--text)' }}>
                     <strong>Por quê?</strong> {ativ3Item.porque}
                   </p>
+                  <div style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '6px', background: 'var(--card-bg)', border: '1px solid var(--card-border)' }}>
+                    <div style={{ fontSize: '0.73rem', fontWeight: 800, color: 'var(--primary)', textTransform: 'uppercase', marginBottom: '6px' }}>
+                      Passo a Passo (Polos / s, Novo G(s) e s = jω)
+                    </div>
+                    <ol style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.8rem', color: 'var(--text)' }}>
+                      {ativ3Item.passos.map((passo, idx) => (
+                        <li key={idx}>{passo.replace(/^\d+\.\s*/, '')}</li>
+                      ))}
+                    </ol>
+                  </div>
                   <p style={{ margin: '8px 0 0 0', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                     <strong>Previsão (início / chegada / pontos notáveis):</strong> {ativ3Item.previsao}
                   </p>
