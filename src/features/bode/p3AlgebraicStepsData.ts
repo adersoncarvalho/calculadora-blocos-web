@@ -408,92 +408,29 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
   {
     id: 'a23-ex3',
     matlabFile: 'matlab/a23_ex3.m',
-    bodeConfig: {
-      plantExpr: '(10*(s+0.909))/(s*(s+1)*(s+4)*(s+10))',
-      plantLabel: '[(s+0,909)/s]·G(s) (Kc = 1)',
-      markerW: 1.759,
-      markerLabel: 'ωc = 1,76',
-      insertBeforeStepIndex: 2,
-      compensatedExpr: '(79.7*(s+0.909))/(s*(s+1)*(s+4)*(s+10))',
-      compensatedLabel: 'L_PI(s) = 7,97·[(s+0,909)/s]·G(s) (MF = 58,6°)'
-    },
-    title: 'Aula 23 · Exercício 3 (Slide 28/31) — Planta Tipo 0 com PI',
+    title: 'Aula 23 · Exercício 3 (Slide 28/31) — Planta Tipo 0 com P e PI',
     statementLatex: 'G(s) = \\dfrac{10}{(s+1)(s+4)(s+10)}, \\qquad M_p \\le 10\\%,\\; e_P \\le 2\\%',
-    scilabVerifiedNote: 'Scilab 2027: PI com zi = 0,909 → ωc = 1,759 rad/s, Kc = 7,97, MG = 17,21 dB, Mp = 8,9%, ts = 2,14 s.',
+    scilabVerifiedNote: 'Scilab 2027: Item (a) P: Kp = 15,21, eP = 20,8% (não serve). Item (b) PI: zi = 0,909, ωc = 1,76 rad/s, Kc = 7,97, MG = 17,2 dB. Item (c): Mp = 8,9%, ts = 2,14 s, ess = 0. Item (d): R2 = 110 kΩ, R1 = 13,8 kΩ.',
     steps: [
       {
-        stepTitle: 'Passo 0 — Triagem (Planta Tipo 0): Teste com P e Correção com PI',
-        theoryNote: 'Como a planta NÃO tem integrador (Tipo 0), testamos P primeiro: o erro e_P = 20,8% (> 2%) invalida a fórmula da MF (Mp real dispara para 24,1%). Por isso inserimos o integrador do PI com zero cancelando o polo lento (zi = 1/1,1) para tornar a malha Tipo 1 antes de seguir.',
-        explanation: 'G(0) = 10/40 = 0,25. Com P (K = 15,2): eP = 20,8% > 2% (falha). Com PI (polo lento em s = −1):',
-        equations: [
-          'K_{\\text{pos}} = 15{,}2 \\cdot 0{,}25 = 3{,}80 \\;\\Rightarrow\\; e_P = \\dfrac{1}{1+3{,}80} = 20{,}8\\% > 2\\% \\;(\\text{P não serve})',
-          'z_i = \\dfrac{|s_{\\text{lenta}}|}{1{,}1} = \\dfrac{1}{1{,}1} = 0{,}909\\text{ rad/s} \\;\\Rightarrow\\; G_{PI}(s) = \\dfrac{s + 0{,}909}{s}\\,G(s) \\;(\\text{agora Tipo 1!})'
-        ]
-      },
-      {
-        stepTitle: 'Passo 1 — Especificação de Fase (Mp ≤ 10% → ζ → MFdes)',
-        theoryNote: 'Agora que G_PI(s) é Tipo 1 (erro ao degrau nulo), a relação exata de 2ª ordem para MFdes passa a ser válida.',
-        explanation: 'Fórmulas de ζ e MFdes com substituição de Mp = 0,10:',
-        equations: [
-          '\\zeta = \\dfrac{-\\ln(M_p)}{\\sqrt{\\pi^2 + \\ln^2(M_p)}} = \\dfrac{-\\ln(0{,}10)}{\\sqrt{\\pi^2 + \\ln^2(0{,}10)}} = 0{,}591',
-          'MF_{\\text{des}} = \\arctan\\!\\left(\\dfrac{2\\zeta}{\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2}}\\right) = \\arctan\\!\\left(\\dfrac{2(0{,}591)}{0{,}722}\\right) = 58{,}6^\\circ'
-        ]
-      },
-      {
-        stepTitle: 'Passo 2 — Fase Alvo no Bode de G_PI(s) com Kc = 1',
-        theoryNote: 'Traçamos o 1º Bode acima já incluindo o bloco (s + 0,909)/s com ganho unitário Kc = 1, e buscamos a fase alvo −121,4°.',
-        explanation: 'Fase necessária em ωc:',
-        equations: [
-          '\\angle G_{PI}(j\\omega_c) = -180^\\circ + 58{,}6^\\circ = -121{,}4^\\circ'
-        ]
-      },
-      {
-        stepTitle: 'Passo 3 — Frequência de Cruzamento (ωc)',
-        theoryNote: 'Localizamos no 1º Bode a frequência onde a fase de G_PI(jω) cruza −121,4°.',
-        explanation: 'Da curva de fase de G_PI(jω):',
-        equations: [
-          '\\omega_c = 1{,}76\\text{ rad/s}'
-        ]
-      },
-      {
-        stepTitle: 'Passo 4 — Decisão de Rapidez (φdef — Caminho a)',
-        status: 'skipped',
-        theoryNote: 'O enunciado não exige tempo de acomodação ts (pede apenas Mp ≤ 10% e eP ≤ 2%). Pelo Caminho (a) do Slide 14/16, usamos o próprio ωc = 1,76 rad/s onde ∠G_PI = −121,4° (MF = 58,6°), resultando em φdef = 0° — o PI sozinho já basta.',
-        explanation: 'Substituição explícita em φdef para o Caminho (a) (sem requisito de ts):',
-        equations: [
-          '\\varphi_{\\text{def}} = MF_{\\text{des}} - \\bigl[180^\\circ + \\angle G_{PI}(j1{,}76)\\bigr] = 58{,}6^\\circ - \\bigl[180^\\circ + (-121{,}4^\\circ)\\bigr] = 58{,}6^\\circ - 58{,}6^\\circ = 0^\\circ \\;(\\text{PI basta})'
-        ]
-      },
-      {
-        stepTitle: 'Passo 5 — Ganho do Controlador PI (Kc) pelo Gráfico de Bode (Slide 19)',
-        theoryNote: 'Lemos |G_PI(j1,759)| em dB no 1º Bode (Kc = 1), trocamos o sinal para trazer o módulo a 0 dB e convertemos com Kc = 10^(Kc,dB/20).',
-        explanation: 'Leitura no 1º Bode em ωc = 1,759 rad/s, conversão para linear e conferência algébrica enxuta (s = j1,759):',
-        equations: [
-          '|G_{PI}(j1{,}759)|_{\\text{dB}} = -18{,}03\\text{ dB} \\;\\Rightarrow\\; K_{c,\\text{dB}} = -(-18{,}03\\text{ dB}) = +18{,}03\\text{ dB}',
-          'K_c = 10^{K_{c,\\text{dB}}/20} = 10^{18{,}03/20} = 7{,}97',
-          '\\text{Conferência: } G_{PI}(j1{,}759) = \\dfrac{10(j1{,}759+0{,}909)}{(j1{,}759)(j1{,}759+1)(j1{,}759+4)(j1{,}759+10)} \\;\\Rightarrow\\; |G_{PI}| = 0{,}12547 \\;\\Rightarrow\\; K_c = \\dfrac{1}{0{,}12547} = 7{,}97'
-        ]
-      },
-      {
-        stepTitle: 'Passo 6 — Verificação Final (MG, Degrau e Circuito Amp-Op)',
-        theoryNote: 'Conferimos MG ≥ 6 dB, validamos o degrau (Mp = 8,9% ≤ 10%, ts = 2,14 s, erro = 0) e dimensionamos R1 e R2 do circuito PI com C = 10 µF.',
-        explanation: 'Margens, degrau e circuito do item (d):',
-        equations: [
-          'MG = 17{,}2\\text{ dB}\\;(\\omega_{180} = 6{,}42\\text{ rad/s}) > 6\\text{ dB}\\;\\checkmark, \\qquad M_p = 8{,}9\\%,\\; t_s = 2{,}14\\text{ s},\\; e_P = 0',
-          'R_2 = \\dfrac{1}{z_i\\,C} = \\dfrac{1}{0{,}909 \\cdot 10\\times 10^{-6}} = 110\\text{ k}\\Omega, \\qquad R_1 = \\dfrac{R_2}{K_c} = \\dfrac{110\\text{ k}\\Omega}{7{,}97} = 13{,}8\\text{ k}\\Omega'
-        ]
-      },
-      {
-        stepTitle: 'Item (a) — Tipo da Planta, Projeto do P e Erro ao Degrau',
-        theoryNote: 'Primeiro verificamos se um controlador puramente proporcional (P) atende às especificações. Como a planta é Tipo 0, o erro ao degrau fica em 20,8% (muito acima dos 2% pedidos) — logo o P não serve.',
-        explanation: 'Cálculo do P pela MF (58,6°) e erro ao degrau:',
+        stepTitle: 'Item (a) — Parte 1: Tipo da Planta e Especificação de Fase (Só P)',
+        theoryNote: 'Começamos analisando a planta pura G(s) sem integrador. Como não há polo em s = 0, ela é Tipo 0. Calculamos ζ e a margem de fase desejada (MFdes) para Mp ≤ 10%.',
+        explanation: 'Tipo da planta, ganho DC G(0) e margem de fase desejada:',
         equations: [
           '\\text{Tipo da planta: Tipo 0 (sem polo na origem)} \\;\\Rightarrow\\; G(0) = \\dfrac{10}{1 \\cdot 4 \\cdot 10} = 0{,}25',
-          '\\text{Só P } (MF = 58{,}6^\\circ \\Rightarrow \\angle G = -121{,}4^\\circ):\\quad \\omega_c = 2{,}82\\text{ rad/s},\\quad |G(j2{,}82)| = -23{,}64\\text{ dB} \\;\\Rightarrow\\; K_P = 15{,}21',
-          'K_{\\text{pos}} = K_P \\cdot G(0) = 15{,}21 \\cdot 0{,}25 = 3{,}80 \\;\\Rightarrow\\; e_P = \\dfrac{1}{1 + 3{,}80} = 0{,}208 = 20{,}8\\% > 2\\% \\;(\\text{P não serve!})'
+          '\\zeta = \\dfrac{-\\ln(0{,}10)}{\\sqrt{\\pi^2 + \\ln^2(0{,}10)}} = 0{,}591 \\;\\Rightarrow\\; MF_{\\text{des}} = \\arctan\\!\\left(\\dfrac{2\\zeta}{\\sqrt{\\sqrt{1+4\\zeta^4}-2\\zeta^2}}\\right) = 58{,}6^\\circ',
+          '\\angle G(j\\omega_c) = -180^\\circ + 58{,}6^\\circ = -121{,}4^\\circ'
+        ]
+      },
+      {
+        stepTitle: 'Item (a) — Parte 2: Projeto do Controlador P pela MF e Gráfico de Bode',
+        theoryNote: 'No Bode da planta pura G(s), procuramos ωc onde a fase cruza −121,4° e ajustamos o ganho proporcional KP para levar o módulo a 0 dB nessa frequência.',
+        explanation: 'Leitura de ωc, cálculo do ganho KP e Bode da malha só com P:',
+        equations: [
+          '\\omega_c = 2{,}82\\text{ rad/s}, \\qquad |G(j2{,}82)|_{\\text{dB}} = -23{,}64\\text{ dB} \\;\\Rightarrow\\; K_P = 10^{23{,}64/20} = 15{,}21'
         ],
         stepBode: {
-          title: 'Bode do Item (a) — Malha com Controlador P: L_P(s) = 15,21·G(s) (ωc = 2,82 rad/s, MF = 58,6°)',
+          title: 'Bode do Item (a) — Só Controlador P: L_P(s) = 15,21·G(s) (ωc = 2,82 rad/s, MF = 58,6°)',
           expr: '152.12/((s+1)*(s+4)*(s+10))',
           label: 'L_P(s) = 15,21·G(s) (Só P)',
           markerW: 2.82,
@@ -503,15 +440,34 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         }
       },
       {
-        stepTitle: 'Item (b) — Projeto do Controlador PI (zi, ωc, Kc e MG)',
-        theoryNote: 'Usamos o PI com zero próximo ao polo lento (zi = |s_lenta|/1,1 = 0,909 rad/s) para zerar o erro e aplicamos o procedimento da MF em G_PI(s).',
-        explanation: 'Parâmetros finais do controlador PI:',
+        stepTitle: 'Item (a) — Parte 3: Erro ao Degrau (e_P) e Veredito do P',
+        theoryNote: 'Calculamos o erro estacionário ao degrau com KP = 15,21. Além do erro ficar 10× acima do limite (20,8% > 2%), esse erro alto invalida a relação de 2ª ordem da MF e faz o Mp real disparar na simulação.',
+        explanation: 'Constante de posição Kpos, erro e_P e comparação com o pedido:',
         equations: [
-          'z_i = \\dfrac{1}{1{,}1} = 0{,}909\\text{ rad/s}, \\qquad \\omega_c = 1{,}76\\text{ rad/s}, \\qquad K_c = 7{,}97',
-          'C(s) = 7{,}97\\,\\dfrac{s + 0{,}909}{s}, \\qquad MG = 17{,}2\\text{ dB}\\;(\\omega_{180} = 6{,}42\\text{ rad/s}) > 6\\text{ dB}\\;\\checkmark'
+          'K_{\\text{pos}} = K_P \\cdot G(0) = 15{,}21 \\cdot 0{,}25 = 3{,}80 \\;\\Rightarrow\\; e_P = \\dfrac{1}{1 + 3{,}80} = 0{,}208 = 20{,}8\\% > 2\\%',
+          '\\text{Simulação do P: } M_p = 24{,}1\\% > 10\\% \\;\\Rightarrow\\; \\textbf{O controlador P NÃO serve!}'
+        ]
+      },
+      {
+        stepTitle: 'Item (b) — Parte 1: Escolha do Zero do PI (zi) e Nova Malha G_PI(s)',
+        theoryNote: 'Para zerar o erro ao degrau (tornar a malha Tipo 1), inserimos um controlador PI com o zero próximo ao polo mais lento da planta (s = −1): zi = |s_lenta| / 1,1.',
+        explanation: 'Cálculo de zi e expressão da planta com o bloco do PI (Kc = 1):',
+        equations: [
+          'z_i = \\dfrac{|s_{\\text{lenta}}|}{1{,}1} = \\dfrac{1}{1{,}1} = 0{,}909\\text{ rad/s}',
+          'G_{PI}(s) = \\dfrac{s + 0{,}909}{s}\\,G(s) = \\dfrac{10(s + 0{,}909)}{s(s+1)(s+4)(s+10)} \\;(\\text{agora Tipo 1!})'
+        ]
+      },
+      {
+        stepTitle: 'Item (b) — Parte 2: Projeto do PI pela MF (ωc, Kc, MG) e Gráfico de Bode',
+        theoryNote: 'Aplicamos o procedimento da MF (58,6° ⇒ fase alvo −121,4°) diretamente em G_PI(s) e conferimos a Margem de Ganho (MG ≥ 6 dB).',
+        explanation: 'Frequência de cruzamento ωc, ganho Kc, controlador final C(s) e MG:',
+        equations: [
+          '\\angle G_{PI}(j\\omega_c) = -121{,}4^\\circ \\;\\Rightarrow\\; \\omega_c = 1{,}76\\text{ rad/s}, \\qquad |G_{PI}(j1{,}76)|_{\\text{dB}} = -18{,}03\\text{ dB}',
+          'K_c = 10^{18{,}03/20} = 7{,}97 \\;\\Rightarrow\\; C(s) = 7{,}97\\,\\dfrac{s + 0{,}909}{s}',
+          'MG = 17{,}2\\text{ dB}\\;(\\omega_{180} = 6{,}42\\text{ rad/s}) > 6\\text{ dB}\\;\\checkmark'
         ],
         stepBode: {
-          title: 'Bode do Item (b) — Malha com Controlador PI: L_PI(s) = 7,97·[(s+0,909)/s]·G(s) (ωc = 1,76 rad/s, MF = 58,6°, MG = 17,2 dB)',
+          title: 'Bode do Item (b) — Malha com PI: L_PI(s) = 7,97·[(s+0,909)/s]·G(s) (ωc = 1,76 rad/s, MF = 58,6°, MG = 17,2 dB)',
           expr: '(79.7*(s+0.909))/(s*(s+1)*(s+4)*(s+10))',
           label: 'L_PI(s) = 7,97·[(s+0,909)/s]·G(s)',
           markerW: 1.76,
@@ -521,17 +477,18 @@ export const AULA23_ALGEBRAIC_EXERCISES: SolvedAlgebraicExercise[] = [
         }
       },
       {
-        stepTitle: 'Item (c) — Simulação ao Degrau com PI e Comparação com o P',
-        theoryNote: 'O PI zera completamente o erro estacionário (de 20,8% para 0%) mantendo o sobressinal abaixo do limite de 10%.',
-        explanation: 'Desempenho ao degrau com PI:',
+        stepTitle: 'Item (c) — Simulação ao Degrau com PI e Comparação com o P do Item (a)',
+        theoryNote: 'Com o PI, o integrador zera o erro estacionário e a relação MF → Mp volta a valer, trazendo o sobressinal para dentro da especificação (≤ 10%).',
+        explanation: 'Resultados da resposta ao degrau (PI vs P):',
         equations: [
-          'M_p = 8{,}9\\% \\le 10\\%\\;\\checkmark, \\qquad t_s = 2{,}14\\text{ s}, \\qquad e_{ss} = 0\\% \\;(\\text{contra } 20{,}8\\% \\text{ do P no item a})'
+          '\\text{Com PI: } M_p = 8{,}9\\% \\le 10\\%\\;\\checkmark, \\qquad t_s = 2{,}14\\text{ s}, \\qquad e_{ss} = 0\\%\\;\\checkmark',
+          '\\text{Comparação com o P do item (a): erro caiu de } 20{,}8\\% \\text{ para } 0\\% \\text{ e } M_p \\text{ caiu de } 24{,}1\\% \\text{ para } 8{,}9\\%.'
         ]
       },
       {
-        stepTitle: 'Item (d) — Circuito PI com Amp-Op (C = 10 µF)',
-        theoryNote: 'No PI com amp-op inversor, zi = 1/(R2·C) e Kc = R2/R1. Como C = 10 µF foi dado, calculamos R2 primeiro e depois R1.',
-        explanation: 'Dimensionamento de R₂ e R₁:',
+        stepTitle: 'Item (d) — Circuito PI com Amp-Op (R₁ e R₂ para C = 10 µF)',
+        theoryNote: 'No PI com amp-op inversor, zi = 1/(R2·C) e Kc = R2/R1. Com C = 10 µF dado, calculamos R2 primeiro e depois R1.',
+        explanation: 'Dimensionamento dos resistores R₂ e R₁:',
         equations: [
           'R_2 = \\dfrac{1}{z_i\\,C} = \\dfrac{1}{0{,}909 \\cdot 10\\times 10^{-6}} = 110\\text{ k}\\Omega',
           'R_1 = \\dfrac{R_2}{K_c} = \\dfrac{110\\text{ k}\\Omega}{7{,}97} = 13{,}8\\text{ k}\\Omega'
